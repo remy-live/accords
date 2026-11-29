@@ -1754,7 +1754,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.14.3</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.14.4</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -4864,6 +4864,7 @@ function renderLibCompact(box,list){const g=document.createElement('div'); g.cla
     return `<div class="lci${SEL.has(s.id)?' picked':''}${op?' open':''}" data-id="${s.id}"><span class="lcn"><b>${esc(sp.titre)}</b>${sp.artiste?` <small>${esc(sp.artiste)}</small>`:''}</span><span class="lck">${libKey(s,r)}</span><button class="lic" data-ed="${s.id}" aria-label="Éditer" title="Éditer">✎</button><button class="lic lplay" data-scene="${s.id}" aria-label="Jouer en scène" title="Scène">▶</button></div>${op?`<div class="lcprev">${libPrevInner(s)}</div>`:''}`;}).join('');
   g.onclick=e=>{if(libItemClick(e,g))return; const c=e.target.closest('.lci'); if(c){LIBPICK=c.dataset.id; LIBOPEN=LIBOPEN===c.dataset.id?null:c.dataset.id; renderAll();}};
   box.appendChild(g);}
+let LSTOP=0;
 function renderLibSide(box,list){if(!LIBPICK||!list.some(x=>x.id===LIBPICK))LIBPICK=list[0].id;
   const w=document.createElement('div'); w.className='lside';
   const left=list.map(s=>{const r=s._r||compute(s), sp=split(s.q); return `<div class="lsi${s.id===LIBPICK?' on':''}${SEL.has(s.id)?' picked':''}" data-id="${s.id}"><span class="lcn"><b>${esc(sp.titre)}</b><small>${artPill(sp.artiste)}</small></span><span class="lck">${libKey(s,r)}</span></div>`;}).join('');
@@ -4874,8 +4875,10 @@ function renderLibSide(box,list){if(!LIBPICK||!list.some(x=>x.id===LIBPICK))LIBP
     <div class="lstg">${tagsOf(s).map(t=>`<span class="tpill${t===WORK?' work':''}" data-pt="${s.id}">${esc(t)}</span>`).join('')}<button class="lcell lt" data-pt="${s.id}" aria-label="Étiquettes">＋</button>${artBtns(sp.artiste)}</div>
     <pre class="lspv">${libPreviewHTML(s,400)}</pre>`;
   w.innerHTML=`<div class="lsl">${left}</div><div class="lsr">${right}</div>`;
+  // la liste de gauche garde sa position quand on choisit un morceau (sinon il filait tout en bas)
   w.onclick=e=>{if(libItemClick(e,w))return; const it=e.target.closest('.lsi'); if(!it)return; LIBPICK=it.dataset.id; renderAll(); const n=$('#songs .lsi.on'); if(n)n.scrollIntoView({block:'nearest'});};
-  box.appendChild(w);}
+  box.appendChild(w);
+  {const l=w.querySelector('.lsl'); l.scrollTop=LSTOP; l.addEventListener('scroll',()=>{LSTOP=l.scrollTop;},{passive:true});}}
 // aperçu sous la ligne
 function libPrevInner(s){const r=s._r||compute(s), sp=split(s.q);
   let lines=[], k=0; for(const L of r.grid){if(L.t==='b'&&!lines.length)continue; if(L.t==='x')continue; lines.push(L); if(L.t!=='b'&&++k>=12)break;}
