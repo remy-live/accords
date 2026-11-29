@@ -313,6 +313,21 @@ small:has(>.artp){display:block}
 .shtabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .bacme.big .bacqr{width:170px}.bacme.big p{margin:6px 0}
 #shBacs .bacs{margin-bottom:12px}
+.hgone{display:none!important}
+#shareHome{position:relative}.shbadge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px system-ui;text-align:center}
+.shtop{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+#shScan{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 14px;font-weight:800;font-size:15px}#shScan small{font-weight:500;font-size:12px;opacity:.75}
+#shInbox{font-weight:700;border-color:rgba(var(--hlrgb,234,88,12),.5);color:var(--warn,#b45309)}
+.shwhat{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}.shwhat b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shwhat .chg{color:var(--hl,#ea580c);font-weight:700;font-size:13px;white-space:nowrap}.shwhat .ic{font-size:20px}
+#shStep1 h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:14px 0 8px}
+.shways{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.shways button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.shways button i{grid-row:span 2;font-style:normal;font-size:24px}.shways button b{font-size:14.5px}.shways button small{font-size:12px;opacity:.72}
+.shways button.hl{border-color:rgba(var(--hlrgb,234,88,12),.55);background:rgba(var(--hlrgb,234,88,12),.08)}
+.shways button[hidden]{display:none}
+#shStep1.nosel #shBacs,#shStep1.nosel .shways:first-of-type{opacity:.55}
+.shmore{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px}.shmore label{border:0!important;padding:0!important;background:none!important;outline:0!important;display:inline-flex;align-items:center;min-height:0}.shmore button{all:unset;cursor:pointer;font-weight:600;opacity:.8}.shmore select{margin-left:6px}
+.bdot.near{background:#22c55e}.bac[data-sbac^="n:"]{border:1.5px dashed #22c55e}
 .karahelp{border:1px solid var(--line,#ccc);border-radius:12px;padding:8px 12px;margin:6px 0 10px}
 .karahelp summary{cursor:pointer;font-weight:600;padding:4px 0}
 .karahelp ol{margin:6px 0 6px 18px;padding:0;line-height:1.45}.karahelp li{margin:4px 0}
@@ -1679,11 +1694,11 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <div class="tabs" style="display:none"><button id="tabLib" aria-pressed="true">Bibliothèque</button><button id="tabLists">Playlists</button></div>
     <label class="hsearch grow"><span aria-hidden="true">🔍</span><input type="search" id="homeQ" placeholder="Chercher un morceau, un artiste…" autocomplete="off"><button type="button" id="qLyr" class="qlyr" aria-pressed="false" title="Chercher aussi dans les paroles"><i></i>Paroles</button></label>
     <button id="syncBtn" class="hbtn syncb off" title="Synchro : où sont enregistrés tes morceaux"><span class="sbi">☁</span><span class="sbt">Synchro</span></button>
-    <button id="myQrBtn" class="hbtn" title="Afficher mon QR pour que les musiciens me suivent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="hl"> Mon QR</span></button>
+    <button id="myQrBtn" class="hbtn hgone" title="Afficher mon QR pour que les musiciens me suivent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="hl"> Mon QR</span></button>
     <button id="shareHome" class="hbtn" title="Envoyer ou recevoir des morceaux et des playlists"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span> Partager</span></button>
-    <button id="scanBtn" aria-label="Scanner un QR code" title="Scanner un QR code">📷</button>
+    <button id="scanBtn" class="hgone" aria-label="Scanner un QR code" title="Scanner un QR code">📷</button>
     <button id="rejoinBtn" class="hbtn" hidden title="Suivre à nouveau le dernier musicien">↪ Rejoindre</button>
-    <button id="linkBtn" aria-label="Taper l'adresse d'un musicien" title="Taper l'adresse d'un musicien (si l'appareil photo ne marche pas)">🔗</button>
+    <button id="linkBtn" class="hgone" aria-label="Taper l'adresse d'un musicien" title="Taper l'adresse d'un musicien (si l'appareil photo ne marche pas)">🔗</button>
     <button id="gdBtn" hidden title="Google Drive : toucher pour synchroniser">☁</button>
     <button id="settingsBtn" aria-label="Réglages">⚙</button>
   </div>
@@ -1782,7 +1797,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.15.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.16.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2075,20 +2090,23 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 </div></div>
 <div id="shareSel" class="modal" hidden><div class="box shbox">
   <h2>Partager <span class="shsteps"><span data-st="0">1 · Quoi</span><span data-st="1">2 · À qui</span></span><button class="close">✕</button></h2>
-  <div class="shtabs" role="tablist"><button type="button" data-sht="send" aria-pressed="true">📤 Envoyer</button><button type="button" data-sht="recv" aria-pressed="false">📥 Recevoir<span id="shRecvN"></span></button></div>
-  <div id="shRecv" hidden></div>
   <div id="shStep0" class="shcols">
     <div class="shlists"><h3>Playlists</h3><div id="shLists"></div><p class="lab">Cocher une playlist coche tous ses morceaux.</p></div>
     <div class="shsongs"><div class="row"><h3 id="shSongsH">Morceaux</h3><span class="grow"></span><input type="search" id="shQ" placeholder="Rechercher…" autocomplete="off"><button id="shAll">Tout</button></div><div id="shSongs"></div></div>
   </div>
   <div id="shStep1" hidden>
+    <div class="shtop"><button type="button" id="shScan">📷 Scanner<small>recevoir un QR animé</small></button><button type="button" id="shInbox" hidden></button></div>
+    <div class="shwhat" id="shWhat" role="button" tabindex="0"></div>
+    <h3>Envoyer à</h3>
     <div id="shBacs"></div>
-    <h3>Musiciens connectés en Wi-Fi</h3>
-    <div id="shWho"></div>
-    <h3>Ou partager autrement</h3>
-    <div class="row"><button id="shOther">QR code, lien, fichier (WhatsApp, mail…), PDF…</button></div>
+    <h3>Ou</h3>
+    <div class="shways"><button type="button" data-way="qr" class="hl"><i>📱</i><b>QR animé</b><small>l’autre filme l’écran · sans réseau</small></button><button type="button" data-way="link"><i>💬</i><b>Par message</b><small>un lien : WhatsApp, SMS, mail</small></button><button type="button" data-way="file"><i>📄</i><b>Fichier</b><small>PDF, texte, ChordPro…</small></button></div>
+    <h3>Jouer ensemble</h3>
+    <div class="shways"><button type="button" data-way="lead"><i>📡</i><b>Je mène</b><small>les autres suivent mon écran</small></button><button type="button" data-way="follow"><i>👥</i><b>Je suis</b><small>je suis l’écran d’un autre</small></button></div>
+    <div class="shmore"><button type="button" data-way="me">🎸 Mon code, pour qu’on m’ajoute</button><label>Qui peut m’envoyer <select id="shTrust"><option value="all">tout le monde à côté</option><option value="mine">seulement mes bacs</option><option value="none">personne</option></select></label></div>
+    <div hidden><div id="shWho"></div><button id="shOther"></button></div>
   </div>
-  <div class="shfoot"><button id="shBack" hidden>‹ Retour</button><span id="shCount" class="grow"></span><button class="pri" id="shNext">Suivant : à qui ?</button><button class="pri" id="shSend" hidden>Envoyer</button></div>
+  <div class="shfoot"><button id="shBack" hidden>‹ Retour</button><span id="shCount" class="grow"></span><button class="pri" id="shNext">OK</button><button class="pri" id="shSend" hidden>Envoyer</button></div>
 </div></div>
 
 <nav id="bnav" class="noprint"><button data-tab="home"><span>⌂</span>Accueil</button><button data-tab="lib"><span>♫</span>Bibliothèque</button><button data-tab="lists"><span>☰</span>Playlists</button></nav>
@@ -3396,6 +3414,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
+Object.assign(I18N_EN,{"📷 Scanner": "📷 Scan", "recevoir un QR animé": "receive an animated QR", "Envoyer à": "Send to", "Ou": "Or", "QR animé": "Animated QR", "l’autre filme l’écran · sans réseau": "the other films the screen · no network", "Par message": "By message", "un lien : WhatsApp, SMS, mail": "a link: WhatsApp, SMS, email", "Fichier": "File", "PDF, texte, ChordPro…": "PDF, text, ChordPro…", "Jouer ensemble": "Play together", "Je mène": "I lead", "les autres suivent mon écran": "the others follow my screen", "je suis l’écran d’un autre": "I follow someone’s screen", "🎸 Mon code, pour qu’on m’ajoute": "🎸 My code, so others can add me", "Qui peut m’envoyer": "Who can send to me", "tout le monde à côté": "everyone nearby", "seulement mes bacs": "only my trays", "personne": "nobody", "Quoi envoyer ?": "What to send?", "choisir ›": "choose ›", "changer ›": "change ›", "à côté": "nearby", "te suit": "follows you", "tu le suis": "you follow them", "OK": "OK"});
 Object.assign(I18N_EN,{"📤 Envoyer": "📤 Send", "📥 Recevoir": "📥 Receive", "Tes bacs": "Your trays", "Suivre quelqu’un en direct": "Follow someone live", "son écran s’affiche chez toi, en concert ou en répétition": "their screen shows on yours, at a gig or rehearsal", "Je suis": "Follow", "Scanner un QR code": "Scan a QR code", "un morceau, une playlist ou un appareil Accords": "a song, a playlist or an Accords device", "Ouvrir un fichier reçu": "Open a received file", "Ouvrir": "Open", "Reçus": "Received", "ce qu’on t’envoie arrive sur l’accueil : tu ranges ou tu refuses": "what people send you lands on the home page: keep it or decline", "Accueil": "Home", "Scanner": "Scan"});
 Object.assign(I18N_EN,{"📤 Envoyer à…": "📤 Send to…", "＋ Ajouter un bac": "＋ Add a tray", "Scanner son code QR": "Scan their QR code", "sa tablette ou la Kindle affichent le code": "their tablet or the Kindle shows the code", "Taper l’adresse": "Type the address", "ex. 192.168.1.42, affichée sur la Kindle": "e.g. 192.168.1.42, shown on the Kindle", "Chercher sur le Wi-Fi": "Search the Wi-Fi", "les appareils Accords à côté apparaissent seuls": "nearby Accords devices show up by themselves", "Créer un profil": "Create a profile", "sur ton cloud, pour ta fille par exemple": "on your cloud, for your daughter for example", "Mes bacs": "My trays", "Mon bac": "My tray", "Ce qu’on t’envoie arrive dans « 📥 Reçus » sur l’accueil : rien n’entre dans ta bibliothèque sans toi.": "What people send you lands in “📥 Received” on the home page: nothing enters your library without you.", "Ajouter": "Add", "QR, adresse…": "QR, address…", "lâche sur un bac": "drop on a tray", "touche un bac": "tap a tray", "Envoyer à": "Send to", "Voir": "View", "Ranger": "Keep", "Tout ranger": "Keep all", "ton cloud": "your cloud", "cet appareil": "this device", "même Wi-Fi": "same Wi-Fi", "prête": "ready", "pas là": "away", "en attente": "waiting", "‹ Retour": "‹ Back", "Chercher encore": "Search again", "＋ Ajouter": "＋ Add", "Trouvé sur le Wi-Fi :": "Found on the Wi-Fi:", "Personne trouvé.": "Nobody found.", "🔎 Recherche sur le Wi-Fi…": "🔎 Searching the Wi-Fi…", "Envoi refusé": "Declined"});
 Object.assign(I18N_EN,{"🎤 Tous les morceaux de":"🎤 All songs by","· tout afficher":"· show all"});
@@ -4488,10 +4507,10 @@ const QR2_ONE=1900, QR2_PART=1250;
 async function qrFrames(pack){
   if(!window.CompressionStream)return null;
   const code=b45enc(await zip8(JSON.stringify(qrMini(pack))));
-  if(code.length<=QR2_ONE)return {frames:['ACC2:'+code+':'],info:'Ton ami scanne avec 📷 dans l\'appli Accords (aucun réseau nécessaire).'};
+  if(code.length<=QR2_ONE)return {frames:['ACC2:'+code+':'],info:'Sur l\'autre appareil : Partager → 📷 Scanner (aucun réseau nécessaire).'};
   const id=Math.random().toString(36).slice(2,6).toUpperCase(), n=Math.ceil(code.length/QR2_PART);
   if(n>16)return {frames:[],info:'Trop gros pour un QR (images ?) : envoie-le en Wi-Fi ou par fichier.'};
-  return {frames:[...Array(n)].map((_,i)=>`ACCY:${id}:${i+1}:${n}:`+code.slice(i*QR2_PART,(i+1)*QR2_PART)+':'),info:`QR animé (${n} images) : il garde son téléphone pointé jusqu'à la fin. 📷 dans l'appli Accords.`};
+  return {frames:[...Array(n)].map((_,i)=>`ACCY:${id}:${i+1}:${n}:`+code.slice(i*QR2_PART,(i+1)*QR2_PART)+':'),info:`QR animé (${n} images). Sur l'autre appareil : Partager → 📷 Scanner, et viser l'écran jusqu'à la fin.`};
 }
 function qrSvgA(text){const q=qrcode(0,'L'); q.addData(text,'Alphanumeric'); q.make(); return q.createSvgTag({cellSize:4,margin:2,scalable:true});}
 let qrAnim2=null;
@@ -8125,30 +8144,29 @@ const meName=()=>(S.me&&S.me.n)||'un musicien';
 function liveClients(){let l=[]; if(Live.on){try{l=JSON.parse(window.Android.liveInfo()||'{}').list||[];}catch(e){}} return {all:l,app:l.filter(c=>c.app)};}
 /* ---------- Partager : quoi, puis à qui ---------- */
 const SHS={songs:new Set(),lists:new Set(),step:0,who:new Set()};
-function openShareSel(pre,tab){
-  SHS.songs=new Set(pre&&pre.songs||[]); SHS.lists=new Set(pre&&pre.lists||[]); SHS.step=0; SHS.all=false; SHS.who=new Set(); $('#shQ').value=''; shTab(tab||'send'); modal('#shareSel',true);
+function openShareSel(pre){
+  SHS.songs=new Set(pre&&pre.songs||[]); SHS.lists=new Set(pre&&pre.lists||[]); SHS.step=1; SHS.all=false; SHS.who=new Set(); $('#shQ').value=''; shDraw(); modal('#shareSel',true);
+  bacNearScan();
 }
-// Partager a deux côtés : envoyer (comme avant) et recevoir (mon bac, Reçus, suivre, QR, fichier)
-function shTab(t){SHS.tab=t; const rv=t==='recv'; $$('.shtabs [data-sht]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sht===t));
-  $('#shRecv').hidden=!rv; $('.shsteps').style.display=rv?'none':''; $('.shfoot').style.display=rv?'none':''; if(rv){$('#shStep0').hidden=true; $('#shStep1').hidden=true; shRecvDraw();} else shDraw();
-  const n=inboxGet().length; $('#shRecvN').textContent=n?' · '+n:'';}
-$('.shtabs').addEventListener('click',e=>{const b=e.target.closest('[data-sht]'); if(b)shTab(b.dataset.sht);});
-async function shRecvDraw(){const box=$('#shRecv'), n=inboxGet().length;
-  const row=(ic,t,s,k,btn)=>`<div class="iorow"><span class="ioi">${ic}</span><span class="iot"><b>${t}</b><small>${s}</small></span><button type="button" data-rv="${k}"${k==='inbox'&&n?' class="pri"':''}>${btn}</button></div>`;
-  let mine='';
-  if(APP){bacBoxStart(); if(BAC.box&&BAC.box.ip){try{await loadQRGen(); const q=qrcode(0,'M'); q.addData('ACCBAC:'+BAC.box.ip+':'+BAC.box.port); q.make();
-      mine=`<div class="bacme big"><div class="bacqr">${q.createSvgTag({cellSize:4,margin:1,scalable:true})}</div><div><b>${esc(PROFS.cur().emoji||'🎸')} Mon bac · ${esc(bacMe())}</b><p>Sur l’autre tablette : <b>Envoyer à → ＋ Ajouter → Scanner son code QR</b>. C’est fait une fois : ensuite elle te glisse des morceaux quand elle veut.</p><p class="lab">Ou taper l’adresse : <b>${esc(BAC.box.ip)}</b></p></div></div>`;}catch(e){}}
-    else mine='<p class="lab" style="color:var(--warn,#b45309)">⚠ Pas d’adresse Wi-Fi : connecte la tablette au Wi-Fi pour recevoir des autres appareils.</p>';}
-  else mine='<p class="lab">Ici, tu reçois par ton cloud (envois entre profils) ou par fichier. Pour recevoir en Wi-Fi d’une autre tablette, il faut l’appli Android.</p>';
-  box.innerHTML=mine+`<div class="iolist">${row('📥',n?'Reçus · '+n+' en attente':'Reçus','ce qu’on t’envoie arrive sur l’accueil : tu ranges ou tu refuses','inbox',n?'Voir':'Accueil')}`
-    +(APP?row('👥','Suivre quelqu’un en direct','son écran s’affiche chez toi, en concert ou en répétition','follow','Je suis'):'')
-    +row('📷','Scanner un QR code','un morceau, une playlist ou un appareil Accords','scan','Scanner')
-    +row('📄','Ouvrir un fichier reçu','.json envoyé par WhatsApp, mail…','file','Ouvrir')+'</div>';}
-$('#shRecv').addEventListener('click',e=>{const b=e.target.closest('[data-rv]'); if(!b)return; const k=b.dataset.rv; modal('#shareSel',false);
-  if(k==='inbox'){showTab('home'); setTimeout(()=>{const h=$('#hInbox'); if(h&&h.firstElementChild)h.scrollIntoView({behavior:'smooth',block:'start'});},80);}
-  else if(k==='follow'){modal('#grpBox',true); try{grpUI&&grpUI();}catch(x){} setTimeout(()=>{const f=$('#grpFollow'); if(f&&!f.hidden)f.click();},60);}
-  else if(k==='scan')startScan();
-  else if(k==='file')$('#jsonFile').click();});
+function shSel(){const ids=[...SHS.songs], ls=S.lists.filter(l=>SHS.lists.has(l.id)); return {ids,lists:ls.map(l=>l.id),list:ls[0]||null,entries:ids.map(id=>songById(id)).filter(Boolean).map(x=>entryOf(x))};}
+function shMainDraw(){const sel=shSel(), n=sel.ids.length, l=sel.list;
+  $('#shWhat').innerHTML=n?`<span class="ic">${l?'📋':'🎵'}</span><b>${esc(l?'« '+l.name+' »'+(sel.lists.length>1?' + '+(sel.lists.length-1):''):n>1?n+' morceaux':'« '+(split(sel.entries[0].s.q).titre||sel.entries[0].s.q)+' »')}</b><span class="lab">${l?n+' morceau'+(n>1?'x':''):''}</span><span class="chg">changer ›</span>`:`<span class="ic">🎵</span><b>Quoi envoyer ?</b><span class="chg">choisir ›</span>`;
+  $('#shStep1').classList.toggle('nosel',!n);
+  const k=inboxGet().length, ib=$('#shInbox'); ib.hidden=!k; ib.textContent='📥 Reçus · '+k+' ›';
+  $('#shTrust').value=S.bacTrust||'all'; $('[data-way=lead]').hidden=!APP; shBacsDraw();}
+$('#shWhat').addEventListener('click',()=>{SHS.step=0; shDraw();});
+$('#shInbox').onclick=()=>{modal('#shareSel',false); showTab('home'); setTimeout(()=>{const h=$('#hInbox'); if(h&&h.firstElementChild)h.scrollIntoView({behavior:'smooth',block:'start'});},80);};
+$('#shScan').onclick=()=>{modal('#shareSel',false); startScan();};
+$('#shTrust').onchange=e=>{S.bacTrust=e.target.value; save(); bacBoxStart(); toast(e.target.value==='none'?'Tu n’apparais plus dans les bacs des autres':e.target.value==='mine'?'Seuls tes bacs peuvent t’envoyer':'Tout le monde à côté peut t’envoyer : ça arrive dans Reçus');};
+$('#shStep1').addEventListener('click',async e=>{const b=e.target.closest('[data-way]'); if(!b)return; const w=b.dataset.way, sel=shSel();
+  if(w==='lead'){modal('#shareSel',false); Live.open(); return;}
+  if(w==='follow'){modal('#shareSel',false); modal('#grpBox',true); try{grpUI&&grpUI();}catch(x){} setTimeout(()=>{const f=$('#grpFollow'); if(f&&!f.hidden)f.click();},60); return;}
+  if(w==='me'){modal('#shareSel',false); bacAddOpen(); return;}
+  if(!sel.ids.length){SHS.step=0; shDraw(); toast('Choisis d’abord quoi envoyer'); return;}
+  const label=sel.list?sel.list.name:(sel.entries.length===1?sel.entries[0].s.q:sel.entries.length+' morceaux');
+  if(w==='qr'){modal('#shareSel',false); showPackQR(packOf(sel.entries,sel.list),label); return;}
+  if(w==='link'){modal('#shareSel',false); const lk=await packLink(packOf(sel.entries,sel.list)); if(lk.length>60000)toast('Lien très long : préfère le fichier.'); shareText(safeName(label),lk); return;}
+  if(w==='file'){modal('#shareSel',false); openShare(sel.entries,sel.list,(sel.list?'« '+sel.list.name+' » · ':'')+sel.entries.length+' morceau(x)'); return;}});
 function shRecips(){
   const r=liveClients().app.map(c=>({key:'c:'+c.id,kind:'client',id:c.id,n:c.n}));
   if(FOLLOW&&Follow.app&&Follow.base)r.push({key:'m',kind:'master',n:Follow.master||'Le musicien que tu suis'});
@@ -8156,7 +8174,7 @@ function shRecips(){
 }
 function shDraw(){
   const st=SHS.step; $$('.shsteps [data-st]').forEach(x=>x.classList.toggle('on',+x.dataset.st===st));
-  $('#shStep0').hidden=st!==0; $('#shStep1').hidden=st!==1; $('#shBack').hidden=st!==1; $('#shNext').hidden=st!==0; $('#shSend').hidden=st!==1;
+  $('#shStep0').hidden=st!==0; $('#shStep1').hidden=st!==1; $('#shBack').hidden=st!==0; $('#shNext').hidden=st!==0; $('#shSend').hidden=true; $('.shfoot').style.display=st===1?'none':''; $('.shsteps').style.display='none'; if(st===1)shMainDraw();
   const nl=SHS.lists.size, ns=SHS.songs.size;
   $('#shCount').innerHTML=`<b>${nl?nl+' playlist'+(nl>1?'s':'')+' · ':''}${ns} morceau${ns>1?'x':''}</b> sélectionné${ns+nl>1?'s':''}`;
   $('#shNext').disabled=!ns;
@@ -8184,20 +8202,21 @@ $('#shSongs').onclick=e=>{if(e.target.id==='shMore'){SHS.all=true; shDraw(); $('
 $('#shSongs').onchange=e=>{const id=e.target.dataset.s; if(!id)return; if(e.target.checked)SHS.songs.add(id); else SHS.songs.delete(id); shDraw();};
 $('#shQ').oninput=()=>shDraw();
 $('#shAll').onclick=()=>{const ids=$$('#shSongs [data-s]').map(x=>x.dataset.s), all=ids.every(i=>SHS.songs.has(i)); ids.forEach(i=>all?SHS.songs.delete(i):SHS.songs.add(i)); shDraw();};
-$('#shNext').onclick=()=>{SHS.step=1; shDraw(); shBacsDraw(); bacPingAll().then(()=>{if(SHS.step===1&&!$('#shareSel').hidden)shBacsDraw();});}; $('#shBack').onclick=()=>{SHS.step=0; shDraw();};
+$('#shNext').onclick=()=>{SHS.step=1; shDraw(); bacPingAll().then(()=>{if(SHS.step===1&&!$('#shareSel').hidden)shBacsDraw();});}; $('#shBack').onclick=()=>{SHS.step=0; shDraw();};
 $('#shWho').onchange=e=>{const k=e.target.dataset.w; if(!k)return; if(e.target.checked)SHS.who.add(k); else SHS.who.delete(k); shDraw();};
 // la liste des connectés se met à jour toute seule pendant qu'on choisit
-setInterval(()=>{if(!$('#shareSel').hidden&&SHS.step===1&&SHS.tab!=='recv')shDraw();},2500);
+setInterval(()=>{if(!$('#shareSel').hidden&&SHS.step===1)shBacsDraw();},2500);
 async function fullPack(songIds,listIds){
   const ids=new Set(songIds);
   return {app:'accords-paroles',version:2,from:meName(),date:new Date().toISOString(),
     songs:await withImages(S.songs.filter(x=>ids.has(x.id)).map(({_r,_el,open,hist,audio,...o})=>o)),
     lists:S.lists.filter(l=>listIds.includes(l.id)).map(l=>({...l,items:l.items.filter(it=>ids.has(it.sid))}))};
 }
-function shBacsDraw(){const el=$('#shBacs'); if(!el)return; const L=bacList();
-  el.innerHTML=`<h3>Tes bacs</h3><div class="bacs">${L.map(b=>`<button type="button" class="bac" data-sbac="${esc(b.k)}"><i class="bdot ${b.st}"></i><span class="be">${esc(b.e)}</span><b>${esc(b.n)}</b><small>${esc(b.sub)}</small></button>`).join('')}<button type="button" class="bac badd" data-sbadd><span class="be">＋</span><b>Ajouter</b><small>QR, adresse…</small></button></div>`;}
+function shBacsDraw(){const el=$('#shBacs'); if(!el)return; const L=bacList(true);
+  el.innerHTML=`<div class="bacs">${L.map(b=>`<button type="button" class="bac" data-sbac="${esc(b.k)}"><i class="bdot ${b.st}"></i><span class="be">${esc(b.e)}</span><b>${esc(b.n)}</b><small>${esc(b.sub)}</small></button>`).join('')}<button type="button" class="bac badd" data-sbadd><span class="be">＋</span><b>Ajouter</b><small>QR, adresse…</small></button></div>`;}
 $('#shBacs').addEventListener('click',e=>{if(e.target.closest('[data-sbadd]')){bacAddOpen(); return;} const b=e.target.closest('[data-sbac]'); if(!b)return;
-  const bb=bacList().find(v=>v.k===b.dataset.sbac); if(!bb)return; const songs=[...SHS.songs], lists=[...SHS.lists]; modal('#shareSel',false); bacSend(bb,songs,lists);});
+  const bb=bacList(true).find(v=>v.k===b.dataset.sbac); if(!bb)return; const songs=[...SHS.songs], lists=[...SHS.lists];
+  if(!songs.length&&!lists.length){SHS.step=0; shDraw(); toast('Choisis d’abord quoi envoyer'); return;} modal('#shareSel',false); bacSend(bb,songs,lists);});
 $('#shOther').onclick=()=>{const ids=[...SHS.songs], ls=S.lists.filter(l=>SHS.lists.has(l.id)), list=ls[0]||null;
   const entries=ids.map(id=>songById(id)).filter(Boolean).map(x=>entryOf(x)); modal('#shareSel',false);
   openShare(entries,list,(ls.length?ls.map(l=>'« '+l.name+' »').join(', ')+' · ':'')+entries.length+' morceau(x)');};
@@ -11213,7 +11232,9 @@ function inboxAdd(env,quiet){
     toast('📥 '+String(env.from||'Quelqu’un').split(' · ')[0]+' t’envoie '+(l?'« '+l.name+' »':n+' morceau'+(n>1?'x':''))+' : voir l’accueil',4500);
     try{navigator.vibrate&&navigator.vibrate([30,60,30]);}catch(e){}}
   inboxUI(); return true;}
-window.bacIn=json=>{let d; try{d=typeof json==='string'?JSON.parse(json):json;}catch(e){return;} inboxAdd(d);};
+window.bacIn=json=>{let d; try{d=typeof json==='string'?JSON.parse(json):json;}catch(e){return;} const t=S.bacTrust||'all'; if(t==='none')return;
+  const known=d&&d.fromId&&bacDevs().some(x=>x.id===d.fromId); if(t==='mine'&&!known)return;
+  if(inboxAdd(d)&&d.box&&d.box.id&&!known&&/^[\w.-]+$/.test(d.box.h||''))bacUpsert({id:d.box.id,h:d.box.h,p:+d.box.p||8777,n:d.box.n||d.from||d.box.h,e:d.box.e||'',kind:'app'},true);};
 // envois faits depuis un autre profil de cet appareil
 function inboxLocalPull(){const k='bacIn::'+ptok(PROF); let a=[]; try{a=JSON.parse(localStorage.getItem(k)||'[]'); localStorage.removeItem(k);}catch(e){}
   let n=0; a.forEach(x=>{if(inboxAdd(x,true))n++;}); if(n)toast('📥 '+n+' envoi'+(n>1?'s':'')+' reçu'+(n>1?'s':'')+' : voir l’accueil',4000);}
@@ -11222,7 +11243,7 @@ async function inboxCloudPull(sy){const pre='inbox_'+ptok(PROF)+'__'; let n=0;
   for(const f of (sy.allFiles||[]).filter(f=>f.name.startsWith(pre))){try{const d=JSON.parse(await sy.rawRead(f.name)); if(inboxAdd(d,true))n++; await sy.rawRemove(f.name);}catch(e){}}
   if(n)toast('📥 '+n+' envoi'+(n>1?'s':'')+' reçu'+(n>1?'s':'')+' : voir l’accueil',4000);}
 function inboxTake(bid){const a=inboxGet(), x=a.find(e=>e.bid===bid); inboxSet(a.filter(e=>e.bid!==bid)); inboxSeen(bid,true); inboxUI(); return x;}
-function inboxUI(){const el=$('#hInbox'); if(!el)return; const a=inboxGet(); if(!a.length){el.innerHTML=''; return;}
+function inboxUI(){const el=$('#hInbox'); if(!el)return; const a=inboxGet(); {const sb=$('#shareHome'); if(sb){let bd=sb.querySelector('.shbadge'); if(a.length){if(!bd){bd=document.createElement('span'); bd.className='shbadge'; sb.appendChild(bd);} bd.textContent=a.length;} else if(bd)bd.remove();}} if(!a.length){el.innerHTML=''; return;}
   const has=s=>!!songById(s.id)||S.songs.some(o=>String(o.q||'').trim().toLowerCase()===String(s.q||'').trim().toLowerCase());
   el.innerHTML=`<div class="hinb"><div class="hinh"><b>📥 Reçus · ${a.length}</b>${a.length>1?'<button type="button" class="pri" data-ib="all">Tout ranger</button>':''}</div>${a.slice(0,10).map(x=>{const l=(x.lists||[])[0], n=x.songs.length, p=split((x.songs[0]||{}).q||'');
     const t=l?'Playlist « '+esc(l.name)+' »':esc(p.titre||p.q||'?')+(n>1?' <span class="lab">+ '+(n-1)+'</span>':''), dup=x.songs.some(has);
@@ -11237,10 +11258,15 @@ $('#hInbox').addEventListener('click',e=>{const b=e.target.closest('[data-ib]');
 });
 /* --- les bacs : les autres profils, et les appareils rencontrés --- */
 const bacDevs=()=>Array.isArray(S.bacs)?S.bacs:(S.bacs=[]);
-function bacList(){const out=[];
+function bacList(all){const out=[];
+  if(all){try{liveClients().app.forEach(c=>out.push({k:'c:'+c.id,kind:'client',id:c.id,e:'👥',n:String(c.n||'Un musicien').split(' · ')[0],sub:'te suit',st:'on'}));}catch(e){}
+    if(typeof FOLLOW!=='undefined'&&FOLLOW&&Follow.app&&Follow.base)out.push({k:'m:1',kind:'master',e:'📡',n:String(Follow.master||'Celui que tu suis').split(' · ')[0],sub:'tu le suis',st:'on'});}
   PROFS.all().filter(p=>p.id!==PROF&&!p.del).forEach(p=>out.push({k:'p:'+p.id,kind:'prof',pid:p.id,e:p.emoji||'🎸',n:p.name||'Moi',sub:Sync.ready?'ton cloud':'cet appareil',st:'cloud'}));
   bacDevs().forEach(d=>{const st=BAC.st[d.id]; out.push({k:'d:'+d.id,kind:d.kind||'app',dev:d,e:d.e||(d.kind==='kindle'?'📖':'📱'),n:d.n||d.h,sub:st==='on'?(d.kind==='kindle'?'prête':'même Wi-Fi'):st==='off'?(bacQ()[d.id]?'en attente':'pas là'):'…',st:st||'off'});});
+  if(all)(BAC.near||[]).filter(j=>!bacDevs().some(d=>d.id===j.id)).forEach(j=>out.push({k:'n:'+j.id,kind:j.kind||'app',near:j,e:j.e||(j.kind==='kindle'?'📖':'📱'),n:j.me||j.h,sub:'à côté',st:'near'}));
   return out;}
+// recherche discrète des appareils à côté (tablettes Accords, Kindle prête) quand on ouvre Partager
+function bacNearScan(){if(!APP||!window.Android.bacScan||Date.now()-(BAC.scanAt||0)<45000)return; BAC.scanAt=Date.now(); BAC.autoScan=true; try{window.Android.bacScan();}catch(e){}}
 async function bacHello(h,p,ms){const c=new AbortController(), t=setTimeout(()=>c.abort(),ms||1500);
   try{const r=await fetch('http://'+h+':'+p+'/hello?t='+Date.now(),{signal:c.signal,cache:'no-store'}); clearTimeout(t); if(!r.ok)return null; const j=await r.json(); return j&&j.accords===1?j:null;}catch(e){clearTimeout(t); return null;}}
 async function bacPing(d){const j=await bacHello(d.h,d.p); const ok=!!j&&(!j.id||!d.id||j.id===d.id); BAC.st[d.id]=ok?'on':'off'; if(ok&&j.me&&j.me!==d.n){d.n=j.me; if(j.e)d.e=j.e; save();} return ok;}
@@ -11249,11 +11275,11 @@ async function bacAddr(h,p){h=String(h).trim().replace(/^https?:\/\//,'').replac
   if(!/^[\w.-]+$/.test(h)){toast('Adresse incorrecte'); return null;}
   for(const pt of p?[p]:[8777,8778,8779]){const j=await bacHello(h,pt,3000); if(j)return bacUpsert({id:j.id||('ip'+h),h,p:pt,n:j.me||h,e:j.e||'',kind:j.kind||'app'});}
   toast('Rien trouvé à '+h+' : même Wi-Fi ? Accords ouvert (ou la Kindle sur « Prête à recevoir ») ?',5000); return null;}
-function bacUpsert(d){if(BAC.box&&d.id===BAC.box.id)return toast('C’est cet appareil-ci'),null;
-  const a=bacDevs(), i=a.findIndex(x=>x.id===d.id); if(i<0)a.push(d); else Object.assign(a[i],d); BAC.st[d.id]='on'; save(); toast('✓ '+(d.e||'📱')+' '+d.n+' a maintenant son bac'); bacFlush(); if(!$('#bacAdd').hidden)bacAddDraw(); return d;}
+function bacUpsert(d,quiet){if(BAC.box&&d.id===BAC.box.id)return quiet?null:(toast('C’est cet appareil-ci'),null);
+  const a=bacDevs(), i=a.findIndex(x=>x.id===d.id); if(i<0)a.push(d); else Object.assign(a[i],d); BAC.st[d.id]='on'; save(); if(!quiet)toast('✓ '+(d.e||'📱')+' '+d.n+' a maintenant son bac'); d=a[i<0?a.length-1:i]; bacFlush(); if(!$('#bacAdd').hidden)bacAddDraw(); return d;}
 /* --- envoi --- */
 async function bacPack(songIds,listIds,lite){const p=await fullPack(songIds,listIds);
-  Object.assign(p,{bid:uid(),from:bacMe(),e:PROFS.cur().emoji||'🎸',at:Date.now()});
+  Object.assign(p,{bid:uid(),from:bacMe(),e:PROFS.cur().emoji||'🎸',at:Date.now(),fromId:devId()}); if(BAC.box&&BAC.box.ip)p.box={h:BAC.box.ip,p:BAC.box.port,id:devId(),n:bacMe(),e:PROFS.cur().emoji||'🎸'};
   if(lite)p.songs=p.songs.map(o=>{const r={}; for(const k in o){const v=o[k]; if(typeof v==='string'&&v.length>100000)continue; if(/^(imgs?|pages|pdf|scan|photos?)$/.test(k))continue; r[k]=v;} return r;});
   return p;}
 const bacQ=()=>{try{return JSON.parse(localStorage.getItem('bacQ')||'{}');}catch(e){return {};}};
@@ -11273,6 +11299,10 @@ async function bacSend(b,songIds,listIds){
     try{const k='bacIn::'+tok, a=JSON.parse(localStorage.getItem(k)||'[]'); a.push(p); localStorage.setItem(k,JSON.stringify(a));}catch(e){}
     let cloud=false; if(Sync.ready){try{await Sync.rawWrite('inbox_'+tok+'__'+p.bid+'.json',JSON.stringify(p)); cloud=true;}catch(e){}}
     toast('📤 '+what+' → '+b.e+' '+b.n+(cloud?'':' (sur cet appareil)')); return;}
+  if(b.kind==='client'||b.kind==='master'){const pack=JSON.stringify(await fullPack(songIds,listIds)); let ok=false;
+    try{if(b.kind==='client')ok=window.Android.liveOffer(b.id,pack)!==false; else {const r=await fetch(Follow.base+'/send',{method:'POST',headers:{'Content-Type':'text/plain'},body:pack}); ok=r.ok;}}catch(e){}
+    toast(ok?'📤 '+what+' → '+b.n+' : il doit accepter':'Échec de l’envoi à '+b.n); return;}
+  if(b.near){const j=b.near; b.dev=bacUpsert({id:j.id,h:j.h,p:j.p,n:j.me||j.h,e:j.e||'',kind:j.kind||'app'},true); if(!b.dev)return;}
   const p=await bacPack(songIds,listIds,b.kind==='kindle'); toast('📤 Envoi à '+b.n+'…',1500);
   if(await bacPost(b.dev,p))toast('📤 '+what+' → '+b.e+' '+b.n+(b.kind==='kindle'?' : accepte sur la Kindle':''),3500);
   else {const q=bacQ(); (q[b.dev.id]=q[b.dev.id]||[]).push(p); bacQSet(q); toast('⏳ '+b.n+' n’est pas joignable : ça partira dès qu’il revient',4500);}
@@ -11318,12 +11348,13 @@ async function bacAddDraw(){const box=$('#bacAddBody'), v=BAC.view, devs=bacDevs
   box.innerHTML=`<div class="iolist">${bacNet()?row('📷','Scanner son code QR','sa tablette ou la Kindle affichent le code','qr')+row('⌨️','Taper l’adresse','ex. 192.168.1.42, affichée sur la Kindle','addr')+(APP?row('🔎','Chercher sur le Wi-Fi','les appareils Accords à côté apparaissent seuls','scan'):''):''}${row('👤','Créer un profil','sur ton cloud, pour ta fille par exemple','prof')}</div>
     ${mine}${devs.length?`<h3 class="bach3">Mes bacs</h3><div class="iolist">${devs.map(d=>`<div class="iorow"><span class="ioi">${esc(d.e||(d.kind==='kindle'?'📖':'📱'))}</span><span class="iot"><b>${esc(d.n||d.h)}</b><small>${esc(d.h)}${BAC.st[d.id]==='on'?' · <span style="color:#16a34a">● là</span>':''}</small></span><button type="button" class="bacx" data-brm="${esc(d.id)}" aria-label="Retirer">✕</button></div>`).join('')}</div>`:''}
     <p class="lab">Ce qu’on t’envoie arrive dans « 📥 Reçus » sur l’accueil : rien n’entre dans ta bibliothèque sans toi.</p>`;}
-window.bacFound=json=>{if(BAC.view!=='scan'||$('#bacAdd').hidden)return; let a=[]; try{a=JSON.parse(json);}catch(e){}
+window.bacFound=json=>{{let n=[]; try{n=JSON.parse(json);}catch(e){} BAC.near=n.filter(j=>j.id&&!(BAC.box&&j.id===BAC.box.id)); n.forEach(j=>{const d=bacDevs().find(x=>x.id===j.id); if(d&&(d.h!==j.h||d.p!==j.p)){d.h=j.h; d.p=j.p; save();} if(d)BAC.st[d.id]='on';}); if(!$('#shareSel').hidden)shBacsDraw(); if(!$('#bacBar').hidden)bacDraw();}
+  if(BAC.view!=='scan'||$('#bacAdd').hidden)return; let a=[]; try{a=JSON.parse(json);}catch(e){}
   a=a.filter(j=>!(BAC.box&&j.id===BAC.box.id)); const box=$('#bacAddBody');
   box.innerHTML=(a.length?`<p class="pfq">Trouvé sur le Wi-Fi :</p><div class="iolist">${a.map((j,i)=>`<div class="iorow"><span class="ioi">${esc(j.e||(j.kind==='kindle'?'📖':'📱'))}</span><span class="iot"><b>${esc(j.me||j.h)}</b><small>${esc(j.h)}</small></span>${bacDevs().some(d=>d.id===j.id)?'<span class="lab">✓ déjà</span>':`<button type="button" class="pri" data-bf="${i}">＋ Ajouter</button>`}</div>`).join('')}</div>`:'<p class="pfq">Personne trouvé.</p><p class="lab">Même Wi-Fi ? Accords ouvert sur l’autre tablette, Kindle sur « Prête à recevoir » ?</p>')
     +'<div class="row"><button type="button" data-ba="menu">‹ Retour</button><span class="grow"></span><button type="button" data-ba="scan">Chercher encore</button></div>';
   BAC.found=a;};
-$('#bacAdd').addEventListener('click',e=>{const rm=e.target.closest('[data-brm]'); if(rm){S.bacs=bacDevs().filter(d=>d.id!==rm.dataset.brm); save(); bacAddDraw(); if(!$('#bacBar').hidden)bacDraw(); return;}
+$('#bacAdd').addEventListener('click',e=>{BAC.view=BAC.view||'menu';const rm=e.target.closest('[data-brm]'); if(rm){S.bacs=bacDevs().filter(d=>d.id!==rm.dataset.brm); save(); bacAddDraw(); if(!$('#bacBar').hidden)bacDraw(); return;}
   const f=e.target.closest('[data-bf]'); if(f){const j=BAC.found[+f.dataset.bf]; if(j){bacUpsert({id:j.id||('ip'+j.h),h:j.h,p:j.p,n:j.me||j.h,e:j.e||'',kind:j.kind||'app'}); window.bacFound(JSON.stringify(BAC.found));} if(!$('#bacBar').hidden)bacDraw(); return;}
   const a=e.target.closest('[data-ba]'); if(!a)return; const k=a.dataset.ba;
   if(k==='qr'){BAC.scanning=true; modal('#bacAdd',false); startScan(); return;}
@@ -11332,7 +11363,7 @@ $('#bacAdd').addEventListener('click',e=>{const rm=e.target.closest('[data-brm]'
   BAC.view=k; bacAddDraw();});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='bacIp'){e.preventDefault(); $('#bacAddBody [data-ba=go]').click();}});
 /* --- ma boîte aux lettres (appli Android) --- */
-function bacBoxStart(){if(!APP||!window.Android.boxStart)return; const hello=JSON.stringify({accords:1,v:1,kind:'app',id:devId(),me:bacMe(),e:PROFS.cur().emoji||'🎸'});
+function bacBoxStart(){if(!APP||!window.Android.boxStart)return; if(S.bacTrust==='none'){BAC.box=null; try{window.Android.boxStart(JSON.stringify({accords:0}));}catch(e){} return;} const hello=JSON.stringify({accords:1,v:1,kind:'app',id:devId(),me:bacMe(),e:PROFS.cur().emoji||'🎸'});
   try{const r=JSON.parse(window.Android.boxStart(hello)||'{}'); if(r.port)BAC.box={ip:r.ip,port:r.port,id:devId()};}catch(e){}}
 bacBoxStart(); setInterval(bacBoxStart,60000);
 inboxLocalPull(); document.addEventListener('visibilitychange',()=>{if(!document.hidden){inboxLocalPull(); bacBoxStart(); if(Object.keys(bacQ()).length)bacFlush();}});
