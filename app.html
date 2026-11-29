@@ -308,6 +308,11 @@ small:has(>.artp){display:block}
 .lsi,tr.lrow,.lcard,.lci,.card,.ltile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bacdrag,.bacdrag *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
 #bacAdd .iorow[data-ba]{cursor:pointer}
+.shtabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:12px;background:rgba(128,128,128,.14)}
+.shtabs button{all:unset;flex:1;text-align:center;cursor:pointer;padding:10px 12px;border-radius:9px;font-weight:700;font-size:15px}
+.shtabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.bacme.big .bacqr{width:170px}.bacme.big p{margin:6px 0}
+#shBacs .bacs{margin-bottom:12px}
 .karahelp{border:1px solid var(--line,#ccc);border-radius:12px;padding:8px 12px;margin:6px 0 10px}
 .karahelp summary{cursor:pointer;font-weight:600;padding:4px 0}
 .karahelp ol{margin:6px 0 6px 18px;padding:0;line-height:1.45}.karahelp li{margin:4px 0}
@@ -1675,7 +1680,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <label class="hsearch grow"><span aria-hidden="true">🔍</span><input type="search" id="homeQ" placeholder="Chercher un morceau, un artiste…" autocomplete="off"><button type="button" id="qLyr" class="qlyr" aria-pressed="false" title="Chercher aussi dans les paroles"><i></i>Paroles</button></label>
     <button id="syncBtn" class="hbtn syncb off" title="Synchro : où sont enregistrés tes morceaux"><span class="sbi">☁</span><span class="sbt">Synchro</span></button>
     <button id="myQrBtn" class="hbtn" title="Afficher mon QR pour que les musiciens me suivent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="hl"> Mon QR</span></button>
-    <button id="shareHome" class="hbtn" title="Envoyer des morceaux et des playlists"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span> Partager</span></button>
+    <button id="shareHome" class="hbtn" title="Envoyer ou recevoir des morceaux et des playlists"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span> Partager</span></button>
     <button id="scanBtn" aria-label="Scanner un QR code" title="Scanner un QR code">📷</button>
     <button id="rejoinBtn" class="hbtn" hidden title="Suivre à nouveau le dernier musicien">↪ Rejoindre</button>
     <button id="linkBtn" aria-label="Taper l'adresse d'un musicien" title="Taper l'adresse d'un musicien (si l'appareil photo ne marche pas)">🔗</button>
@@ -1777,7 +1782,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.15.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.15.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2070,11 +2075,14 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 </div></div>
 <div id="shareSel" class="modal" hidden><div class="box shbox">
   <h2>Partager <span class="shsteps"><span data-st="0">1 · Quoi</span><span data-st="1">2 · À qui</span></span><button class="close">✕</button></h2>
+  <div class="shtabs" role="tablist"><button type="button" data-sht="send" aria-pressed="true">📤 Envoyer</button><button type="button" data-sht="recv" aria-pressed="false">📥 Recevoir<span id="shRecvN"></span></button></div>
+  <div id="shRecv" hidden></div>
   <div id="shStep0" class="shcols">
     <div class="shlists"><h3>Playlists</h3><div id="shLists"></div><p class="lab">Cocher une playlist coche tous ses morceaux.</p></div>
     <div class="shsongs"><div class="row"><h3 id="shSongsH">Morceaux</h3><span class="grow"></span><input type="search" id="shQ" placeholder="Rechercher…" autocomplete="off"><button id="shAll">Tout</button></div><div id="shSongs"></div></div>
   </div>
   <div id="shStep1" hidden>
+    <div id="shBacs"></div>
     <h3>Musiciens connectés en Wi-Fi</h3>
     <div id="shWho"></div>
     <h3>Ou partager autrement</h3>
@@ -3388,6 +3396,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
+Object.assign(I18N_EN,{"📤 Envoyer": "📤 Send", "📥 Recevoir": "📥 Receive", "Tes bacs": "Your trays", "Suivre quelqu’un en direct": "Follow someone live", "son écran s’affiche chez toi, en concert ou en répétition": "their screen shows on yours, at a gig or rehearsal", "Je suis": "Follow", "Scanner un QR code": "Scan a QR code", "un morceau, une playlist ou un appareil Accords": "a song, a playlist or an Accords device", "Ouvrir un fichier reçu": "Open a received file", "Ouvrir": "Open", "Reçus": "Received", "ce qu’on t’envoie arrive sur l’accueil : tu ranges ou tu refuses": "what people send you lands on the home page: keep it or decline", "Accueil": "Home", "Scanner": "Scan"});
 Object.assign(I18N_EN,{"📤 Envoyer à…": "📤 Send to…", "＋ Ajouter un bac": "＋ Add a tray", "Scanner son code QR": "Scan their QR code", "sa tablette ou la Kindle affichent le code": "their tablet or the Kindle shows the code", "Taper l’adresse": "Type the address", "ex. 192.168.1.42, affichée sur la Kindle": "e.g. 192.168.1.42, shown on the Kindle", "Chercher sur le Wi-Fi": "Search the Wi-Fi", "les appareils Accords à côté apparaissent seuls": "nearby Accords devices show up by themselves", "Créer un profil": "Create a profile", "sur ton cloud, pour ta fille par exemple": "on your cloud, for your daughter for example", "Mes bacs": "My trays", "Mon bac": "My tray", "Ce qu’on t’envoie arrive dans « 📥 Reçus » sur l’accueil : rien n’entre dans ta bibliothèque sans toi.": "What people send you lands in “📥 Received” on the home page: nothing enters your library without you.", "Ajouter": "Add", "QR, adresse…": "QR, address…", "lâche sur un bac": "drop on a tray", "touche un bac": "tap a tray", "Envoyer à": "Send to", "Voir": "View", "Ranger": "Keep", "Tout ranger": "Keep all", "ton cloud": "your cloud", "cet appareil": "this device", "même Wi-Fi": "same Wi-Fi", "prête": "ready", "pas là": "away", "en attente": "waiting", "‹ Retour": "‹ Back", "Chercher encore": "Search again", "＋ Ajouter": "＋ Add", "Trouvé sur le Wi-Fi :": "Found on the Wi-Fi:", "Personne trouvé.": "Nobody found.", "🔎 Recherche sur le Wi-Fi…": "🔎 Searching the Wi-Fi…", "Envoi refusé": "Declined"});
 Object.assign(I18N_EN,{"🎤 Tous les morceaux de":"🎤 All songs by","· tout afficher":"· show all"});
 Object.assign(I18N_EN,{"🎸 À répéter": "🎸 To rehearse", "✓ À répéter": "✓ To rehearse", "📖 Par cœur": "📖 By heart", "Textes à mémoriser": "Lyrics to learn", "Rien à répéter": "Nothing to rehearse", "Dans la fiche d'un morceau, ajoute l'étiquette « à répéter » pour le retrouver ici.": "In a song's details, add the “à répéter” tag to find it here.", "Ajoute l'étiquette « à répéter » à un morceau pour le retrouver ici.": "Add the “à répéter” tag to a song to find it here.", "🎸 Ajouté à « à répéter »": "🎸 Added to “à répéter”", "Retiré de « à répéter »": "Removed from “à répéter”", "📖 Ajouté à « par cœur »": "📖 Added to “par cœur”", "Retiré de « par cœur »": "Removed from “par cœur”", "Aucun morceau « 📖 par cœur » pour l’instant": "No “📖 par cœur” song yet", "Plus aucun morceau « par cœur »": "No “par cœur” song left", "à répéter, reprise…": "à répéter, cover…", "☰ Tableau": "☰ Table", "▦ Cartes": "▦ Cards", "≡ Compact": "≡ Compact", "🎸 Accords + paroles": "🎸 Chords + lyrics", "🎸 Accords": "🎸 Chords", "🎤 Paroles": "🎤 Lyrics", "▦ Grille": "▦ Chart", "Accords + paroles": "Chords + lyrics", "Paroles": "Lyrics", "Grille": "Chart", "Pour modifier un accord, passe en vue Accords + paroles.": "To edit a chord, switch to the Chords + lyrics view.", "Passe en vue Accords + paroles pour retoucher les accords": "Switch to the Chords + lyrics view to edit the chords", "▦ Photo → grille": "▦ Photo → chart", "Tout reste modifiable ensuite : texte, grille et tablatures.": "Everything stays editable afterwards: lyrics, chart and tabs.", "Grille proposée à partir des accords :": "Chart suggested from the chords:", "La grille en cases, avec reprises, notes et structure.": "The chart in bars, with repeats, notes and structure.", "Chacun garde sa vue : accords + paroles, paroles seules ou grille.": "Everyone keeps their own view: chords + lyrics, lyrics only or chart.", "grille": "chart", "👁 Vue": "👁 View"});
@@ -8116,9 +8125,30 @@ const meName=()=>(S.me&&S.me.n)||'un musicien';
 function liveClients(){let l=[]; if(Live.on){try{l=JSON.parse(window.Android.liveInfo()||'{}').list||[];}catch(e){}} return {all:l,app:l.filter(c=>c.app)};}
 /* ---------- Partager : quoi, puis à qui ---------- */
 const SHS={songs:new Set(),lists:new Set(),step:0,who:new Set()};
-function openShareSel(pre){
-  SHS.songs=new Set(pre&&pre.songs||[]); SHS.lists=new Set(pre&&pre.lists||[]); SHS.step=0; SHS.all=false; SHS.who=new Set(); $('#shQ').value=''; shDraw(); modal('#shareSel',true);
+function openShareSel(pre,tab){
+  SHS.songs=new Set(pre&&pre.songs||[]); SHS.lists=new Set(pre&&pre.lists||[]); SHS.step=0; SHS.all=false; SHS.who=new Set(); $('#shQ').value=''; shTab(tab||'send'); modal('#shareSel',true);
 }
+// Partager a deux côtés : envoyer (comme avant) et recevoir (mon bac, Reçus, suivre, QR, fichier)
+function shTab(t){SHS.tab=t; const rv=t==='recv'; $$('.shtabs [data-sht]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sht===t));
+  $('#shRecv').hidden=!rv; $('.shsteps').style.display=rv?'none':''; $('.shfoot').style.display=rv?'none':''; if(rv){$('#shStep0').hidden=true; $('#shStep1').hidden=true; shRecvDraw();} else shDraw();
+  const n=inboxGet().length; $('#shRecvN').textContent=n?' · '+n:'';}
+$('.shtabs').addEventListener('click',e=>{const b=e.target.closest('[data-sht]'); if(b)shTab(b.dataset.sht);});
+async function shRecvDraw(){const box=$('#shRecv'), n=inboxGet().length;
+  const row=(ic,t,s,k,btn)=>`<div class="iorow"><span class="ioi">${ic}</span><span class="iot"><b>${t}</b><small>${s}</small></span><button type="button" data-rv="${k}"${k==='inbox'&&n?' class="pri"':''}>${btn}</button></div>`;
+  let mine='';
+  if(APP){bacBoxStart(); if(BAC.box&&BAC.box.ip){try{await loadQRGen(); const q=qrcode(0,'M'); q.addData('ACCBAC:'+BAC.box.ip+':'+BAC.box.port); q.make();
+      mine=`<div class="bacme big"><div class="bacqr">${q.createSvgTag({cellSize:4,margin:1,scalable:true})}</div><div><b>${esc(PROFS.cur().emoji||'🎸')} Mon bac · ${esc(bacMe())}</b><p>Sur l’autre tablette : <b>Envoyer à → ＋ Ajouter → Scanner son code QR</b>. C’est fait une fois : ensuite elle te glisse des morceaux quand elle veut.</p><p class="lab">Ou taper l’adresse : <b>${esc(BAC.box.ip)}</b></p></div></div>`;}catch(e){}}
+    else mine='<p class="lab" style="color:var(--warn,#b45309)">⚠ Pas d’adresse Wi-Fi : connecte la tablette au Wi-Fi pour recevoir des autres appareils.</p>';}
+  else mine='<p class="lab">Ici, tu reçois par ton cloud (envois entre profils) ou par fichier. Pour recevoir en Wi-Fi d’une autre tablette, il faut l’appli Android.</p>';
+  box.innerHTML=mine+`<div class="iolist">${row('📥',n?'Reçus · '+n+' en attente':'Reçus','ce qu’on t’envoie arrive sur l’accueil : tu ranges ou tu refuses','inbox',n?'Voir':'Accueil')}`
+    +(APP?row('👥','Suivre quelqu’un en direct','son écran s’affiche chez toi, en concert ou en répétition','follow','Je suis'):'')
+    +row('📷','Scanner un QR code','un morceau, une playlist ou un appareil Accords','scan','Scanner')
+    +row('📄','Ouvrir un fichier reçu','.json envoyé par WhatsApp, mail…','file','Ouvrir')+'</div>';}
+$('#shRecv').addEventListener('click',e=>{const b=e.target.closest('[data-rv]'); if(!b)return; const k=b.dataset.rv; modal('#shareSel',false);
+  if(k==='inbox'){showTab('home'); setTimeout(()=>{const h=$('#hInbox'); if(h&&h.firstElementChild)h.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+  else if(k==='follow'){modal('#grpBox',true); try{grpUI&&grpUI();}catch(x){} setTimeout(()=>{const f=$('#grpFollow'); if(f&&!f.hidden)f.click();},60);}
+  else if(k==='scan')startScan();
+  else if(k==='file')$('#jsonFile').click();});
 function shRecips(){
   const r=liveClients().app.map(c=>({key:'c:'+c.id,kind:'client',id:c.id,n:c.n}));
   if(FOLLOW&&Follow.app&&Follow.base)r.push({key:'m',kind:'master',n:Follow.master||'Le musicien que tu suis'});
@@ -8154,16 +8184,20 @@ $('#shSongs').onclick=e=>{if(e.target.id==='shMore'){SHS.all=true; shDraw(); $('
 $('#shSongs').onchange=e=>{const id=e.target.dataset.s; if(!id)return; if(e.target.checked)SHS.songs.add(id); else SHS.songs.delete(id); shDraw();};
 $('#shQ').oninput=()=>shDraw();
 $('#shAll').onclick=()=>{const ids=$$('#shSongs [data-s]').map(x=>x.dataset.s), all=ids.every(i=>SHS.songs.has(i)); ids.forEach(i=>all?SHS.songs.delete(i):SHS.songs.add(i)); shDraw();};
-$('#shNext').onclick=()=>{SHS.step=1; shDraw();}; $('#shBack').onclick=()=>{SHS.step=0; shDraw();};
+$('#shNext').onclick=()=>{SHS.step=1; shDraw(); shBacsDraw(); bacPingAll().then(()=>{if(SHS.step===1&&!$('#shareSel').hidden)shBacsDraw();});}; $('#shBack').onclick=()=>{SHS.step=0; shDraw();};
 $('#shWho').onchange=e=>{const k=e.target.dataset.w; if(!k)return; if(e.target.checked)SHS.who.add(k); else SHS.who.delete(k); shDraw();};
 // la liste des connectés se met à jour toute seule pendant qu'on choisit
-setInterval(()=>{if(!$('#shareSel').hidden&&SHS.step===1)shDraw();},2500);
+setInterval(()=>{if(!$('#shareSel').hidden&&SHS.step===1&&SHS.tab!=='recv')shDraw();},2500);
 async function fullPack(songIds,listIds){
   const ids=new Set(songIds);
   return {app:'accords-paroles',version:2,from:meName(),date:new Date().toISOString(),
     songs:await withImages(S.songs.filter(x=>ids.has(x.id)).map(({_r,_el,open,hist,audio,...o})=>o)),
     lists:S.lists.filter(l=>listIds.includes(l.id)).map(l=>({...l,items:l.items.filter(it=>ids.has(it.sid))}))};
 }
+function shBacsDraw(){const el=$('#shBacs'); if(!el)return; const L=bacList();
+  el.innerHTML=`<h3>Tes bacs</h3><div class="bacs">${L.map(b=>`<button type="button" class="bac" data-sbac="${esc(b.k)}"><i class="bdot ${b.st}"></i><span class="be">${esc(b.e)}</span><b>${esc(b.n)}</b><small>${esc(b.sub)}</small></button>`).join('')}<button type="button" class="bac badd" data-sbadd><span class="be">＋</span><b>Ajouter</b><small>QR, adresse…</small></button></div>`;}
+$('#shBacs').addEventListener('click',e=>{if(e.target.closest('[data-sbadd]')){bacAddOpen(); return;} const b=e.target.closest('[data-sbac]'); if(!b)return;
+  const bb=bacList().find(v=>v.k===b.dataset.sbac); if(!bb)return; const songs=[...SHS.songs], lists=[...SHS.lists]; modal('#shareSel',false); bacSend(bb,songs,lists);});
 $('#shOther').onclick=()=>{const ids=[...SHS.songs], ls=S.lists.filter(l=>SHS.lists.has(l.id)), list=ls[0]||null;
   const entries=ids.map(id=>songById(id)).filter(Boolean).map(x=>entryOf(x)); modal('#shareSel',false);
   openShare(entries,list,(ls.length?ls.map(l=>'« '+l.name+' »').join(', ')+' · ':'')+entries.length+' morceau(x)');};
