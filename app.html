@@ -270,6 +270,9 @@ pre .k{color:var(--warn);font-weight:700}
 .hlp summary{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;min-height:56px;cursor:pointer;list-style:none}.hlp summary::-webkit-details-marker{display:none}
 .hlp summary>span:last-child{display:flex;flex-direction:column;align-items:flex-start;flex:1}#vflow button{white-space:nowrap}.hlp summary small{font-size:12px;opacity:.65}.hli{font-size:24px}
 .hlp ol{margin:0 0 12px 20px;padding:0;line-height:1.5}.hlp li{margin:4px 0}
+.artp{display:inline-flex;align-items:center;gap:3px;margin-top:6px;padding:3px 10px 3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;line-height:1.2;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;text-decoration:none!important}
+.artp:active{background:var(--line)}.lsi.on .artp,.picked .artp{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);color:inherit}.artp.on{border-color:var(--hl,#fb923c);color:var(--hl,#fb923c)}
+small:has(>.artp){display:block}
 .artb{all:unset;cursor:pointer;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line);color:var(--ink,inherit);background:var(--card,transparent);white-space:nowrap}.artb.on{border-color:var(--hl,#fb923c);color:var(--hl,#fb923c)}
 .artl{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .15s}
 .artl:hover,.artl:focus-visible{text-decoration-color:currentColor}
@@ -1751,7 +1754,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.14.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.14.3</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -4735,6 +4738,7 @@ const artParts=a=>String(a||'').split(/\s*(?:,|&|\/|\+|\bfeat\.?|\bft\.?|\bet\b|
 const artMatch=(s,a)=>{const want=artNorm(a), sp=split(s.q).artiste; return artNorm(sp)===want||artParts(sp).includes(want);};
 function artLink(a){if(!a)return ''; const ps=String(a).split(/(\s*(?:,|&|\bfeat\.?|\bft\.?)\s*)/i);
   return ps.map((x,i)=>i%2||!x.trim()?esc(x):`<span class="artl" data-artist="${esc(x.trim())}" role="link" tabindex="0" title="Tous les morceaux de ${esc(x.trim())}">${esc(x)}</span>`).join('');}
+function artPill(a){if(!a)return ''; return String(a).split(/\s*(?:,|&|\bfeat\.?|\bft\.?)\s*/i).map(x=>x.trim()).filter(Boolean).map(x=>`<span class="artp artl${ART&&artNorm(ART)===artNorm(x)?' on':''}" data-artist="${esc(x)}" role="button" tabindex="0" title="Tous les morceaux de ${esc(x)}">🎤 ${esc(x)}</span>`).join(' ');}
 function artBtns(a){if(!a)return ''; return String(a).split(/\s*(?:,|&|\bfeat\.?|\bft\.?)\s*/i).map(x=>x.trim()).filter(Boolean).map(x=>{const on=ART&&artNorm(ART)===artNorm(x);
   return `<button type="button" class="artb artl${on?' on':''}" data-artist="${esc(x)}">${on?'✓ '+esc(x)+(I18N.lang==='en'?' · show all':' · tout afficher'):(I18N.lang==='en'?'🎤 All songs by ':'🎤 Tous les morceaux de ')+esc(x)}</button>`;}).join('');}
 function artSet(a){ART=a||''; try{$('#songs').scrollTop=0;}catch(e){} renderAll(); if(ART)window.scrollTo({top:0,behavior:'smooth'});}
@@ -4785,7 +4789,7 @@ function renderLibTable(box,list){
     const r=s._r||compute(s), sp=split(s.q), tr=document.createElement('tr'); tr.dataset.id=s.id; tr.className='lrow';
     const icons=(validGrid(s.bgrid)?'▦':'')+(s.kind==='sheet'?'📄':''), mk=muPref(s);
     tr.innerHTML=(selMode||SEL.size?`<td class="ck"><input type="checkbox" ${SEL.has(s.id)?'checked':''} tabindex="-1"></td>`:'')
-      +`<td class="tt"><b>${esc(sp.titre)}</b>${icons?`<span class="ic">${icons}</span>`:''}<small>${sp.artiste?esc(sp.artiste):`<span class="addart" data-art="${s.id}">+ artiste</span>`}</small></td>`
+      +`<td class="tt"><b>${esc(sp.titre)}</b>${icons?`<span class="ic">${icons}</span>`:''}<small>${sp.artiste?artPill(sp.artiste):`<span class="addart" data-art="${s.id}">+ artiste</span>`}</small></td>`
       +`<td class="ky">${r.key?`<button class="lcell lk" data-pk="${s.id}" title="Changer la tonalité">${esc(keyName(r.target,r.key.minor))}</button>`:''}</td><td class="cp"><button class="lcell lc${+s.capoInfo?'':' none'}" data-pc="${s.id}" title="Capo">${+s.capoInfo?'capo '+s.capoInfo:'—'}</button></td><td class="fo">${s.folder?'📁 '+esc(s.folder):''}</td>`
       +`<td class="tg"><span class="tgw">${tagsOf(s).map(t=>`<span class="tpill${t===WORK?' work':''}" data-pt="${s.id}">${esc(t)}</span>`).join('')}<button class="lcell lt" data-pt="${s.id}" aria-label="Étiquettes" title="Étiquettes">＋</button></span></td>`
       +`<td class="mu">${mk?`<button class="spmu" data-sp="${s.id}" style="color:${MU[mk].c}" title="Écouter sur ${MU[mk].n}" aria-label="Écouter sur ${MU[mk].n}">♫</button>`:''}</td>`
@@ -4848,7 +4852,7 @@ function libPreviewHTML(s,max){const r=s._r||compute(s); let lines=[], k=0; for(
 function renderLibCards(box,list){const g=document.createElement('div'); g.className='lcards'+(selMode||SEL.size?' sel':'');
   g.innerHTML=list.map(s=>{const r=s._r||compute(s), sp=split(s.q), mk=muPref(s), op=LIBOPEN===s.id;
     return `<div class="lcard${SEL.has(s.id)?' picked':''}${op?' open':''}" data-id="${s.id}">
-      <div class="lch"><div class="lct"><b>${esc(sp.titre)}</b><small>${esc(sp.artiste||'')}</small></div>${r.key?`<button class="lcell lk" data-pk="${s.id}" title="Changer la tonalité">${libKey(s,r)}</button>`:''}</div>
+      <div class="lch"><div class="lct"><b>${esc(sp.titre)}</b><small>${artPill(sp.artiste)}</small></div>${r.key?`<button class="lcell lk" data-pk="${s.id}" title="Changer la tonalité">${libKey(s,r)}</button>`:''}</div>
       ${op?`<div class="lcprev">${libPrevInner(s)}</div>`:`<div class="lcchips">${(()=>{try{return (analyzeText(s.text||'').chords||[]).slice(0,7).map(c=>`<span>${esc(c)}</span>`).join('');}catch(_){return '';}})()}</div>`}
       <div class="lcf"><span class="tgw">${tagsOf(s).map(t=>`<span class="tpill${t===WORK?' work':''}" data-pt="${s.id}">${esc(t)}</span>`).join('')}</span>${s.folder?`<span class="lcfo">📁 ${esc(s.folder)}</span>`:''}
       ${mk?`<button class="spmu" data-sp="${s.id}" style="color:${MU[mk].c}" title="Écouter sur ${MU[mk].n}">♫</button>`:''}<button class="lic lplay" data-scene="${s.id}" aria-label="Jouer en scène">▶</button><button class="lic" data-ed="${s.id}" aria-label="Éditer">✎</button></div></div>`;}).join('');
@@ -4862,7 +4866,7 @@ function renderLibCompact(box,list){const g=document.createElement('div'); g.cla
   box.appendChild(g);}
 function renderLibSide(box,list){if(!LIBPICK||!list.some(x=>x.id===LIBPICK))LIBPICK=list[0].id;
   const w=document.createElement('div'); w.className='lside';
-  const left=list.map(s=>{const r=s._r||compute(s), sp=split(s.q); return `<div class="lsi${s.id===LIBPICK?' on':''}${SEL.has(s.id)?' picked':''}" data-id="${s.id}"><span class="lcn"><b>${esc(sp.titre)}</b><small>${esc(sp.artiste||'')}</small></span><span class="lck">${libKey(s,r)}</span></div>`;}).join('');
+  const left=list.map(s=>{const r=s._r||compute(s), sp=split(s.q); return `<div class="lsi${s.id===LIBPICK?' on':''}${SEL.has(s.id)?' picked':''}" data-id="${s.id}"><span class="lcn"><b>${esc(sp.titre)}</b><small>${artPill(sp.artiste)}</small></span><span class="lck">${libKey(s,r)}</span></div>`;}).join('');
   const s=songById(LIBPICK), r=s._r||compute(s), sp=split(s.q), mk=muPref(s);
   const right=`<div class="lsh"><div><b>${esc(sp.titre)}</b><small>${esc(sp.artiste||'')}${s.folder?` · 📁 ${esc(s.folder)}`:''}</small></div><span class="grow"></span>
     ${r.key?`<button class="lcell lk" data-pk="${s.id}" title="Changer la tonalité">${libKey(s,r)}</button>`:''}<button class="lcell lc${+s.capoInfo?'':' none'}" data-pc="${s.id}" title="Capo">${+s.capoInfo?'Capo '+(+s.capoInfo):'Capo'}</button>
