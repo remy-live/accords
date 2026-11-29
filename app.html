@@ -1777,7 +1777,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.15.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.15.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -7168,7 +7168,8 @@ function loadScript(src){if(SCRIPTS[src])return SCRIPTS[src]; return SCRIPTS[src
 const Live={on:false,rev:0,key:'',url:'',t:null,
   open(){if(!APP){toast('La diffusion se lance depuis l\'appli Android.');return;} if(!this.on)this.start(); this.ui(); modal('#liveBox',true);},
   start(){let info={}; try{info=JSON.parse(window.Android.liveStart()||'{}');}catch(e){}
-    if(!info.url){toast('Diffusion impossible : la tablette est-elle sur un Wi-Fi ou en partage de connexion ?');return;}
+    if(!info.url){const m='Pas d’adresse Wi-Fi trouvée : la tablette est-elle connectée au Wi-Fi (ou en partage de connexion) ? Réessaie avec « Démarrer ».'; toast(m,5000); const o=$('#liveOff'); if(o){let e=$('#liveErr'); if(!e){e=document.createElement('p'); e.id='liveErr'; e.className='lab'; e.style.color='var(--warn,#b45309)'; o.appendChild(e);} e.textContent='⚠ '+m;} return;}
+    {const e=$('#liveErr'); if(e)e.remove();}
     this.known=new Map(); toast('📡 Tu mènes : les autres font 👥 Groupe → « Je suis »',4000);
     this.on=true; this.url=info.url; this.key=''; this.libSend(); this.push(); this.ui(); clearInterval(this.t); this.t=setInterval(()=>{this.ui(); this.push();},2000);},
   libSend(){if(!this.on)return; try{window.Android.liveLib&&window.Android.liveLib(S.liveLib?JSON.stringify({app:'accords-paroles',version:2,repertoire:true,songs:S.songs.map(({_r,_el,open,hist,...o})=>o),lists:S.lists}):'');}catch(e){}},
