@@ -845,7 +845,7 @@ body.inscene #spEmbed{bottom:12px}
 .trichips button i{font-style:normal;opacity:.55;font-size:12px;margin-right:6px}.trichips button i.trin{margin:0 0 0 4px}.trichips .trinew{border-style:dashed}
 @media (max-width:560px){#triHint{display:none}.tricard h3{font-size:21px}.trihead select{max-width:150px}}
 .shitxt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(45,212,191,.1);border:1px solid #115e59;font-size:14px}.shitxt span{flex:1}
-.bulkbox{max-width:760px;width:calc(100vw - 24px)}#bulkList{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto}
+.bulkbox{max-width:760px;width:calc(100vw - 24px)}.bkhow{margin:0 0 8px}.bkhow summary{cursor:pointer;font-weight:600;padding:4px 0}.bkhow ul{margin:6px 0;padding-left:20px;font-size:13px;line-height:1.4}.bkhow li{margin:3px 0}#bulkList{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto}
 .bkrow{display:grid;grid-template-columns:28px 26px minmax(0,1fr) auto 34px;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .bkrow .drag{cursor:grab;text-align:center;font-size:18px;color:var(--mute);touch-action:none}.bkrow .bkn{font:700 13px system-ui;color:var(--mute);text-align:right}
 .bkrow .bkt{display:flex;flex-direction:column;gap:3px;min-width:0}.bkrow .bkt input{width:100%;box-sizing:border-box}.bkrow small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1811,7 +1811,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.19.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.20.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -1890,7 +1890,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       </section>
       <section data-cat="io" hidden>
   <h3>Importer</h3>
-  <div class="iolist"><div class="iorow"><span class="ioi">📷</span><span class="iot"><b>Scanner un QR code</b><small>Affiché par l'appli Accords d'un autre musicien</small></span><button id="scanBtn2">Scanner</button></div><div class="iorow"><span class="ioi">🔗</span><span class="iot"><b>Coller un lien reçu</b><input type="text" id="linkIn" placeholder="https://…#pack=…"></span><button id="linkImport">Importer</button></div><div class="iorow"><span class="ioi">📂</span><span class="iot"><b>Fichier Accords (.json)</b><small>Sauvegarde, ou morceaux reçus par mail / WhatsApp</small></span><button id="jsonIn">Choisir…</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div></div>
+  <div class="iolist"><div class="iorow"><span class="ioi">📷</span><span class="iot"><b>Scanner un QR code</b><small>Affiché par l'appli Accords d'un autre musicien</small></span><button id="scanBtn2">Scanner</button></div><div class="iorow"><span class="ioi">🔗</span><span class="iot"><b>Coller un lien reçu</b><input type="text" id="linkIn" placeholder="https://…#pack=…"></span><button id="linkImport">Importer</button></div><div class="iorow"><span class="ioi">🔄</span><span class="iot"><b>Depuis une autre appli</b><small>SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip</small></span><button id="foreignIn">Choisir…</button></div><div class="iorow"><span class="ioi">📂</span><span class="iot"><b>Fichier Accords (.json)</b><small>Sauvegarde, ou morceaux reçus par mail / WhatsApp</small></span><button id="jsonIn">Choisir…</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div></div>
   <h3>Exporter</h3>
   <div class="iolist"><div class="iorow"><span class="ioi">💾</span><span class="iot"><b>Sauvegarde complète</b><small>Morceaux, playlists, grilles et partitions</small></span><button id="jsonOut" class="pri">Enregistrer</button></div><div class="iorow"><span class="ioi">📄</span><span class="iot"><b>PDF de la bibliothèque</b><small>Toutes les grilles, prêtes à imprimer</small></span><button id="pdfAll">PDF</button></div><div class="iorow"><span class="ioi">🎤</span><span class="iot"><b>Karaoké</b><small>Paroles pour l'appli karaoké du vidéoprojecteur</small></span><button id="karaokeAll">Exporter</button></div><div class="iorow"><span class="ioi">📝</span><span class="iot"><b>Texte brut (.txt)</b><small>Toutes les grilles en texte</small></span><button id="txtAll">Exporter</button></div></div>
   <details class="ioadv"><summary>Avancé : adresse en ligne de l'appli</summary><p class="lab">Si l'appli est publiée sur un site, les liens de partage l'ouvrent directement.</p><input type="url" id="shareBase" placeholder="https://…/accords.html"></details>
@@ -2140,7 +2140,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
   <div class="newgrid">
     <button data-new="paste"><b>✎ Écrire ou coller</b><span>Tape ou colle une grille : accords au-dessus des paroles, ChordPro, tablatures</span></button>
     <button data-new="photo"><b>📷 Photo</b><span>Une page de paroles, une grille ou une partition photographiée</span></button>
-    <button data-new="bulk"><b>📁 Fichiers</b><span>PDF, Guitar Pro, MusicXML, textes, images… un ou plusieurs</span></button>
+    <button data-new="bulk"><b>📁 Fichiers</b><span>PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong</span></button>
     <button data-new="grid"><b>▦ Grille</b><span>Une grille en cases, mesure par mesure</span></button>
     <button data-new="blank"><b>▢ Page blanche</b><span>À écrire au doigt ou au stylet, avec tampons</span></button>
     <button data-new="mp3"><b>🎵 MP3</b><span>Un son (Suno, maquette…) : vitesse et hauteur réglables, boucle</span></button>
@@ -2172,10 +2172,17 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
   <footer class="trifoot"><button id="triPrev">◀ Précédent</button><span class="grow lab" id="triHint">Touche les étiquettes puis « Suivant » · glisse la carte · clavier : 1 à 9, flèches</span><button class="pri" id="triNext">Suivant ▶</button></footer>
 </div>
 <!-- ===== Import en lot ===== -->
-<input type="file" id="bulkFile" multiple hidden accept=".pdf,application/pdf,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,.txt,.cho,.chopro,.chordpro,.crd,text/plain,image/*">
+<input type="file" id="bulkFile" multiple hidden accept=".pdf,application/pdf,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,.txt,.cho,.chopro,.chordpro,.crd,.pro,.onsong,.zip,.sbp,.sbpbackup,.backup,.archive,application/zip,text/plain,image/*">
 <div id="bulkBox" class="modal" hidden><div class="box bulkbox">
   <h2><span>Importer des fichiers</span> <button class="close">✕</button></h2>
-  <p class="lab">PDF, Guitar Pro, MusicXML, texte / ChordPro, photos. Glisse ⠿ pour changer l'ordre.</p>
+  <p class="lab">PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.</p>
+  <details class="bkhow"><summary>🔄 Venir d'une autre appli</summary><ul>
+    <li><b>SongbookPro</b> : Réglages › Sauvegarde → choisis le fichier <i>.sbpbackup</i> (morceaux, dossiers, étiquettes et sets en playlists).</li>
+    <li><b>OnSong</b> : sélectionne tes morceaux › Partager › format OnSong ou ChordPro (zip).</li>
+    <li><b>OpenSong, OpenLP</b> et applis d'église : dossier de morceaux zippé ou export OpenLyrics (.xml).</li>
+    <li><b>ChordPro</b> (SongSheet, Songbook, Chordbook…) : fichiers .cho, .chopro, .pro ou un zip.</li>
+    <li><b>Ultimate Guitar</b> : PDF de la grille, ou copie-colle dans « ✎ Écrire ou coller ».</li>
+  </ul><p class="lab">Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.</p></details>
   <div id="bulkList"></div>
   <div class="row"><button id="bulkAdd">+ Ajouter des fichiers</button><span class="grow"></span><span class="lab" id="bulkN"></span></div>
   <label class="bulkpl"><input type="checkbox" id="bulkPl"> Créer une playlist dans cet ordre <input type="text" id="bulkPlName" placeholder="Nom de la playlist"></label>
@@ -3432,6 +3439,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
+Object.assign(I18N_EN,{"🔄 Venir d'une autre appli":"🔄 Coming from another app","Depuis une autre appli":"From another app","SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip":"SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip","PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong":"PDF, Guitar Pro, ChordPro, images… or your SongbookPro, OnSong library","PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.":"PDF, Guitar Pro, MusicXML, text / ChordPro, photos, and files from other apps. Drag ⠿ to reorder.","Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.":"Songs already in your library are detected and skipped.","Déjà là : ignorer":"Already there: skip","En double : ignorer":"Duplicate: skip","Importer quand même":"Import anyway"});
 Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
 Object.assign(I18N_EN,{"📋 Coller un lien": "📋 Paste a link", "reçu par message": "received by message", "Copier le lien": "Copy the link", "à coller où tu veux": "paste it anywhere", "Ouvrir": "Open"});
 Object.assign(I18N_EN,{"par cœur": "by heart", "à répéter": "to rehearse", "Par cœur": "By heart", "À répéter": "To rehearse"});
@@ -6287,7 +6295,7 @@ $('#lXlsx').onclick=()=>{
 async function unzipFile(buf){
   const dv=new DataView(buf), u8=new Uint8Array(buf), dec=new TextDecoder(); let eo=-1;
   for(let i=u8.length-22;i>=Math.max(0,u8.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){eo=i;break;}
-  if(eo<0)throw new Error('pas un fichier .xlsx');
+  if(eo<0)throw new Error('fichier compressé illisible');
   const n=dv.getUint16(eo+10,true), out={}; let p=dv.getUint32(eo+16,true);
   for(let k=0;k<n;k++){
     const method=dv.getUint16(p+10,true), csz=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
@@ -6295,7 +6303,9 @@ async function unzipFile(buf){
     const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true); out[name]={method,data:u8.subarray(st,st+csz)};
   }
   return {names:Object.keys(out),async text(name){const f=out[name]; if(!f)return null; if(f.method===0)return dec.decode(f.data);
-    return await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();}};
+    return await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();},
+    async bytes(name){const f=out[name]; if(!f)return null; if(f.method===0)return f.data;
+    return new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}};
 }
 async function readXlsx(buf){
   const z=await unzipFile(buf), P=x=>new DOMParser().parseFromString(x,'application/xml'), ss=[];
@@ -7735,9 +7745,128 @@ function gpTabs(score,tr,blockOf){
 /* ---------- import en lot : plusieurs fichiers, on choisit le mode de chacun et l'ordre ---------- */
 const BULK={items:[]};
 const bkKind=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'?'pdf':/\.(gp|gp3|gp4|gp5|gpx|gp7)$/i.test(f.name)?'gp':/\.(xml|musicxml|mxl)$/i.test(f.name)?'xml':/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name)?'img':/\.(txt|cho|chopro|chordpro|crd)$/i.test(f.name)||/^text\//.test(f.type)?'txt':'?';
-function bulkOpen(fs){BULK.items=[]; $('#bulkPl').checked=false; $('#bulkPlName').value='Import du '+new Date().toLocaleDateString('fr-FR'); modal('#bulkBox',true); bulkAddFiles(fs); bulkDraw();}
+/* ---------- import depuis d'autres applis : SongbookPro, OnSong, OpenSong, OpenLyrics (OpenLP), ChordPro, archives zip ---------- */
+const CP_SEC={soc:'Refrain',start_of_chorus:'Refrain',chorus:'Refrain',sov:'Couplet',start_of_verse:'Couplet',sob:'Pont',start_of_bridge:'Pont'};
+const impStr=v=>typeof v==='string'?v.trim():typeof v==='number'?String(v):'';
+const impTags=v=>(Array.isArray(v)?v.map(impStr):impStr(v).split(/[,;]/)).map(x=>x.trim()).filter(Boolean);
+function cproParse(raw){ // ChordPro / OnSong → accords au-dessus des paroles (le format de l'appli)
+  const m={}, out=[]; const blank=()=>{if(out.length&&out[out.length-1]!=='')out.push('');};
+  nlFix(raw).replace(/\t/g,'    ').replace(/\[ch\](.*?)\[\/ch\]/gi,'$1').replace(/\[\/?tab\]/gi,'').split('\n').forEach(s=>{
+    s=s.replace(/\s+$/,'');
+    const d=/^\s*\{\s*([\w-]+)\s*(?::\s*(.*?))?\s*\}\s*$/.exec(s);
+    if(d){const k=d[1].toLowerCase().replace(/-/g,'_'), v=(d[2]||'').trim();
+      if(/^(t|title)$/.test(k)){if(!m.title)m.title=v;}
+      else if(/^(st|subtitle|artist|a|composer)$/.test(k)){if(!m.artist)m.artist=v;}
+      else if(k==='capo'){if(parseInt(v))out.push('Capo '+parseInt(v));}
+      else if(k==='tempo'){if(parseInt(v))m.tempo=parseInt(v);}
+      else if(/^x_s[bp][bp]_tags?$|^tags?$/.test(k))m.tags=impTags(v);
+      else if(/^(c|comment|ci|comment_italic|cb|comment_box|section|highlight)$/.test(k)){if(v){blank(); out.push('['+v+']');}}
+      else if(CP_SEC[k]){blank(); out.push('['+(v||CP_SEC[k])+']');}
+      else if(/^start_of_/.test(k)){const n=k.slice(9); if(v||!/^(tab|grid|abc|ly|svg|textblock)$/.test(n)){blank(); out.push('['+(v||n[0].toUpperCase()+n.slice(1))+']');}}
+      else if(/^(eoc|eov|eob|end_of_\w+)$/.test(k))blank();
+      return;}                                   // define, textcolor, key, time… : ignorés
+    if(/^#/.test(s))return;                      // commentaire ChordPro
+    if(s.includes('[')){const sp=inlineSplit(s.replace(/\[\*([^\]]*)\]/g,'($1) ')); if(sp){out.push(sp[0]); if(sp[1].trim())out.push(sp[1].replace(/\s+$/,'')); return;}}
+    out.push(s);
+  });
+  m.text=out.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\s+$/g,''); return m;
+}
+function onsongParse(raw){
+  const L=nlFix(raw).split('\n'), m={}; let i=0, h=0;
+  const MK=/^\s*(title|artist|author|by|key|capo|tempo|time|copyright|ccli|flow|duration|tags?|keywords|topics?|book|number|album|year|lyricist|composer)\s*:\s*(.*)$/i;
+  while(i<L.length){const s=L[i].trim(); if(!s){i++; if(h)break; continue;}
+    const k=MK.exec(s);
+    if(k){const n=k[1].toLowerCase(), v=k[2].trim(); if(n==='title')m.title=v; else if(/^(artist|author|by)$/.test(n)){if(!m.artist)m.artist=v;} else if(n==='capo')m.capo=parseInt(v)||0; else if(n==='tempo')m.tempo=parseInt(v)||''; else if(/^(tags?|keywords|topics?)$/.test(n))m.tags=impTags(v); h++; i++; continue;}
+    if(/^\{/.test(s)||SEC.test(s)||s.includes('[')||isChordLine(s))break;
+    if(!h&&!m.title){m.title=s; h++; i++; continue;}
+    if(h===1&&m.title&&!m.artist){m.artist=s; h++; i++; continue;}
+    break;
+  }
+  const r=cproParse(L.slice(i).join('\n'));
+  if(m.capo&&!/^Capo\b/m.test(r.text))r.text='Capo '+m.capo+'\n\n'+r.text;
+  return {title:m.title||r.title, artist:m.artist||r.artist, text:r.text, tempo:m.tempo||r.tempo, tags:m.tags||r.tags};
+}
+const OS_SEC={V:'Couplet',C:'Refrain',B:'Pont',P:'Pré-refrain',T:'Tag',I:'Intro',O:'Outro',E:'Fin'};
+const osSec=n=>{const k=/^([a-z]+)\s*(\d*)\s*$/i.exec(n||''); return k&&OS_SEC[k[1].toUpperCase()]?OS_SEC[k[1].toUpperCase()]+(k[2]?' '+k[2]:''):n;};
+function xmlSongParse(t){ // OpenSong ou OpenLyrics (OpenLP, worship) ; null si ce n'en est pas
+  let d; try{d=new DOMParser().parseFromString(t,'application/xml');}catch(e){return null;}
+  const r=d.documentElement; if(!r||r.localName!=='song'||d.getElementsByTagName('parsererror').length)return null;
+  const q=n=>{const e=r.getElementsByTagNameNS('*',n)[0]||r.getElementsByTagName(n)[0]; return e?e.textContent.trim():'';};
+  if(r.getElementsByTagNameNS('*','verse').length||/openlyrics/.test(r.namespaceURI||'')){
+    const walk=n=>[...n.childNodes].map(c=>c.nodeType===3?c.textContent.replace(/\s*\n\s*/g,' '):c.localName==='br'?'\n':c.localName==='chord'?'['+(c.getAttribute('name')||((c.getAttribute('root')||'')+(c.getAttribute('structure')||'').replace(/^maj$/,'').replace(/^min/,'m').replace(/^dom/,'')+(c.getAttribute('bass')?'/'+c.getAttribute('bass'):'')))+']'+walk(c):c.localName==='comment'?'':walk(c)).join('');
+    const parts=[...r.getElementsByTagNameNS('*','verse')].map(v=>'['+osSec(v.getAttribute('name'))+']\n'+[...v.getElementsByTagNameNS('*','lines')].map(l=>walk(l).split('\n').map(x=>x.trim()).join('\n')).join('\n'));
+    const c=cproParse(parts.join('\n\n')), au=r.getElementsByTagNameNS('*','author')[0];
+    return {fmt:'OpenLyrics',title:q('title'),artist:au?au.textContent.trim():'',text:c.text,tempo:parseInt(q('tempo'))||''};
+  }
+  const ly=q('lyrics'); if(!ly&&!q('title'))return null;
+  const out=[];
+  nlFix(ly).split('\n').forEach(l=>{l=l.replace(/\s+$/,'');
+    const s=/^\[([^\]]+)\]$/.exec(l.trim()); if(s){if(out.length)out.push(''); out.push('['+osSec(s[1])+']'); return;}
+    if(/^---/.test(l)||/^;/.test(l))return;
+    if(l[0]==='.'){out.push(l.slice(1)); return;}
+    out.push((/^[ \d]/.test(l)?l.slice(1):l).replace(/[|_]/g,''));});
+  const cp=parseInt(q('capo'));
+  return {fmt:'OpenSong',title:q('title'),artist:q('author'),text:(cp?'Capo '+cp+'\n\n':'')+out.join('\n').replace(/\n{3,}/g,'\n\n').trim(),tempo:parseInt(q('tempo'))||'',tags:impTags(q('theme'))};
+}
+const impKey=q=>String(q||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function bulkErr(f,msg){BULK.items.push({id:uid(),f,kind:'?',title:fileTitle(f.name),mode:'',info:msg,err:1});}
+function bulkPush(f,r,fmt){
+  if(!BULK.qmap)BULK.qmap=new Map(S.songs.map(s=>[impKey(s.q),s.id]));
+  if(!BULK.seen)BULK.seen=new Map();
+  const title=(r.title||'').trim()||fileTitle(f.name), q=(r.artist&&r.artist.trim()?r.artist.trim()+' - ':'')+title, qk=impKey(q), dup=BULK.qmap.get(qk), twin=!dup&&BULK.seen.get(qk);
+  const it={id:uid(),f,kind:'txt',fmt,title:q,text:r.text||'',mode:dup||twin?'':'text',dupId:dup,twin,meta:{tempo:r.tempo,tags:r.tags,folder:r.folder},
+    info:fmt+' · '+(r.text||'').split('\n').filter(x=>x.trim()).length+' lignes'+(dup?' · déjà dans ta bibliothèque':twin?' · en double dans cet import':'')};
+  if(!dup&&!twin)BULK.seen.set(qk,it.id); BULK.items.push(it); return it;
+}
+function sbpImport(f,txt){
+  const j=JSON.parse(txt.slice(txt.indexOf('{'))), byId={}, fold={};
+  (j.folders||j.Folders||[]).forEach(x=>{if(x&&!x.Deleted)fold[x.Id??x.id]=impStr(x.name||x.Name);});
+  const longest=o=>Object.values(o).filter(v=>typeof v==='string').sort((a,b)=>b.length-a.length)[0]||'';
+  for(const s of (j.songs||j.Songs||[])){
+    if(!s||s.Deleted||s.deleted)continue;
+    const c=cproParse(impStr(s.content??s.Content??s.lyrics??s.text)||longest(s));
+    const capo=parseInt(s.capo??s.Capo)||0; if(capo&&!/^Capo\b/m.test(c.text))c.text='Capo '+capo+'\n\n'+c.text;
+    const fo=fold[s.FolderId??s.folderId]||(typeof s.folder==='string'?s.folder.trim():'');
+    byId[s.Id??s.id]=bulkPush(f,{title:impStr(s.name??s.Name??s.title)||c.title,artist:impStr(s.author??s.Author??s.artist)||c.artist,text:c.text,
+      tempo:parseInt(s.tempo??s.Tempo??s.bpm)||c.tempo,tags:[...impTags(s.tags??s.Tags),...(c.tags||[])],folder:fo},'SongbookPro');
+  }
+  (j.sets||j.Sets||[]).forEach(st=>{const d=st&&(st.details||st); if(!d||d.Deleted||st.Deleted)return;
+    const ids=(st.contents||st.Contents||[]).filter(c=>c&&!c.Deleted&&(c.ItemType==null||c.ItemType===1)).map(c=>byId[c.SongId??c.songId]).filter(Boolean).map(it=>it.id);
+    if(ids.length)BULK.sets.push({name:impStr(d.name||d.Name)||'Set',ids});});
+  if(!Object.keys(byId).length)bulkErr(f,'aucun morceau dans cette sauvegarde');
+}
+async function bulkZip(f){
+  let z; try{z=await unzipFile(await f.arrayBuffer());}catch(e){bulkErr(f,'archive illisible'); return;}
+  const names=z.names.filter(n=>!/\/$/.test(n)&&!/(^|\/)(__MACOSX|\.)/.test(n)), df=names.find(n=>/(^|\/)dataFile\.txt$/i.test(n));
+  if(df){try{sbpImport(f,await z.text(df));}catch(e){bulkErr(f,'sauvegarde SongbookPro illisible');} return;}
+  let n0=BULK.items.length, MT={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
+  for(const n of names){const b=n.split('/').pop(), ext=(/\.([a-z0-9]+)$/i.exec(b)||[,''])[1].toLowerCase();
+    if(ext&&!/^(txt|cho|chopro|chordpro|crd|pro|onsong|xml|musicxml|mxl|pdf|gp\d?|gpx|jpe?g|png|webp)$/.test(ext))continue;
+    try{await bulkAddFiles([new File([await z.bytes(n)],b,{type:MT[ext]||''})]);}catch(e){}}
+  if(BULK.items.length===n0)bulkErr(f,names.some(n=>/sqlite/i.test(n))?'sauvegarde OnSong : dans OnSong, exporte plutôt tes morceaux en ChordPro ou OnSong':'aucun morceau dans cette archive');
+}
+async function bulkForeign(f){ // true si le fichier vient d'une autre appli et a été pris en charge
+  const ext=(/\.([a-z0-9]+)$/i.exec(f.name||'')||[,''])[1].toLowerCase();
+  const known=/^(pdf|gp\d?|gpx|musicxml|mxl|jpe?g|png|webp|heic)$/.test(ext)||/^image\//.test(f.type);
+  if(known)return false;
+  const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
+  if(/^(zip|sbp|sbpbackup|backup|archive|onsongarchive)$/.test(ext)||head[0]===0x50&&head[1]===0x4b){await bulkZip(f); return true;}
+  if(f.size>8e6)return false;
+  const t=await f.text();
+  if(ext==='onsong'){bulkPush(f,onsongParse(t),'OnSong'); return true;}
+  if(/^(cho|chopro|chordpro|crd|pro)$/.test(ext)){bulkPush(f,cproParse(t),'ChordPro'); return true;}
+  if((ext==='xml'||!ext)&&/<song[\s>]/.test(t.slice(0,3000))&&!/score-(partwise|timewise)/.test(t.slice(0,3000))){const r=xmlSongParse(t); if(r){bulkPush(f,r,r.fmt); return true;}}
+  if(ext==='txt'&&/^\s*\{\s*(t|title|soc|sov|start_of_\w+|c|comment)\s*[:}]/im.test(t)){bulkPush(f,cproParse(t),'ChordPro'); return true;}
+  if(!ext&&!/\0/.test(t.slice(0,2000))){bulkPush(f,onsongParse(t),'Texte'); return true;}
+  return false;
+}
+function bulkOpen(fs){BULK.items=[]; BULK.sets=[]; BULK.qmap=null; BULK.seen=null; $('#bulkPl').checked=false; $('#bulkPlName').value='Import du '+new Date().toLocaleDateString('fr-FR'); modal('#bulkBox',true); bulkAddFiles(fs); bulkDraw();}
+const bkd=()=>{if(!BULK.hold)bulkDraw();};
 async function bulkAddFiles(fs){
-  for(const f of fs){const it={id:uid(),f,kind:bkKind(f),title:fileTitle(f.name),mode:'',info:'analyse…'}; BULK.items.push(it); bulkDraw();
+  for(const f of fs){
+    BULK.hold=(BULK.hold||0)+1; let done=false; try{done=await bulkForeign(f);}catch(e){bulkErr(f,'illisible : '+(e&&e.message||e)); done=true;} BULK.hold--;
+    if(done){bkd(); continue;}
+    const it={id:uid(),f,kind:bkKind(f),title:fileTitle(f.name),mode:'',info:'analyse…'}; BULK.items.push(it); bkd();
     try{
       if(it.kind==='pdf'){const t=await pdfText(f); it.txt=t.ok?t:null; it.mode=t.ok?'text':'sheet'; if(t.ok&&t.title)it.title=(t.artist?t.artist+' - ':'')+t.title; it.info=t.pages+' page(s)'+(t.ok?' · texte reconnu : '+t.what:' · image');}
       else if(it.kind==='gp'||it.kind==='xml'){const sc=await gpLoad(f); it.score=sc; it.syl=GP.syl; const t=(sc.title||'').trim(), a=(sc.artist||sc.music||'').trim(); if(t)it.title=a?a+' - '+t:t; it.mode='gp'; it.info=sc.masterBars.length+' mesures · '+sc.tracks.length+' piste(s)';}
@@ -7745,19 +7874,21 @@ async function bulkAddFiles(fs){
       else if(it.kind==='img'){it.mode='sheet'; it.info='photo';}
       else {it.mode=''; it.info='format inconnu : ignoré'; it.err=1;}
     }catch(e){it.err=1; it.info='illisible : '+(e&&e.message||e);}
-    bulkDraw();}
+    bkd();}
 }
 function bulkDraw(){
   const L=BULK.items, opt=it=>it.kind==='pdf'?`<select data-m="${it.id}">${it.txt?`<option value="text"${it.mode==='text'?' selected':''}>Texte (accords)</option>`:''}<option value="sheet"${it.mode==='sheet'?' selected':''}>Partition (image)</option></select>`
-    :`<span class="lab">${{gp:'Guitar Pro',xml:'MusicXML',txt:'Texte',img:'Partition'}[it.kind]||''}</span>`;
+    :it.dupId||it.twin?`<select data-m="${it.id}"><option value=""${it.mode?'':' selected'}>${it.twin?'En double : ignorer':'Déjà là : ignorer'}</option><option value="text"${it.mode?' selected':''}>Importer quand même</option></select>`
+    :`<span class="lab">${it.fmt||{gp:'Guitar Pro',xml:'MusicXML',txt:'Texte',img:'Partition'}[it.kind]||''}</span>`;
   $('#bulkList').innerHTML=L.map((it,i)=>`<div class="bkrow${it.err?' err':''}" data-i="${i}"><span class="drag" aria-label="Déplacer">⠿</span><span class="bkn">${i+1}</span><div class="bkt"><input type="text" data-t="${it.id}" value="${esc(it.title)}"${it.err?' disabled':''}><small>${esc(it.f.name)} · ${esc(it.info)}</small></div>${opt(it)}<button class="bkx" data-x="${it.id}" aria-label="Retirer">✕</button></div>`).join('')||'<p class="lab">Ajoute des fichiers.</p>';
-  const ok=L.filter(x=>!x.err&&x.mode).length; $('#bulkN').textContent=L.length?ok+' morceau'+(ok>1?'x':'')+' à importer':''; $('#bulkGo').disabled=!ok||L.some(x=>x.info==='analyse…');
+  const ok=L.filter(x=>!x.err&&x.mode).length; const ns=(BULK.sets||[]).length; $('#bulkN').textContent=L.length?ok+' morceau'+(ok>1?'x':'')+' à importer'+(ns?' · '+ns+' playlist'+(ns>1?'s':''):''):''; $('#bulkGo').disabled=!(ok||ns)||L.some(x=>x.info==='analyse…');
   $('#bulkGo').textContent=ok?'Importer '+ok+' morceau'+(ok>1?'x':''):'Importer';
 }
 dragify($('#bulkList'),'.drag','.bkrow',{onDrop:(el,over,after)=>{const L=BULK.items, a=L[+el.dataset.i], b=L[+over.dataset.i]; if(!a||!b||a===b)return; L.splice(L.indexOf(a),1); let j=L.indexOf(b); if(after)j++; L.splice(j,0,a); bulkDraw();}});
 $('#bulkList').addEventListener('input',e=>{const id=e.target.dataset.t; if(id){const it=BULK.items.find(x=>x.id===id); if(it)it.title=e.target.value;}});
 $('#bulkList').addEventListener('change',e=>{const id=e.target.dataset.m; if(id){const it=BULK.items.find(x=>x.id===id); if(it)it.mode=e.target.value;}});
 $('#bulkList').addEventListener('click',e=>{const b=e.target.closest('[data-x]'); if(!b)return; BULK.items=BULK.items.filter(x=>x.id!==b.dataset.x); bulkDraw();});
+$('#foreignIn').onclick=()=>{bulkOpen([]); const d=$('#bulkBox .bkhow'); if(d)d.open=true; const f=$('#bulkFile'); f.value=''; f.click();};
 $('#bulkAdd').onclick=()=>{const f=$('#bulkFile'); f.value=''; f.click();};
 $('#bulkFile').onchange=e=>{const fs=[...(e.target.files||[])]; e.target.value=''; if(fs.length)bulkAddFiles(fs);};
 $('#bulkGo').onclick=async()=>{
@@ -7768,13 +7899,14 @@ $('#bulkGo').onclick=async()=>{
       else if(it.mode==='text')s={...base,text:normText(it.text)};
       else if(it.mode==='gp'){GP.syl=it.syl; const tr=gpAnalyse(it.score); s={...base,...gpBuild(it.score,gpLeads(tr)[0]||null,gpPicks(tr))};}
       else if(it.mode==='sheet'){const pages=[]; if(it.kind==='pdf')await pdfToPages(it.f,async d=>{pages.push(await storePage(d));}); else {const u=URL.createObjectURL(it.f); pages.push(await storePage(u)); URL.revokeObjectURL(u);} if(pages.length)s={...base,kind:'sheet',pages};}
-      if(s)made.push(s);
+      if(s){const m=it.meta; if(m){if(m.tempo)s.tempo=String(m.tempo); const tg=[...new Set((m.tags||[]).map(tagCanon))]; if(tg.length)s.tags=tg; if(m.folder)s.folder=m.folder;} it._sid=s.id; made.push(s);}
     }catch(e){toast('Échec : '+it.f.name);}
   }
   S.songs.unshift(...made);
   if($('#bulkPl').checked&&made.length){const l={id:uid(),name:$('#bulkPlName').value.trim()||'Import',date:'',notes:'',items:made.map(s=>({sid:s.id,notes:''})),up:Date.now()}; S.lists.push(l);}
+  let nsets=0; (BULK.sets||[]).forEach(st=>{const items=st.ids.map(id=>{const f=x=>BULK.items.find(y=>y.id===x), it=f(id); return it&&(it._sid||it.dupId||it.twin&&(f(it.twin)||{})._sid);}).filter(Boolean).map(sid=>({sid,notes:''})); if(items.length){S.lists.push({id:uid(),name:st.name,date:'',notes:'',items,up:Date.now()}); nsets++;}});
   save(); renderAll(); if(typeof renderLists==='function')renderLists(); modal('#bulkBox',false);
-  toast(made.length+' morceau'+(made.length>1?'x':'')+' importé'+(made.length>1?'s':'')+($('#bulkPl').checked&&made.length?' · playlist créée':''));
+  toast(made.length+' morceau'+(made.length>1?'x':'')+' importé'+(made.length>1?'s':'')+($('#bulkPl').checked&&made.length?' · playlist créée':'')+(nsets?' · '+nsets+' playlist'+(nsets>1?'s':'')+' reprise'+(nsets>1?'s':''):''));
 };
 
 /* ---------- tri rapide : un morceau à la fois, on touche ses étiquettes (collections) et son dossier ---------- */
