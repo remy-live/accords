@@ -314,6 +314,17 @@ small:has(>.artp){display:block}
 .bacme.big .bacqr{width:170px}.bacme.big p{margin:6px 0}
 #shBacs .bacs{margin-bottom:12px}
 .hgone{display:none!important}
+/* clavier ouvert dans l'éditeur : l'en-tête se réduit à une ligne, le texte garde la place */
+body.kbd #vtext .vtt>span,body.kbd #vtext .vtnote,body.kbd #vtext .vttempo,body.kbd #vtext #vtHist,body.kbd #vtext #vtFull,body.kbd #vtext #vtToGrid,body.kbd #vtext #vtMode,body.kbd #vtextItemWrap,body.kbd #vtWarn{display:none!important}
+body.kbd #vtext .vthead{flex-wrap:nowrap!important;padding-top:4px;padding-bottom:4px;min-height:0}
+body.kbd #vtext .vtti input{height:36px}body.kbd #vtextSave small{display:none}
+#vviews button{white-space:nowrap}#vviews{flex:none}
+/* téléphone : le bouton « + » ne cache plus le bas des listes ; « Ensuite » discret, la fin du morceau reste lisible */
+@media (max-width:600px){main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+  #viewer #vnextUp{left:auto;right:10px;transform:none;max-width:62vw;font-size:12px;padding:4px 10px;background:rgba(30,30,34,.62)}
+  #vstage.scroll pre:last-child{padding-bottom:56px}
+  #listDetail>.row{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}#listDetail>.row>button{flex:none;padding-left:10px;padding-right:10px}#listDetail>.row .grow{flex:1 0 0;min-width:0}}
+.nokara .tvBtn,.nokara .tv2,.nokara [data-tv],.nokara #vtv{display:none!important}
 #shareHome{position:relative}.shbadge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px system-ui;text-align:center}
 .shtop{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 #shScan{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 14px;font-weight:800;font-size:15px}#shScan small{font-weight:500;font-size:12px;opacity:.75}
@@ -326,7 +337,7 @@ small:has(>.artp){display:block}
 .shways button.hl{border-color:rgba(var(--hlrgb,234,88,12),.55);background:rgba(var(--hlrgb,234,88,12),.08)}
 .shways button[hidden]{display:none}
 #shStep1.nosel #shBacs,#shStep1.nosel .shways:first-of-type{opacity:.55}
-.shmore{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px}.shmore label{border:0!important;padding:0!important;background:none!important;outline:0!important;display:inline-flex;align-items:center;min-height:0}.shmore button{all:unset;cursor:pointer;font-weight:600;opacity:.8}.shmore select{margin-left:6px}
+.shfootl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px}.shfootl label{border:0!important;padding:0!important;background:none!important;outline:0!important;display:inline-flex;align-items:center;min-height:0}.shfootl button{all:unset;cursor:pointer;font-weight:600;opacity:.8}.shfootl select{margin-left:6px}
 .bdot.near{background:#22c55e}.bac[data-sbac^="n:"],.bac[data-bac^="n:"]{border:1.5px dashed #22c55e}
 .karahelp{border:1px solid var(--line,#ccc);border-radius:12px;padding:8px 12px;margin:6px 0 10px}
 .karahelp summary{cursor:pointer;font-weight:600;padding:4px 0}
@@ -726,7 +737,7 @@ body.follow .vtempo button:not(#vmetro){display:none!important}
 #bgAddForm{display:flex;gap:5px;flex-wrap:wrap}#bgAddForm button{height:38px;color:#93c5fd;border-style:dashed}
 #bgFL,#bgFR,#bgFX{width:40px;height:38px!important;padding:0!important}
 @media (orientation:portrait){.bgbody{grid-template-columns:1fr;grid-template-rows:1fr auto}#bgPad{border-left:0;border-top:1px solid #26262b;max-height:46vh}.bghead .lab{display:none}}
-#vbgEdit{position:absolute;right:40px;top:calc(var(--vtop,64px) + 8px);z-index:4;height:44px;padding:0 16px;border-radius:12px;border:1px solid #1f3d6b;background:#13243f;color:#93c5fd;font:700 15px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.4)}#vbgEdit[hidden]{display:none}
+#vbgEdit{position:absolute;right:16px;top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:4;height:44px;padding:0 16px;border-radius:12px;border:1px solid #1f3d6b;background:#13243f;color:#93c5fd;font:700 15px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.4)}#vbgEdit[hidden]{display:none}
 .vfloat{position:absolute;right:40px;top:calc(var(--vtop,64px) + 8px);z-index:4;height:44px;padding:0 16px;border-radius:12px;border:1px solid #5b3a12;background:#2a1a0e;color:var(--hl,#fb923c);font:700 15px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.4)}.vfloat[hidden]{display:none}
 #vstage .shrow{display:flex;gap:12px;justify-content:center;align-items:flex-start;width:100%}
 #vstage .shpg,.anpage{position:relative;background:#fff;flex:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -1797,7 +1808,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.18.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.19.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2104,7 +2115,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <div class="shways"><button type="button" data-way="qr" class="hl"><i>📱</i><b>QR animé</b><small>l’autre filme l’écran · sans réseau</small></button><button type="button" data-way="link"><i>💬</i><b>Par message</b><small>un lien : WhatsApp, SMS, mail</small></button><button type="button" data-way="file"><i>📄</i><b>Fichier</b><small>PDF, texte, ChordPro…</small></button></div>
     <h3>Jouer ensemble</h3>
     <div class="shways"><button type="button" data-way="lead"><i>📡</i><b>Je mène</b><small>les autres suivent mon écran</small></button><button type="button" data-way="follow"><i>👥</i><b>Je suis</b><small>je suis l’écran d’un autre</small></button></div>
-    <div class="shmore"><button type="button" data-way="me">🎸 Mon code, pour qu’on m’ajoute</button><label>Qui peut m’envoyer <select id="shTrust"><option value="all">tout le monde à côté</option><option value="mine">seulement mes bacs</option><option value="none">personne</option></select></label></div>
+    <div class="shfootl"><button type="button" data-way="me">🎸 Mon code, pour qu’on m’ajoute</button><label>Qui peut m’envoyer <select id="shTrust"><option value="all">tout le monde à côté</option><option value="mine">seulement mes bacs</option><option value="none">personne</option></select></label></div>
     <div hidden><div id="shWho"></div><button id="shOther"></button></div>
   </div>
   <div class="shfoot"><button id="shBack" hidden>‹ Retour</button><span id="shCount" class="grow"></span><button class="pri" id="shNext">OK</button><button class="pri" id="shSend" hidden>Envoyer</button></div>
@@ -2123,20 +2134,22 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
   <h2>Nouveau morceau <button class="close">✕</button></h2>
   <div class="opt"><span>Titre</span><input type="text" id="newTitle" class="grow" placeholder="Artiste - Titre" autocomplete="off"></div>
   <div class="newgrid">
-    <button data-new="text"><b>✎ Texte</b><span>Accords et paroles, tablatures ASCII</span></button>
-    <button data-new="grid"><b>▦ Grille</b><span>Grille en cases pour le bassiste</span></button>
+    <button data-new="paste"><b>✎ Écrire ou coller</b><span>Tape ou colle une grille : accords au-dessus des paroles, ChordPro, tablatures</span></button>
+    <button data-new="photo"><b>📷 Photo</b><span>Une page de paroles, une grille ou une partition photographiée</span></button>
+    <button data-new="bulk"><b>📁 Fichiers</b><span>PDF, Guitar Pro, MusicXML, textes, images… un ou plusieurs</span></button>
+    <button data-new="grid"><b>▦ Grille</b><span>Une grille en cases, mesure par mesure</span></button>
     <button data-new="blank"><b>▢ Page blanche</b><span>À écrire au doigt ou au stylet, avec tampons</span></button>
-    <button data-new="ocr"><b>🔤 Photo → texte</b><span>Photographier une page de paroles et accords : elle devient du texte éditable</span></button>
-    <button data-new="bgocr"><b>▦ Photo → grille</b><span>Une grille remplie à la main (photo ou PDF scanné) devient une grille éditable</span></button>
-    <button data-new="sheet"><b>📄 Photo / PDF</b><span>Une partition existante à importer (image)</span></button>
-    <button data-new="ug" class="nug"><b>🌐 Ultimate Guitar</b><span>Chercher le titre et importer la grille</span></button>
-    <button data-new="paste"><b>📋 Coller</b><span>Une grille copiée ailleurs (texte, ChordPro…)</span></button>
-    <button data-new="bulk"><b>📥 Plusieurs fichiers</b><span>PDF, Guitar Pro, textes… en une fois, dans l'ordre voulu</span></button>
     <button data-new="mp3"><b>🎵 MP3</b><span>Un son (Suno, maquette…) : vitesse et hauteur réglables, boucle</span></button>
-    <button data-new="gp"><b>🎼 Guitar Pro / MusicXML</b><span>Tablatures, accords et paroles d'un fichier .gp, .gpx, .musicxml…</span></button>
+    <button data-new="ug" class="nug"><b>🌐 Ultimate Guitar</b><span>Chercher le titre et importer la grille</span></button>
+  </div>
+  <div class="newgrid" id="newPhoto" hidden>
+    <button data-new="ocr"><b>🔤 En texte</b><span>Paroles et accords : ils deviennent du texte modifiable</span></button>
+    <button data-new="bgocr"><b>▦ En grille</b><span>Une grille remplie à la main devient une grille modifiable</span></button>
+    <button data-new="sheet"><b>📄 Telle quelle</b><span>La partition reste une image (ou un PDF), annotable</span></button>
+    <button data-new="back"><b>‹ Retour</b><span>&nbsp;</span></button>
   </div>
   <div id="newPaste" hidden>
-    <textarea id="newPasteTxt" rows="9" spellcheck="false" placeholder="Colle ici la grille (accords au-dessus des paroles, [Couplet], Capo 2…)"></textarea>
+    <textarea id="newPasteTxt" rows="9" spellcheck="false" placeholder="Tape ou colle ici la grille (accords au-dessus des paroles, [Couplet], Capo 2…). Laisse vide pour ouvrir l’éditeur."></textarea>
     <div class="row"><span class="lab grow" id="newPasteInfo"></span><button class="pri" id="newPasteOk">Créer le morceau</button></div>
   </div>
   <details id="newMulti"><summary>Ajouter plusieurs titres d'un coup (une chanson par ligne)</summary><div id="newMultiBox"></div></details>
@@ -2418,8 +2431,8 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <div class="shrow">
         <span class="shview" id="vviews"><button data-view="grille">🎸 Accords + paroles</button><button data-view="paroles">🎤 Paroles</button><button data-view="accords">▦ Grille</button></span>
         <span class="shview" id="vflow" title="Comment le morceau tient à l’écran"><button data-fl="auto">Ajusté</button><button data-fl="scroll">Défiler</button><button data-fl="pages">Pages</button></span>
-        <span class="shsize"><button id="vzDn" aria-label="Texte plus petit">A−</button><b id="vzVal">Auto</b><button id="vzUp" aria-label="Texte plus grand">A+</button><button id="vzReset" class="sm">Auto</button></span>
-        <button id="vzMore" class="vzmore" aria-label="Options du texte : colonnes, reprises, tablatures">Aa…</button>
+        <span class="shsize hgone"><button id="vzDn" aria-label="Texte plus petit">A−</button><b id="vzVal">Auto</b><button id="vzUp" aria-label="Texte plus grand">A+</button><button id="vzReset" class="sm">Auto</button></span>
+        <button id="vzMore" class="vzmore hgone" aria-label="Options du texte : colonnes, reprises, tablatures">Aa…</button>
       </div>
       <div class="shtiles">
         <button id="vedit" class="cl"><i>✎</i>Éditer</button>
@@ -2431,12 +2444,12 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
         <button id="vlive" class="cl"><i>📡</i>Diffuser</button><button id="vmsgItem" class="cl" hidden><i>📣</i>Message</button>
         <button id="vfollowBtn" class="cl"><i>👥</i>Suivre</button>
         <button id="vgroup" class="cl"><i>👥</i>Groupe<em id="vgroupN" hidden></em></button>
-        <button id="vsend" class="cl"><i>📤</i>Partager</button>
+        <button id="vsend" class="cl hgone"><i>📤</i>Partager</button>
         <button id="vmemo" class="cl"><i>🎙</i>Mémo</button>
         <button id="vrythm" class="cl"><i>🥁</i>Rythme</button>
         <button id="vcleanBtn" class="cl"><i>⛶</i>Épuré</button>
         <button id="vdispBtn" class="cl"><i>⚙</i>Réglages</button>
-        <button id="vquit" class="cl"><i>✕</i>Quitter</button>
+        <button id="vquit" class="cl hgone"><i>✕</i>Quitter</button>
       </div>
       <div class="shchips">
         <button id="vworkBtn">🎸 À répéter</button>
@@ -2490,12 +2503,12 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <div class="vdgrid">
       <section>
         <h4>Texte</h4>
-        <span class="seg" id="vdLayout"><button data-v="auto">Colonnes auto</button><button data-v="fixed">Taille fixe</button></span>
-        <div id="vdFixed">
+        <span class="seg hgone" id="vdLayout"><button data-v="auto">Colonnes auto</button><button data-v="fixed">Taille fixe</button></span>
+        <div id="vdFixed" class="hgone">
           <div class="vdrow"><span>Taille</span><button id="vdSmall">A−</button><b id="vdSize"></b><button id="vdBig">A+</button></div>
           <span class="seg" id="vdMode"><button data-v="scroll">Défilement</button><button data-v="pages">Pages</button></span>
         </div>
-        <p class="vdhint">Pour un seul morceau : bouton <b>Aa</b> (taille et nombre de colonnes).</p>
+        <p class="vdhint">Comment le morceau tient à l’écran : menu <b>⋯</b> › <b>Ajusté / Défiler / Pages</b>. Taille, colonnes et reprises : bouton <b>Aa</b> en haut.</p>
       </section>
       <section class="vdstyle">
         <h4>Style</h4>
@@ -3415,6 +3428,9 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
+Object.assign(I18N_EN,{"par cœur": "by heart", "à répéter": "to rehearse", "Par cœur": "By heart", "À répéter": "To rehearse"});
+Object.assign(I18N_EN,{"✎ Écrire ou coller": "✎ Write or paste", "Tape ou colle une grille : accords au-dessus des paroles, ChordPro, tablatures": "Type or paste a chart: chords above lyrics, ChordPro, tabs", "📷 Photo": "📷 Photo", "Une page de paroles, une grille ou une partition photographiée": "A photo of a lyrics page, a chart or a score", "📁 Fichiers": "📁 Files", "PDF, Guitar Pro, MusicXML, textes, images… un ou plusieurs": "PDF, Guitar Pro, MusicXML, text, images… one or many", "Une grille en cases, mesure par mesure": "A chart in boxes, bar by bar", "🔤 En texte": "🔤 As text", "Paroles et accords : ils deviennent du texte modifiable": "Lyrics and chords become editable text", "▦ En grille": "▦ As a chart", "Une grille remplie à la main devient une grille modifiable": "A handwritten chart becomes an editable chart", "📄 Telle quelle": "📄 As is", "La partition reste une image (ou un PDF), annotable": "The score stays an image (or PDF), with annotations", "‹ Retour": "‹ Back"});
+Object.assign(I18N_EN,{"Comment le morceau tient à l’écran : menu ": "How the song fits the screen: menu ", " › ": " › ", "Ajusté / Défiler / Pages": "Fit / Scroll / Pages", ". Taille, colonnes et reprises : bouton ": ". Size, columns and repeats: the ", " en haut.": " button at the top."});
 Object.assign(I18N_EN,{"envoyer, recevoir, iPhone": "send, receive, iPhone", "⤴ Partager": "⤴ Share", " en haut : choisis quoi, puis touche un bac (un profil, une tablette, un iPhone, la Kindle). Ou appui long sur un morceau, et glisse-le sur un bac.": " at the top: choose what, then tap a tray (a profile, a tablet, an iPhone, the Kindle). Or long-press a song and drag it onto a tray.", "Ajouter quelqu’un, une seule fois : il montre ": "Add someone, once: they show ", "Mon code": "My code", ", tu fais ": ", you tap ", ". Ça marche sur le même Wi-Fi et de loin, iPhone compris.": ". Works on the same Wi-Fi and from far away, iPhone included.", "Sans réseau : ": "No network: ", ". L’autre fait Partager › ": ". The other taps Share › ", " et vise ton écran.": " and aims at your screen.", "Ce qu’on t’envoie arrive dans ": "What people send you lands in ", ", sur l’accueil : tu ranges ou tu refuses.": ", on the home page: keep it or decline.", "Partager › Je mène": "Share › I lead", " (ou ⋯ › 👥 Groupe en scène) : les autres font ": " (or ⋯ › 👥 Group on stage): the others tap ", "Partager › Je suis": "Share › Follow", " et scannent ton QR code.": " and scan your QR code.", "📄 Fichier": "📄 File", "📡 Tu mènes : les autres font Partager → « Je suis »": "📡 You lead: the others tap Share → “Follow”"});
 Object.assign(I18N_EN,{"par Internet": "over the Internet", "Marche aussi de loin, par Internet.": "Also works from far away, over the Internet.", "sa tablette, son iPhone ou la Kindle affichent le code": "their tablet, iPhone or the Kindle shows the code"});
 Object.assign(I18N_EN,{"📷 Scanner": "📷 Scan", "recevoir un QR animé": "receive an animated QR", "Envoyer à": "Send to", "Ou": "Or", "QR animé": "Animated QR", "l’autre filme l’écran · sans réseau": "the other films the screen · no network", "Par message": "By message", "un lien : WhatsApp, SMS, mail": "a link: WhatsApp, SMS, email", "Fichier": "File", "PDF, texte, ChordPro…": "PDF, text, ChordPro…", "Jouer ensemble": "Play together", "Je mène": "I lead", "les autres suivent mon écran": "the others follow my screen", "je suis l’écran d’un autre": "I follow someone’s screen", "🎸 Mon code, pour qu’on m’ajoute": "🎸 My code, so others can add me", "Qui peut m’envoyer": "Who can send to me", "tout le monde à côté": "everyone nearby", "seulement mes bacs": "only my trays", "personne": "nobody", "Quoi envoyer ?": "What to send?", "choisir ›": "choose ›", "changer ›": "change ›", "à côté": "nearby", "te suit": "follows you", "tu le suis": "you follow them", "OK": "OK"});
@@ -4815,6 +4831,7 @@ function libViewNorm(){if(!['tableau','cartes','compact'].includes(S.libView))S.
 const libSide=()=>!PHONE()&&innerWidth>=1000&&innerWidth>innerHeight;
 {let was=null; addEventListener('resize',()=>{const n=libSide(); if(was!==null&&n!==was&&!$('#lib').hidden)renderAll(); was=n;}); was=libSide();}
 function renderAll(){
+  try{Kara.linked();}catch(e){}
   normTags(); libViewNorm();
   const box=$('#songs'); box.innerHTML=''; refreshFilters();
   const list=visibleSongs(); shownIds=list.map(s=>s.id); artChipUI(list.length);
@@ -6412,6 +6429,13 @@ function paginate(lines,W,H,size){
   cols.forEach(c=>{const w=Math.max(6,...c.map(L=>L.s.length))*cw; if(cur.length&&used+GAP+w>W){pages.push(cur); cur=[]; used=0;} used+=(cur.length?GAP:0)+w; cur.push(c);});
   if(cur.length)pages.push(cur); return pages.length?pages:[[[]]];
 }
+// largeur vraiment disponible pour le texte (marges et retraits du bloc compris) : sinon le navigateur recoupe les lignes
+function vTextW(st,W){try{const t=document.createElement('pre'); t.style.visibility='hidden'; st.appendChild(t); const cs=getComputedStyle(t), w=t.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-parseFloat(cs.borderLeftWidth||0)-parseFloat(cs.borderRightWidth||0); t.remove(); return w>50?Math.min(W,w):W;}catch(e){return W;}}
+// le clavier de l'appareil est-il ouvert ? (la fenêtre rétrécit quand il s'affiche)
+{let maxH={}; const k=()=>screen.orientation&&screen.orientation.type||(innerWidth>innerHeight?'l':'p');
+  const chk=()=>{const o=k(), a=document.activeElement, typing=a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&/^(text|search|number|url|email|)$/.test(a.type)), h=window.visualViewport?visualViewport.height:innerHeight;
+    if(!typing||!(maxH[o]>0))maxH[o]=Math.max(maxH[o]||0,h); document.body.classList.toggle('kbd',!!typing&&h<maxH[o]*0.8);};
+  addEventListener('resize',chk); if(window.visualViewport)visualViewport.addEventListener('resize',chk); document.addEventListener('focusin',()=>setTimeout(chk,350)); document.addEventListener('focusout',()=>setTimeout(chk,150)); chk();}
 function vRender(){try{if(typeof ryUpdate==='function')setTimeout(ryUpdate,0); if(typeof liteUR==='function')liteUR();}catch(e){}
   if($('#viewer').hidden) return;
   vPlace();
@@ -6483,7 +6507,7 @@ function vRender(){try{if(typeof ryUpdate==='function')setTimeout(ryUpdate,0); i
       let pages=paginate(baseLines,W,H,zs); if(nc){const all=pages.flat(); pages=[]; for(let i=0;i<all.length;i+=nc)pages.push(all.slice(i,i+nc));}
       st.classList.add('scroll'); st.innerHTML=pages.map(pg=>`<div class="vpg" style="min-height:${H}px">${pg.map(c=>`<pre style="font-size:${zs}px">${c.map(L=>lineHTML(L)).join('\n')}</pre>`).join('')}</div>`).join('<div class="vpgsep"></div>'); $('#vscroll').hidden=false;
     } else {
-    const T=Math.max(16,Math.floor(W/(zs*RATIO))), wl=V.edit?lines:(S.tabWrap!==false?wrapTabs(wrapPairs(baseLines,T),T-2):wrapPairs(baseLines,T));
+    const T=Math.max(16,Math.floor(vTextW(st,W)/(zs*RATIO))-1), wl=V.edit?lines:(S.tabWrap!==false?wrapTabs(wrapPairs(baseLines,T),T-2):wrapPairs(baseLines,T));
     st.classList.add('scroll'); st.innerHTML=`<pre style="font-size:${zs}px">${wl.map(L=>lineHTML(L)).join('\n')}</pre>`; $('#vscroll').hidden=false;
     }
   } else {
@@ -6881,7 +6905,7 @@ $('#addPasteOk').onclick=async()=>{
 $('#vsearch').onclick=openAdd;
 // ---------- 🎤 karaoké du vidéoprojecteur (son API : POST /api?k=code) ----------
 const Kara={
-  linked(){return !!(S.kara&&S.kara.base&&S.kara.k);},
+  linked(){const l=!!(S.kara&&S.kara.base&&S.kara.k); document.documentElement.classList.toggle('nokara',!l&&!S.karaDemo); return l;},
   async call(o){
     if(!this.linked()){toast('Relie d\'abord le karaoké : 🎤 puis 📷');return null;}
     const url=S.kara.base+'/api?k='+encodeURIComponent(S.kara.k), body=JSON.stringify(o);
@@ -7326,13 +7350,15 @@ $('#ytbar').onclick=e=>{const b=e.target.closest('[data-y]'); if(!b||!APP)return
   if(a==='speed'&&s){ytRatePick(b,ytRateOf(s),r=>{s.ytRate=r; touch(s); save(); try{window.Android.ytCtl('rate:'+r);}catch(er){} $('#ytSpeed').textContent=ytRateTxt(r);}); return;}
   if(a==='toggle')a=YT.st&&YT.st.p?'pause':'play'; try{window.Android.ytCtl(a);}catch(er){} setTimeout(ytTick,300);};
 document.body.appendChild($('#ytbar'));
-$('#newBtn').onclick=()=>{$('#newTitle').value=''; $('#newPaste').hidden=true; $('#newPasteTxt').value=''; $('#newBox .newgrid').hidden=false; modal('#newBox',true); setTimeout(()=>$('#newTitle').focus(),50);};
+$('#newBtn').onclick=()=>{$('#newTitle').value=''; $('#newPaste').hidden=true; $('#newPasteTxt').value=''; $('#newBox .newgrid').hidden=false; $('#newPhoto').hidden=true; modal('#newBox',true); setTimeout(()=>$('#newTitle').focus(),50);};
 function newSong(extra){const t=$('#newTitle').value.trim()||'Nouveau morceau';
   const s=Object.assign({id:uid(),q:t,text:'',folder:'',tags:[],target:null,capo:null,view:'grille',notes:'',tempo:'',dur:'',tabs:[],up:Date.now(),added:Date.now()},extra||{});
   S.songs.unshift(s); save(); renderAll(); return s;}
 async function blankPage(){const cv=document.createElement('canvas'); cv.width=1240; cv.height=1754; const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
   const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.9)), pid=uid(); await Media.put('pg:'+pid,blob); PGURL.set(pid,URL.createObjectURL(blob)); return {pid,w:1240,h:1754,ann:[]};}
 $$('#newBox [data-new]').forEach(b=>b.onclick=async()=>{const k=b.dataset.new;
+  if(k==='photo'){$('#newBox .newgrid').hidden=true; $('#newPhoto').hidden=false; return;}
+  if(k==='back'){$('#newPhoto').hidden=true; $('#newBox .newgrid').hidden=false; return;}
   if(k==='mp3'){modal('#newBox',false); apPick(f=>mp3Import(f)); return;}
   if(k==='ug'||k==='paste'){
     const t=$('#newTitle').value.trim();
@@ -7816,7 +7842,7 @@ $('#gpCreate').onclick=()=>{
   toast('Importé : '+(o.text?'accords/paroles, ':'')+o.tabs.length+' tablature(s)'+(o.bgrid?', grille basse':''));
 };
 $('#newPasteOk').onclick=()=>{
-  const t=$('#newPasteTxt').value; if(!t.trim()){toast('Colle d\'abord la grille'); return;}
+  const t=$('#newPasteTxt').value; if(!t.trim()){modal('#newBox',false); const s=newSong(); openEditor(s,null); if(!$('#vtTitre').value)setTimeout(()=>$('#vtTitre').focus(),60); return;}
   let txt=t; if(!$('#newTitle').value.trim()){const m=/^\s*(.+?)\s+(?:chords|tab|accords)\s+(?:by|par)\s+(.+?)\s*$/im.exec(t); if(m){$('#newTitle').value=m[2].trim()+' - '+m[1].trim(); txt=t.replace(m[0],'').replace(/^\s*\n/,'');}}
   const s=newSong({text:normText(txt)}); modal('#newBox',false); renderAll(); openViewer([entryOf(s)],0);
 };
