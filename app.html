@@ -328,6 +328,8 @@ body.kbd #vtext .vtti input{height:36px}body.kbd #vtextSave small{display:none}
 #shareHome{position:relative}.shbadge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px system-ui;text-align:center}
 .shtop{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 #shScan{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 14px;font-weight:800;font-size:15px}#shScan small{font-weight:500;font-size:12px;opacity:.75}
+#shPaste{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 14px;font-weight:800;font-size:15px}#shPaste small{font-weight:500;font-size:12px;opacity:.75}
+.shpaste{display:flex;gap:8px;margin:-2px 0 10px}.shpaste input{flex:1;min-width:0}
 #shInbox{font-weight:700;border-color:rgba(var(--hlrgb,234,88,12),.5);color:var(--warn,#b45309)}
 .shwhat{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}.shwhat b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shwhat .chg{color:var(--hl,#ea580c);font-weight:700;font-size:13px;white-space:nowrap}.shwhat .ic{font-size:20px}
 #shStep1 h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:14px 0 8px}
@@ -1808,7 +1810,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.19.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.19.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2107,12 +2109,13 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <div class="shsongs"><div class="row"><h3 id="shSongsH">Morceaux</h3><span class="grow"></span><input type="search" id="shQ" placeholder="Rechercher…" autocomplete="off"><button id="shAll">Tout</button></div><div id="shSongs"></div></div>
   </div>
   <div id="shStep1" hidden>
-    <div class="shtop"><button type="button" id="shScan">📷 Scanner<small>recevoir un QR animé</small></button><button type="button" id="shInbox" hidden></button></div>
+    <div class="shtop"><button type="button" id="shScan">📷 Scanner<small>recevoir un QR animé</small></button><button type="button" id="shPaste">📋 Coller un lien<small>reçu par message</small></button><button type="button" id="shInbox" hidden></button></div>
+    <div class="shpaste" id="shPasteRow" hidden><input type="text" id="shLinkIn" placeholder="Colle ici le lien reçu (https://…#pack=…)" autocomplete="off"><button type="button" class="pri" id="shLinkGo">Ouvrir</button></div>
     <div class="shwhat" id="shWhat" role="button" tabindex="0"></div>
     <h3>Envoyer à</h3>
     <div id="shBacs"></div>
     <h3>Ou</h3>
-    <div class="shways"><button type="button" data-way="qr" class="hl"><i>📱</i><b>QR animé</b><small>l’autre filme l’écran · sans réseau</small></button><button type="button" data-way="link"><i>💬</i><b>Par message</b><small>un lien : WhatsApp, SMS, mail</small></button><button type="button" data-way="file"><i>📄</i><b>Fichier</b><small>PDF, texte, ChordPro…</small></button></div>
+    <div class="shways"><button type="button" data-way="qr" class="hl"><i>📱</i><b>QR animé</b><small>l’autre filme l’écran · sans réseau</small></button><button type="button" data-way="link"><i>💬</i><b>Par message</b><small>un lien : WhatsApp, SMS, mail</small></button><button type="button" data-way="copy"><i>🔗</i><b>Copier le lien</b><small>à coller où tu veux</small></button><button type="button" data-way="file"><i>📄</i><b>Fichier</b><small>PDF, texte, ChordPro…</small></button></div>
     <h3>Jouer ensemble</h3>
     <div class="shways"><button type="button" data-way="lead"><i>📡</i><b>Je mène</b><small>les autres suivent mon écran</small></button><button type="button" data-way="follow"><i>👥</i><b>Je suis</b><small>je suis l’écran d’un autre</small></button></div>
     <div class="shfootl"><button type="button" data-way="me">🎸 Mon code, pour qu’on m’ajoute</button><label>Qui peut m’envoyer <select id="shTrust"><option value="all">tout le monde à côté</option><option value="mine">seulement mes bacs</option><option value="none">personne</option></select></label></div>
@@ -3428,6 +3431,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
+Object.assign(I18N_EN,{"📋 Coller un lien": "📋 Paste a link", "reçu par message": "received by message", "Copier le lien": "Copy the link", "à coller où tu veux": "paste it anywhere", "Ouvrir": "Open"});
 Object.assign(I18N_EN,{"par cœur": "by heart", "à répéter": "to rehearse", "Par cœur": "By heart", "À répéter": "To rehearse"});
 Object.assign(I18N_EN,{"✎ Écrire ou coller": "✎ Write or paste", "Tape ou colle une grille : accords au-dessus des paroles, ChordPro, tablatures": "Type or paste a chart: chords above lyrics, ChordPro, tabs", "📷 Photo": "📷 Photo", "Une page de paroles, une grille ou une partition photographiée": "A photo of a lyrics page, a chart or a score", "📁 Fichiers": "📁 Files", "PDF, Guitar Pro, MusicXML, textes, images… un ou plusieurs": "PDF, Guitar Pro, MusicXML, text, images… one or many", "Une grille en cases, mesure par mesure": "A chart in boxes, bar by bar", "🔤 En texte": "🔤 As text", "Paroles et accords : ils deviennent du texte modifiable": "Lyrics and chords become editable text", "▦ En grille": "▦ As a chart", "Une grille remplie à la main devient une grille modifiable": "A handwritten chart becomes an editable chart", "📄 Telle quelle": "📄 As is", "La partition reste une image (ou un PDF), annotable": "The score stays an image (or PDF), with annotations", "‹ Retour": "‹ Back"});
 Object.assign(I18N_EN,{"Comment le morceau tient à l’écran : menu ": "How the song fits the screen: menu ", " › ": " › ", "Ajusté / Défiler / Pages": "Fit / Scroll / Pages", ". Taille, colonnes et reprises : bouton ": ". Size, columns and repeats: the ", " en haut.": " button at the top."});
@@ -4234,7 +4238,7 @@ async function packLink(pack){
     const buf=await new Response(cs.readable).arrayBuffer(); b64='z'+btoa(String.fromCharCode(...new Uint8Array(buf)));}
   else b64='p'+btoa(unescape(encodeURIComponent(json)));
   b64=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  const base=(S.shareBase||'').trim()||(location.protocol.startsWith('http')?location.href.split('#')[0]:'');
+  const base=(S.shareBase||'').trim()||(location.protocol.startsWith('http')?location.href.split('#')[0]:'https://remy-live.github.io/accords/app.html');
   return base?base+'#pack='+b64:'#pack='+b64;
 }
 async function unpackLink(link){
@@ -8175,7 +8179,7 @@ function liveClients(){let l=[]; if(Live.on){try{l=JSON.parse(window.Android.liv
 /* ---------- Partager : quoi, puis à qui ---------- */
 const SHS={songs:new Set(),lists:new Set(),step:0,who:new Set()};
 function openShareSel(pre){
-  SHS.songs=new Set(pre&&pre.songs||[]); SHS.lists=new Set(pre&&pre.lists||[]); SHS.step=1; SHS.all=false; SHS.who=new Set(); $('#shQ').value=''; shDraw(); modal('#shareSel',true);
+  $('#shPasteRow').hidden=true; SHS.songs=new Set(pre&&pre.songs||[]); SHS.lists=new Set(pre&&pre.lists||[]); SHS.step=1; SHS.all=false; SHS.who=new Set(); $('#shQ').value=''; shDraw(); modal('#shareSel',true);
   bacNearScan(); relayPoll();
 }
 function shSel(){const ids=[...SHS.songs], ls=S.lists.filter(l=>SHS.lists.has(l.id)); return {ids,lists:ls.map(l=>l.id),list:ls[0]||null,entries:ids.map(id=>songById(id)).filter(Boolean).map(x=>entryOf(x))};}
@@ -8187,6 +8191,12 @@ function shMainDraw(){const sel=shSel(), n=sel.ids.length, l=sel.list;
 $('#shWhat').addEventListener('click',()=>{SHS.step=0; shDraw();});
 $('#shInbox').onclick=()=>{modal('#shareSel',false); showTab('home'); setTimeout(()=>{const h=$('#hInbox'); if(h&&h.firstElementChild)h.scrollIntoView({behavior:'smooth',block:'start'});},80);};
 $('#shScan').onclick=()=>{modal('#shareSel',false); startScan();};
+// coller un lien reçu : on lit le presse-papiers si possible, sinon on le colle à la main
+$('#shPaste').onclick=async()=>{let t=''; try{if(APP&&window.Android.readClip)t=window.Android.readClip()||''; else if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText();}catch(e){}
+  if(/#pack=|^ACC[1-9zY]/.test(t.trim())){modal('#shareSel',false); window.receiveShared({text:t}); return;}
+  $('#shPasteRow').hidden=false; setTimeout(()=>$('#shLinkIn').focus(),60);};
+$('#shLinkGo').onclick=()=>{const t=$('#shLinkIn').value.trim(); if(!/#pack=|^ACC[1-9zY]/.test(t)){toast('Ce n’est pas un lien Accords'); return;} $('#shLinkIn').value=''; $('#shPasteRow').hidden=true; modal('#shareSel',false); window.receiveShared({text:t});};
+$('#shLinkIn').addEventListener('paste',()=>setTimeout(()=>{if(/#pack=/.test($('#shLinkIn').value))$('#shLinkGo').click();},50));
 $('#shTrust').onchange=e=>{S.bacTrust=e.target.value; save(); bacBoxStart(); toast(e.target.value==='none'?'Tu n’apparais plus dans les bacs des autres':e.target.value==='mine'?'Seuls tes bacs peuvent t’envoyer':'Tout le monde à côté peut t’envoyer : ça arrive dans Reçus');};
 $('#shStep1').addEventListener('click',async e=>{const b=e.target.closest('[data-way]'); if(!b)return; const w=b.dataset.way, sel=shSel();
   if(w==='lead'){modal('#shareSel',false); Live.open(); return;}
@@ -8195,6 +8205,7 @@ $('#shStep1').addEventListener('click',async e=>{const b=e.target.closest('[data
   if(!sel.ids.length){SHS.step=0; shDraw(); toast('Choisis d’abord quoi envoyer'); return;}
   const label=sel.list?sel.list.name:(sel.entries.length===1?sel.entries[0].s.q:sel.entries.length+' morceaux');
   if(w==='qr'){modal('#shareSel',false); showPackQR(packOf(sel.entries,sel.list),label); return;}
+  if(w==='copy'){const lk=await packLink(packOf(sel.entries,sel.list)); copy(lk); toast('🔗 Lien copié : colle-le dans un message, un mail…'); return;}
   if(w==='link'){modal('#shareSel',false); const lk=await packLink(packOf(sel.entries,sel.list)); if(lk.length>60000)toast('Lien très long : préfère le fichier.'); shareText(safeName(label),lk); return;}
   if(w==='file'){modal('#shareSel',false); openShare(sel.entries,sel.list,(sel.list?'« '+sel.list.name+' » · ':'')+sel.entries.length+' morceau(x)'); return;}});
 function shRecips(){
