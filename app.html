@@ -484,7 +484,8 @@ body.follow .vtempo button:not(#vmetro){display:none!important}
 .vtitem .vtnote{flex:1}
 .vtfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #vtChips{display:flex;gap:6px;flex-wrap:wrap}
-.vttool{font-size:18px!important;min-width:46px}.vttool[aria-pressed=true]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.vttool{font-size:18px!important;min-width:46px}
+button[aria-label=Pinceau]{font-size:15px!important;font-weight:700;padding:0 14px;white-space:nowrap;width:auto!important}button[aria-label=Pinceau][aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}.vttool[aria-pressed=true]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
 #vtPrev.erasing{touch-action:none;cursor:crosshair}#vtPrev.erasing .ch{outline:1px dashed #ef4444;outline-offset:1px}#vtPrev .ch.erz{background:#ef4444!important;color:#fff!important;text-decoration:line-through}
 @media (max-width:560px){.vtfoot>.lab,.vtfoot>.grow{display:none}#vtChips{flex:1 1 calc(100% - 80px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#vtChips button{flex:none}.vtfoot button{height:40px;padding:0 9px;font-size:13px}}
 .vtfoot button{height:46px}
@@ -1810,7 +1811,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.19.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.19.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2575,7 +2576,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
         <div id="bgHelpTxt" class="bgrs" hidden>Glisse sur les mesures = sélection · appui long sur une case = roue · appui long sur un accord du morceau = pinceau · glisse un accord sur une case pour l’y poser · « Temps » : glisse ↕ pour changer, appui long = roue.</div>
         <div id="bgClip" hidden><span class="bgck">EN MÉMOIRE</span><b id="bgClipTxt"></b><span class="bgrs" id="bgClipFrom"></span>
           <div class="bggrid2"><button id="bgPaste" class="bgok">Coller après</button><button id="bgPasteRep">Remplacer</button></div><button id="bgClipX" class="bgcx" aria-label="Oublier la copie">✕</button></div>
-        <div id="bgChipsBox"><div class="bgchh"><button id="bgChipsT" class="bgfold"><span>Accords du morceau</span><i>▾</i></button><button id="bgBrush" class="bgtool" title="Pinceau : choisis un accord, puis touche ou glisse sur les cases" aria-label="Pinceau">🖌</button><button id="bgEraser" class="bgtool" title="Gomme : touche ou glisse sur les cases pour les vider" aria-label="Gomme">🧽</button></div><div class="bgchips" id="bgChips"></div></div>
+        <div id="bgChipsBox"><div class="bgchh"><button id="bgChipsT" class="bgfold"><span>Accords du morceau</span><i>▾</i></button><button id="bgBrush" class="bgtool" title="Pinceau : choisis un accord, puis touche ou glisse sur les cases" aria-label="Pinceau">🖌 Peindre</button><button id="bgEraser" class="bgtool" title="Gomme : touche ou glisse sur les cases pour les vider" aria-label="Gomme">🧽</button></div><div class="bgchips" id="bgChips"></div></div>
         <div class="bgtabs" id="bgTabs"><button data-t="mes">Mesure</button><button data-t="sig">Signes</button><button data-t="sec">Section</button></div>
         <div class="bgtp" data-t="mes">
           <h4>Découpage</h4><div class="bggrid4" id="bgSplit"></div>
@@ -2615,7 +2616,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <div class="vtwrap"><div id="vtGut" title="Touche un libellé pour changer le type de la ligne"></div><textarea id="vtextArea" spellcheck="false" wrap="off" inputmode="none" placeholder="Colle ou écris le morceau ici : une ligne d'accords au-dessus de chaque ligne de paroles."></textarea><pre id="vtPrev" aria-label="Aperçu" hidden></pre></div>
     <div id="vtWarn"></div>
     <div class="vtfoot">
-      <span class="lab">Accords</span><div id="vtChips"></div><button id="vtPlus" class="vtplus" aria-label="Choisir un accord avec la roue (maintenir et glisser)">＋</button><button id="vtOther" class="vtother">Autre…</button><button id="vtBrush" class="vttool" title="Pinceau : choisis un accord, puis touche les mots" aria-label="Pinceau">🖌</button><button id="vtEraser" class="vttool" title="Gomme : touche ou glisse sur les accords pour les effacer" aria-label="Gomme">🧽</button>
+      <span class="lab">Accords</span><div id="vtChips"></div><button id="vtPlus" class="vtplus" aria-label="Choisir un accord avec la roue (maintenir et glisser)">＋</button><button id="vtOther" class="vtother">Autre…</button><button id="vtBrush" class="vttool" title="Pinceau : choisis un accord, puis touche les mots" aria-label="Pinceau">🖌 Peindre</button><button id="vtEraser" class="vttool" title="Gomme : touche ou glisse sur les accords pour les effacer" aria-label="Gomme">🧽</button>
       <span class="grow"></span>
       <button id="vtSec" class="vtsec">+ Section</button><button id="vtTabEd" class="vttab" hidden>✎ Tablature au pavé</button><button id="vtTabUp" class="vttab" hidden aria-label="Monter la tablature">▲</button><button id="vtTabDn" class="vttab" hidden aria-label="Descendre la tablature">▼</button><button id="vtTab" class="vttab">+ Tablature</button><button id="vtDrum" class="vttab">+ Batterie</button>
       <span id="vtSelBar"><button id="vtDel" class="vtsel" hidden>🗑 Effacer</button><button id="vtCut" class="vtsel" hidden>✂ Couper</button><button id="vtCopy" class="vtsel" hidden>Copier</button><button id="vtBk" class="vtsel" aria-label="Effacer le caractère avant le curseur">⌫</button><button id="vtPaste" class="vtsel">📋 Coller</button></span>
@@ -3431,6 +3432,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
+Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
 Object.assign(I18N_EN,{"📋 Coller un lien": "📋 Paste a link", "reçu par message": "received by message", "Copier le lien": "Copy the link", "à coller où tu veux": "paste it anywhere", "Ouvrir": "Open"});
 Object.assign(I18N_EN,{"par cœur": "by heart", "à répéter": "to rehearse", "Par cœur": "By heart", "À répéter": "To rehearse"});
 Object.assign(I18N_EN,{"✎ Écrire ou coller": "✎ Write or paste", "Tape ou colle une grille : accords au-dessus des paroles, ChordPro, tablatures": "Type or paste a chart: chords above lyrics, ChordPro, tabs", "📷 Photo": "📷 Photo", "Une page de paroles, une grille ou une partition photographiée": "A photo of a lyrics page, a chart or a score", "📁 Fichiers": "📁 Files", "PDF, Guitar Pro, MusicXML, textes, images… un ou plusieurs": "PDF, Guitar Pro, MusicXML, text, images… one or many", "Une grille en cases, mesure par mesure": "A chart in boxes, bar by bar", "🔤 En texte": "🔤 As text", "Paroles et accords : ils deviennent du texte modifiable": "Lyrics and chords become editable text", "▦ En grille": "▦ As a chart", "Une grille remplie à la main devient une grille modifiable": "A handwritten chart becomes an editable chart", "📄 Telle quelle": "📄 As is", "La partition reste une image (ou un PDF), annotable": "The score stays an image (or PDF), with annotations", "‹ Retour": "‹ Back"});
@@ -9085,7 +9087,7 @@ function paintSet(ch){if(ch&&PAINT.erase)eraseSet(false); PAINT.ch=ch; if(ch)PAI
   if(!ch){if(el)el.remove(); return;}
   if(!el){el=document.createElement('div'); el.id='paintPill'; document.body.appendChild(el); el.onclick=e=>{if(e.target.closest('button'))paintSet(null);};}
   el.dataset.k='p'; el.onclick=e=>{if(e.target.closest('button'))paintSet(null);};
-  el.innerHTML=`<span>🖌 <b>${esc(cwShow(ch))}</b> · touche les mots (un autre accord en bas pour changer)</span><button aria-label="Arrêter le pinceau">✕ Fini</button>`; paintPillPos(el);}
+  el.innerHTML=`<span>🖌 Peinture : <b>${esc(cwShow(ch))}</b> · touche les mots <small style="opacity:.7">(un autre accord en bas pour changer)</small></span><button aria-label="Arrêter le pinceau">✕ Fini</button>`; paintPillPos(el);}
 function paintWord(span,x,y){const ta=$('#vtextArea'), v=ta.value, raw=+span.dataset.raw, txt=span.textContent; if(!(raw>=0))return;
   let col=Math.min(colAt(span,x,y),txt.length); if(txt[col]&&txt[col]!==' '){while(col>0&&txt[col-1]!==' ')col--;} else {while(col<txt.length&&txt[col]===' ')col++;}
   let end=col; while(end<txt.length&&txt[end]!==' ')end++; col+=(+span.dataset.off||0); end+=(+span.dataset.off||0);
@@ -9121,7 +9123,7 @@ $('#vtPlus').addEventListener('pointerdown',e=>{e.preventDefault(); const b=e.cu
     PAINT.src=(()=>{try{return toSource(vtCur()._r,n);}catch(_){return n;}})(); paintSet(n); toast('Touche les mots qui ont '+cwShow(n));});});
 $('#vtPlus').addEventListener('click',e=>e.preventDefault());
 try{new MutationObserver(()=>{if($('#vtext').hidden){if(PAINT.ch)paintSet(null); if(PAINT.erase)eraseSet(false);}}).observe($('#vtext'),{attributes:true,attributeFilter:['hidden']});}catch(e){}
-$('#vtBrush').onclick=()=>{if(PAINT.ch){paintSet(null); return;} vtPrevOn(); const chips=[...$$('#vtChips button')].map(b=>b.textContent), n=PAINT.last&&chips.includes(PAINT.last)?PAINT.last:chips[0];
+$('#vtBrush').onclick=()=>{if(PAINT.ch){paintSet(null); return;} try{document.activeElement&&document.activeElement.blur();}catch(_){} vtPrevOn(); const chips=[...$$('#vtChips button')].map(b=>b.textContent), n=PAINT.last&&chips.includes(PAINT.last)?PAINT.last:chips[0];
   if(!n){toast('Choisis un accord avec ＋ ou « Autre… »'); return;} PAINT.src=(()=>{try{return toSource(vtCur()._r,n);}catch(_){return n;}})(); paintSet(n);};
 $('#vtEraser').onclick=()=>eraseSet(!PAINT.erase);
 // gomme : toucher ou glisser sur les accords de l'aperçu, ils s'effacent au lâcher
@@ -9137,7 +9139,7 @@ $('#vtEraser').onclick=()=>eraseSet(!PAINT.erase);
   pv.addEventListener('pointerup',end); pv.addEventListener('pointercancel',end);})();
 $('#vtChips').onclick=e=>{const b=e.target.closest('button'); if(!b)return; const prevOn=!$('#vtPrev').hidden&&$('#vtPrev').offsetParent!==null;
   if(!prevOn){vtInsertChord(b.textContent); return;}
-  const n=b.textContent; if(PAINT.ch===n){paintSet(null); return;} PAINT.src=(()=>{try{return toSource(vtCur()._r,n);}catch(_){return n;}})(); paintSet(n); toast('Touche les mots qui ont '+n);};
+  const n=b.textContent; if(PAINT.ch===n){paintSet(null); return;} try{document.activeElement&&document.activeElement.blur();}catch(_){} PAINT.src=(()=>{try{return toSource(vtCur()._r,n);}catch(_){return n;}})(); paintSet(n); toast('Touche les mots qui ont '+n);};
 // ---------- panneau ☰ : playlist en cours + ajout depuis la bibliothèque ----------
 V.vlTab='cur';
 const isList=()=>!!(V.listRef&&V.listRef.items);
