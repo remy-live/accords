@@ -1,6 +1,6 @@
 // Configuration de la boîte aux lettres d'Accords pour Cloudflare (déploiement depuis GitHub)
 {
-  "name": "accords-boite",
+  "name": "accords",
   "main": "worker.js",
   "compatibility_date": "2025-06-01",
   "kv_namespaces": [
