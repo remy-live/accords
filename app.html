@@ -1797,7 +1797,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.18.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.18.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -11374,7 +11374,7 @@ $('#bacAdd').addEventListener('click',e=>{BAC.view=BAC.view||'menu';const rm=e.t
   BAC.view=k; bacAddDraw();});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='bacIp'){e.preventDefault(); $('#bacAddBody [data-ba=go]').click();}});
 /* ---------- boîte aux lettres par Internet : un vrai bac pour l'iPhone, et pour envoyer de loin ---------- */
-const RELAY_DEF='';   // adresse de la boîte Cloudflare (https://…workers.dev)
+const RELAY_DEF='https://accords.devoddere-remy.workers.dev';   // la boîte aux lettres (Cloudflare, dossier boite/ du dépôt)
 const relayUrl=()=>{let u=''; try{u=localStorage.getItem('accords-relay')||'';}catch(e){} return (u||RELAY_DEF).replace(/\/+$/,'');};
 const b64u=a=>{let s=''; const b=new Uint8Array(a); for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const ub64u=s=>Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((String(s).length+3)%4)),c=>c.charCodeAt(0));
