@@ -327,7 +327,7 @@ small:has(>.artp){display:block}
 .shways button[hidden]{display:none}
 #shStep1.nosel #shBacs,#shStep1.nosel .shways:first-of-type{opacity:.55}
 .shmore{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px}.shmore label{border:0!important;padding:0!important;background:none!important;outline:0!important;display:inline-flex;align-items:center;min-height:0}.shmore button{all:unset;cursor:pointer;font-weight:600;opacity:.8}.shmore select{margin-left:6px}
-.bdot.near{background:#22c55e}.bac[data-sbac^="n:"]{border:1.5px dashed #22c55e}
+.bdot.near{background:#22c55e}.bac[data-sbac^="n:"],.bac[data-bac^="n:"]{border:1.5px dashed #22c55e}
 .karahelp{border:1px solid var(--line,#ccc);border-radius:12px;padding:8px 12px;margin:6px 0 10px}
 .karahelp summary{cursor:pointer;font-weight:600;padding:4px 0}
 .karahelp ol{margin:6px 0 6px 18px;padding:0;line-height:1.45}.karahelp li{margin:4px 0}
@@ -1797,7 +1797,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.16.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.17.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -8231,18 +8231,23 @@ $('#shSend').onclick=async()=>{
 };
 /* ---------- Réception : alerte, puis doublons ---------- */
 let RC=null, recvPending=null;
-window.offerIn=json=>{let d; try{d=typeof json==='string'?JSON.parse(json):json;}catch(e){return;} if(!d||!Array.isArray(d.songs))return;
+// envoi d'un musicien connecté (Je mène / je suis) : comme les bacs, ça entre dans Reçus
+window.offerIn=json=>{let d; try{d=typeof json==='string'?JSON.parse(json):json;}catch(e){return;} if(!d||!Array.isArray(d.songs))return; d.bid=d.bid||uid(); inboxAdd(d);};
+// le bandeau « X t'envoie… » : Ranger tout de suite, ou Plus tard (reste dans Reçus)
+function recvNotify(d){
   recvPending=d; const a=recvAnalyse(d), nl=(d.lists||[]).length, from=(d.from||'Un musicien').split(' · ')[0];
   $('#ralAv').textContent=from[0].toUpperCase(); $('#ralTitle').textContent=from+' t\'envoie';
   $('#ralSub').textContent=(nl?nl+' playlist'+(nl>1?'s':'')+(nl===1?' ('+d.lists[0].name+')':'')+' · ':'')+d.songs.length+' morceau'+(d.songs.length>1?'x':'');
   const nd=a.songs.filter(x=>x.kind==='dup').length+a.lists.filter(x=>x.kind==='dup').length;
-  recvListHtml(d); $('#ralRow').innerHTML='<button id="ralNo">Refuser</button><button class="pri" id="ralYes">Recevoir</button>'; $('#recvAlert').classList.remove('done'); ralBind();
+  recvListHtml(d); $('#ralRow').innerHTML='<button id="ralNo">Plus tard</button><button class="pri" id="ralYes">Ranger</button>'; $('#recvAlert').classList.remove('done'); ralBind();
   $('#ralDup').textContent=nd?nd+' élément'+(nd>1?'s sont':' est')+' déjà dans ta bibliothèque : tu choisiras quoi garder.':''; $('#ralDup').hidden=!nd;
   $('#recvAlert').hidden=false; try{navigator.vibrate&&navigator.vibrate([30,60,30]);}catch(e){}
-};
+  // comme une notification : il s'efface tout seul, l'envoi attend dans Reçus
+  clearTimeout(recvNotify.t); if(d.bid)recvNotify.t=setTimeout(()=>{if(recvPending===d){$('#recvAlert').hidden=true; recvPending=null;}},10000);
+}
 function ralBind(){
-  $('#ralNo').onclick=()=>{$('#recvAlert').hidden=true; recvPending=null;};
-  $('#ralYes').onclick=()=>{$('#recvAlert').hidden=true; if(recvPending)openRecv(recvPending,recvPending.from||''); recvPending=null;};
+  $('#ralNo').onclick=()=>{$('#recvAlert').hidden=true; if(recvPending&&recvPending.bid)toast('Gardé dans 📥 Reçus, sur l’accueil'); recvPending=null;};
+  $('#ralYes').onclick=()=>{$('#recvAlert').hidden=true; const d=recvPending; recvPending=null; if(!d)return; const x=d.bid?inboxTake(d.bid)||d:d; openRecv(x,x.from||'');};
 }
 ralBind();
 function recvListHtml(d){const l=(d.songs||[]).slice(0,5).map(x=>{const p=split(x.q||''); return `<div>${esc(p.titre||x.q)}${p.artiste?`<small>${esc(p.artiste)}</small>`:''}</div>`;}).join('')+((d.songs||[]).length>5?`<div><small>… et ${(d.songs.length-5)} autre(s)</small></div>`:''); $('#ralList').innerHTML=l;}
@@ -11228,9 +11233,7 @@ function inboxAdd(env,quiet){
   env.bid=env.bid||uid(); if(inboxSeen(env.bid))return false;
   const a=inboxGet(); if(a.some(x=>x.bid===env.bid))return false;
   env.at=env.at||Date.now(); a.unshift(env); if(!inboxSet(a))return false;
-  if(!quiet){const n=env.songs.length, l=(env.lists||[])[0];
-    toast('📥 '+String(env.from||'Quelqu’un').split(' · ')[0]+' t’envoie '+(l?'« '+l.name+' »':n+' morceau'+(n>1?'x':''))+' : voir l’accueil',4500);
-    try{navigator.vibrate&&navigator.vibrate([30,60,30]);}catch(e){}}
+  if(!quiet)recvNotify(env);
   inboxUI(); return true;}
 window.bacIn=json=>{let d; try{d=typeof json==='string'?JSON.parse(json):json;}catch(e){return;} const t=S.bacTrust||'all'; if(t==='none')return;
   const known=d&&d.fromId&&bacDevs().some(x=>x.id===d.fromId); if(t==='mine'&&!known)return;
@@ -11266,7 +11269,12 @@ function bacList(all){const out=[];
   if(all)(BAC.near||[]).filter(j=>!bacDevs().some(d=>d.id===j.id)).forEach(j=>out.push({k:'n:'+j.id,kind:j.kind||'app',near:j,e:j.e||(j.kind==='kindle'?'📖':'📱'),n:j.me||j.h,sub:'à côté',st:'near'}));
   return out;}
 // recherche discrète des appareils à côté (tablettes Accords, Kindle prête) quand on ouvre Partager
-function bacNearScan(){if(!APP||!window.Android.bacScan||Date.now()-(BAC.scanAt||0)<45000)return; BAC.scanAt=Date.now(); BAC.autoScan=true; try{window.Android.bacScan();}catch(e){}}
+function bacNearScan(){if(!APP)return; try{window.Android.nearStart&&window.Android.nearStart();}catch(e){}
+  // la Kindle ne s'annonce pas : on la cherche adresse par adresse, sans se presser
+  if(!window.Android.bacScan||Date.now()-(BAC.scanAt||0)<45000)return; BAC.scanAt=Date.now(); try{window.Android.bacScan();}catch(e){}}
+window.bacNear=json=>{let j; try{j=JSON.parse(json);}catch(e){return;} if(!j||!j.id||(BAC.box&&j.id===BAC.box.id))return;
+  BAC.near=(BAC.near||[]).filter(x=>x.id!==j.id).concat([j]); const d=bacDevs().find(x=>x.id===j.id); if(d){if(d.h!==j.h||d.p!==j.p){d.h=j.h; d.p=j.p; save();} BAC.st[d.id]='on';}
+  if(!$('#shareSel').hidden)shBacsDraw(); if(!$('#bacBar').hidden)bacDraw();};
 async function bacHello(h,p,ms){const c=new AbortController(), t=setTimeout(()=>c.abort(),ms||1500);
   try{const r=await fetch('http://'+h+':'+p+'/hello?t='+Date.now(),{signal:c.signal,cache:'no-store'}); clearTimeout(t); if(!r.ok)return null; const j=await r.json(); return j&&j.accords===1?j:null;}catch(e){clearTimeout(t); return null;}}
 async function bacPing(d){const j=await bacHello(d.h,d.p); const ok=!!j&&(!j.id||!d.id||j.id===d.id); BAC.st[d.id]=ok?'on':'off'; if(ok&&j.me&&j.me!==d.n){d.n=j.me; if(j.e)d.e=j.e; save();} return ok;}
@@ -11310,14 +11318,14 @@ async function bacSend(b,songIds,listIds){
 /* --- la bande « Envoyer à » --- */
 function bacItemsLabel(it){if(!it)return 'Envoyer à'; if(it.lists.length)return 'Envoyer « '+((listById(it.lists[0])||{}).name||'')+' » à';
   return it.songs.length>1?'Envoyer '+it.songs.length+' morceaux à':'Envoyer « '+(split((songById(it.songs[0])||{}).q||'').titre||'')+' » à';}
-function bacDraw(){const L=bacList(), bar=$('#bacBar');
+function bacDraw(){const L=bacList(true), bar=$('#bacBar');
   bar.innerHTML=`<div class="bach"><b>${esc(bacItemsLabel(BAC.items))}</b><span class="lab">${BAC.mode==='drag'?'lâche sur un bac':'touche un bac'}</span><span class="grow"></span><button type="button" class="bacx" data-bx aria-label="Fermer">✕</button></div>
   <div class="bacs">${L.map(b=>`<button type="button" class="bac" data-bac="${esc(b.k)}"><i class="bdot ${b.st}"></i><span class="be">${esc(b.e)}</span><b>${esc(b.n)}</b><small>${esc(b.sub)}</small></button>`).join('')}<button type="button" class="bac badd" data-badd><span class="be">＋</span><b>Ajouter</b><small>QR, adresse…</small></button></div>`;}
-function bacBarOpen(items,mode){BAC.items=items; BAC.mode=mode||'tap'; const bar=$('#bacBar'); bacDraw(); bar.hidden=false; requestAnimationFrame(()=>bar.classList.add('on')); bacPingAll();}
+function bacBarOpen(items,mode){BAC.items=items; BAC.mode=mode||'tap'; const bar=$('#bacBar'); bacDraw(); bar.hidden=false; requestAnimationFrame(()=>bar.classList.add('on')); bacPingAll(); bacNearScan();}
 function bacBarClose(){const bar=$('#bacBar'); bar.classList.remove('on'); bar.hidden=true; BAC.items=null; const g=$('#bacGhost'); if(g)g.remove();}
 $('#bacBar').addEventListener('click',e=>{if(BAC.on)return; const x=e.target.closest('[data-bx]'); if(x)return bacBarClose();
   if(e.target.closest('[data-badd]')){bacAddOpen(); return;}
-  const b=e.target.closest('[data-bac]'); if(!b||!BAC.items)return; const bb=bacList().find(v=>v.k===b.dataset.bac), it=BAC.items; bacBarClose(); if(bb)bacSend(bb,it.songs,it.lists);});
+  const b=e.target.closest('[data-bac]'); if(!b||!BAC.items)return; const bb=bacList(true).find(v=>v.k===b.dataset.bac), it=BAC.items; bacBarClose(); if(bb)bacSend(bb,it.songs,it.lists);});
 document.addEventListener('pointerdown',e=>{const bar=$('#bacBar'); if(!bar.hidden&&!BAC.on&&BAC.mode==='tap'&&!e.target.closest('#bacBar,#ctxMenu,.modal,#selBar'))bacBarClose();},true);
 // appui long : la bande apparaît ; on glisse sur un bac. Sans bouger : le menu habituel, et la bande reste pour toucher un bac.
 function bacArm(x,y,items,fallback,label){
@@ -11330,7 +11338,7 @@ function bacArm(x,y,items,fallback,label){
     const t=document.elementFromPoint(cx,cy), b=t&&t.closest('#bacBar [data-bac],#bacBar [data-badd]'); if(b!==over){if(over)over.classList.remove('hov'); over=b; if(b){b.classList.add('hov'); try{navigator.vibrate&&navigator.vibrate(8);}catch(er){}}}};
   const end=()=>{document.removeEventListener('pointermove',mv,true); document.removeEventListener('pointerup',end,true); document.removeEventListener('pointercancel',end,true); document.removeEventListener('touchmove',tm,{capture:true});
     LP_SUPPRESS=Date.now(); g.remove(); document.body.classList.remove('bacdrag'); try{getSelection().removeAllRanges();}catch(e){} setTimeout(()=>{BAC.on=false;},50); const b=over;
-    if(b&&b.dataset.bac){const bb=bacList().find(v=>v.k===b.dataset.bac); bacBarClose(); if(bb)bacSend(bb,items.songs,items.lists); return;}
+    if(b&&b.dataset.bac){const bb=bacList(true).find(v=>v.k===b.dataset.bac); bacBarClose(); if(bb)bacSend(bb,items.songs,items.lists); return;}
     if(b&&b.hasAttribute('data-badd')){BAC.mode='tap'; bacDraw(); bacAddOpen(); return;}
     if(!moved){BAC.mode='tap'; bacDraw(); if(fallback)fallback(); return;}
     bacBarClose();};
@@ -11348,7 +11356,7 @@ async function bacAddDraw(){const box=$('#bacAddBody'), v=BAC.view, devs=bacDevs
   box.innerHTML=`<div class="iolist">${bacNet()?row('📷','Scanner son code QR','sa tablette ou la Kindle affichent le code','qr')+row('⌨️','Taper l’adresse','ex. 192.168.1.42, affichée sur la Kindle','addr')+(APP?row('🔎','Chercher sur le Wi-Fi','les appareils Accords à côté apparaissent seuls','scan'):''):''}${row('👤','Créer un profil','sur ton cloud, pour ta fille par exemple','prof')}</div>
     ${mine}${devs.length?`<h3 class="bach3">Mes bacs</h3><div class="iolist">${devs.map(d=>`<div class="iorow"><span class="ioi">${esc(d.e||(d.kind==='kindle'?'📖':'📱'))}</span><span class="iot"><b>${esc(d.n||d.h)}</b><small>${esc(d.h)}${BAC.st[d.id]==='on'?' · <span style="color:#16a34a">● là</span>':''}</small></span><button type="button" class="bacx" data-brm="${esc(d.id)}" aria-label="Retirer">✕</button></div>`).join('')}</div>`:''}
     <p class="lab">Ce qu’on t’envoie arrive dans « 📥 Reçus » sur l’accueil : rien n’entre dans ta bibliothèque sans toi.</p>`;}
-window.bacFound=json=>{{let n=[]; try{n=JSON.parse(json);}catch(e){} BAC.near=n.filter(j=>j.id&&!(BAC.box&&j.id===BAC.box.id)); n.forEach(j=>{const d=bacDevs().find(x=>x.id===j.id); if(d&&(d.h!==j.h||d.p!==j.p)){d.h=j.h; d.p=j.p; save();} if(d)BAC.st[d.id]='on';}); if(!$('#shareSel').hidden)shBacsDraw(); if(!$('#bacBar').hidden)bacDraw();}
+window.bacFound=json=>{{let n=[]; try{n=JSON.parse(json);}catch(e){} n=n.filter(j=>j.id&&!(BAC.box&&j.id===BAC.box.id)); BAC.near=(BAC.near||[]).filter(x=>!n.some(j=>j.id===x.id)).concat(n); n.forEach(j=>{const d=bacDevs().find(x=>x.id===j.id); if(d&&(d.h!==j.h||d.p!==j.p)){d.h=j.h; d.p=j.p; save();} if(d)BAC.st[d.id]='on';}); if(!$('#shareSel').hidden)shBacsDraw(); if(!$('#bacBar').hidden)bacDraw();}
   if(BAC.view!=='scan'||$('#bacAdd').hidden)return; let a=[]; try{a=JSON.parse(json);}catch(e){}
   a=a.filter(j=>!(BAC.box&&j.id===BAC.box.id)); const box=$('#bacAddBody');
   box.innerHTML=(a.length?`<p class="pfq">Trouvé sur le Wi-Fi :</p><div class="iolist">${a.map((j,i)=>`<div class="iorow"><span class="ioi">${esc(j.e||(j.kind==='kindle'?'📖':'📱'))}</span><span class="iot"><b>${esc(j.me||j.h)}</b><small>${esc(j.h)}</small></span>${bacDevs().some(d=>d.id===j.id)?'<span class="lab">✓ déjà</span>':`<button type="button" class="pri" data-bf="${i}">＋ Ajouter</button>`}</div>`).join('')}</div>`:'<p class="pfq">Personne trouvé.</p><p class="lab">Même Wi-Fi ? Accords ouvert sur l’autre tablette, Kindle sur « Prête à recevoir » ?</p>')
