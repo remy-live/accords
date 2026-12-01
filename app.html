@@ -1830,7 +1830,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.3</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9176,7 +9176,7 @@ function cwMove(x,y){if(!CW.on)return; let h=cwHit(x,y);
     if(CW.noDwell!=null&&!(h&&h.t==='n'&&h.i===CW.noDwell))CW.noDwell=null;
     if(h&&h.t==='n'&&CW.phase==='notes'&&h.i!==CW.noDwell)CW.t=setTimeout(cwDwell,CWS().dwell);
     if(h&&h.t!=='n')cwBuzz(); cwDraw();}}
-function cwEnd(){if(!CW.on)return; clearTimeout(CW.t); const ch=cwChord(), h=CW.hov, del=h&&h.t==='del'&&CW.existing; CW.on=false; if(CW.el)CW.el.remove(); CW.el=null;
+function cwEnd(){if(!CW.on)return; clearTimeout(CW.t); {const now=Date.now(); if((V.vtNoClick||0)>now)V.vtNoClick=now; if((V.noClick||0)>now)V.noClick=now; if((CP.lpAt||0)>now)CP.lpAt=now;} /* la roue fermée rend toujours la main */ const ch=cwChord(), h=CW.hov, del=h&&h.t==='del'&&CW.existing; CW.on=false; if(CW.el)CW.el.remove(); CW.el=null;
   if(CW.pick){const f=CW.pick, tp=CW.onTap; CW.pick=null; CW.onTap=null; if(del){CW.existing.del(); cwBuzz(); return;} if(h&&h.t==='set'){cwSettings(); return;} if(ch)f(ch); else if(tp&&!h&&Date.now()-CW.start<600)tp(); else {toast('Annulé'); cwBuzz();} return;}
   if(del){wpClose(); CW.existing.del(); toast('Accord supprimé'); cwBuzz(); return;}
   if(h&&h.t==='set'){wpClose(); cwSettings(); return;}
