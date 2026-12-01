@@ -1827,7 +1827,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.23.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.23.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -3456,7 +3456,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
-Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
+Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","✎ Texte":"✎ Text","Corriger le texte : ouvre l’éditeur sur cette ligne":"Fix the text: opens the editor on this line","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
 Object.assign(I18N_EN,{"Accord":"Chord","＋ Insérer ▾":"＋ Insert ▾","＋ Section":"＋ Section","＋ Tablature":"＋ Tab","＋ Batterie":"＋ Drums","Son des accords":"Chord sound","/ basse":"/ bass","toucher = poser":"tap = place","choisis une note":"pick a note","note de basse…":"bass note…","Choisis d’abord une note":"Pick a note first","🔊 Son des accords : touche un accord pour l’entendre":"🔊 Chord sound: tap a chord to hear it","🔇 Son des accords coupé":"🔇 Chord sound off","🔊 Touche encore l’accord pour le changer":"🔊 Tap the chord again to change it","Son des accords : chaque accord touché sonne":"Chord sound: every chord you tap plays"});
 Object.assign(I18N_EN,{"🔄 Venir d'une autre appli":"🔄 Coming from another app","Depuis une autre appli":"From another app","SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip":"SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip","PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong":"PDF, Guitar Pro, ChordPro, images… or your SongbookPro, OnSong library","PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.":"PDF, Guitar Pro, MusicXML, text / ChordPro, photos, and files from other apps. Drag ⠿ to reorder.","Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.":"Songs already in your library are detected and skipped.","Déjà là : ignorer":"Already there: skip","En double : ignorer":"Duplicate: skip","Importer quand même":"Import anyway"});
 Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
@@ -8724,12 +8724,18 @@ function startFollow(){
 }
 $('#vedUndo').onclick=()=>{const e=V.list[V.i]; if(e)undo(e.s.id);};
 function liteUR(){let b=$('#vliteUR'); const bar=$('#viewer .vctl');
-  if(!b){b=document.createElement('div'); b.id='vliteUR'; b.innerHTML='<span class="lurl">✎ Retouche</span><button data-u="-1" aria-label="Annuler" title="Annuler">↶ <b></b></button><button data-u="1" aria-label="Rétablir" title="Rétablir">↷ <b></b></button><button data-fin class="lufin">✓ Fini</button>'; bar.appendChild(b);
-    b.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t)return; e.stopPropagation(); if(t.dataset.fin!=null){$('#vlite').click(); return;} const c=V.list[V.i]; if(!c)return; liteSnack(); +t.dataset.u<0?undo(c.s.id):redo(c.s.id);});
+  if(!b){b=document.createElement('div'); b.id='vliteUR'; b.innerHTML='<span class="lurl">✎ Retouche</span><button data-u="-1" aria-label="Annuler" title="Annuler">↶ <b></b></button><button data-u="1" aria-label="Rétablir" title="Rétablir">↷ <b></b></button><button data-txt class="lutxt" title="Corriger le texte : ouvre l’éditeur sur cette ligne">✎ Texte</button><button data-fin class="lufin">✓ Fini</button>'; bar.appendChild(b);
+    b.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t)return; e.stopPropagation(); if(t.dataset.fin!=null){$('#vlite').click(); return;} if(t.dataset.txt!=null){liteToText(); return;} const c=V.list[V.i]; if(!c)return; liteSnack(); +t.dataset.u<0?undo(c.s.id):redo(c.s.id);});
     ['pointerdown','touchstart'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));}
   const on=V.lite&&!$('#viewer').hidden; b.hidden=!on; bar.classList.toggle('liteon',on); if(!on)liteSnack(); try{litePaint();}catch(e){}
   const c=V.list[V.i], id=c&&c.s.id, nu=undoStack.filter(u=>u.id===id).length, nr=redoStack.filter(u=>u.id===id).length, [bu,br]=b.querySelectorAll('[data-u]');
   bu.querySelector('b').textContent=nu||''; br.querySelector('b').textContent=nr||''; bu.classList.toggle('has',nu>0); br.classList.toggle('has',nr>0);}
+// retouche → éditeur, ouvert sur la ligne touchée en dernier (sinon la première ligne visible)
+function liteToText(){const e=V.list[V.i]; if(!e||FOLLOW)return; let raw=V.liteRaw;
+  if(!(raw>=0)){const st=$('#vstage').getBoundingClientRect(); const sp=[...$$('#vstage .ly[data-raw],#vstage .c[data-raw]')].find(x=>{const r=x.getBoundingClientRect(); return r.bottom>st.top+4&&r.top<st.bottom;}); raw=sp?+sp.dataset.raw:0;}
+  const line=(e.s.text||'').split('\n')[raw]; $('#vlite').click(); stopScroll(); openEditor(e.s,e);
+  setTimeout(()=>{let i=raw; const L=leLines(); if(L[i]!==line){const j=L.indexOf(line); if(j>=0)i=j;} if(i>=L.length)i=L.length-1; const K=leKinds(); if(K[i]==='c'&&K[i+1]==='l')i++;
+    const row=$(`#vtPrev .er[data-i="${i}"]`); if(row)try{row.scrollIntoView({block:'center'});}catch(_){} leOpen(i,(L[i]||'').length);},80);}
 // pinceau en retouche : rangée des accords du morceau au-dessus de la barre
 const LPT={ch:null};
 function litePaint(){let el=$('#litePaint'); const on=V.lite&&!$('#viewer').hidden&&CWS().song;
@@ -9686,6 +9692,7 @@ $('#vstage').addEventListener('click',ev=>{
       if(ln&&ref){const rr=ref.getClientRects()[0]||ref.getBoundingClientRect(), cw=charW(ref)||10, col=Math.max(0,Math.round((ev.clientX-rr.left)/cw-.5))+(+ref.dataset.off||0);
         if(moveChordTo(cur.s,m.raw,m.k,col))toast('Accord déplacé');} else toast('Déplacement annulé');
       return;}
+    {const rl=t.closest('#vstage [data-raw]'); if(rl&&+rl.dataset.raw>=0)V.liteRaw=+rl.dataset.raw;}
     if(litePaintTap(cur,t,ev))return;
     const c=t.closest('.ch'); if(c){if(sndGate(c,'l'+c.parentElement.dataset.raw+'/'+c.dataset.k,c.textContent,(cur._r&&+cur._r.capo)||0))chordSwap(cur,c); return;}
     const ly=t.closest('.ly,.c'); if(ly&&+ly.dataset.raw>=0){wordPick(cur,ly,ev); return;}
@@ -9734,7 +9741,7 @@ $('#vlite').onclick=()=>{const e=V.list[V.i]; if(!e)return;
   if(!V.lite){if(isSheet(e.s)){toast('Pour une partition, utilise ✎ Annoter'); return;} if(FOLLOW&&!e.mine){toast('Tu suis le meneur : retouche impossible ici'); return;}
     if((e.s.view||'grille')!=='grille'&&(e.s.view||'grille')!=='accords'){toast('Passe en vue Accords + paroles pour retoucher les accords'); return;}
     if((e.s.view||'grille')==='accords'){openBG(e,0,0); return;}}
-  V.lite=!V.lite; V.moveCh=null; wpClose(); $('#vlite').setAttribute('aria-pressed',V.lite); $('#vstage').classList.toggle('lite',V.lite); $('#vstage').classList.remove('mving'); liteUR();
+  V.lite=!V.lite; V.liteRaw=null; V.moveCh=null; wpClose(); $('#vlite').setAttribute('aria-pressed',V.lite); $('#vstage').classList.toggle('lite',V.lite); $('#vstage').classList.remove('mving'); liteUR();
   if(V.lite&&!S.liteTip){S.liteTip=1; save(); toast('Retouche : touche un mot pour poser un accord (appui long : roue d’accords) · touche un accord pour le changer ou le déplacer',5000);}};
 function showVDiag(cur,ch){
   const name=ch.textContent; if(!V.scrolling)chordPlay(name,(cur._r&&+cur._r.capo)||0); const svg=diagramSVG(name), d=$('#vdiag');
