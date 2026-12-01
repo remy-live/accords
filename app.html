@@ -1819,7 +1819,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.21.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.21.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9337,6 +9337,11 @@ $('#vtIns').onclick=e=>{let m=$('#vtInsMenu'); if(m){m.remove(); return;}
   setTimeout(()=>addEventListener('pointerdown',function f(ev){if(!ev.target.closest('#vtInsMenu,#vtIns')){const x=$('#vtInsMenu'); if(x)x.remove(); removeEventListener('pointerdown',f,true);}},true),0);};
 $$('.sndtog').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
 $$('.sndtog').forEach(b=>b.onclick=sndToggle); sndUI();
+// jouer un accord déjà posé : le toucher dans le texte ou l'aperçu de l'éditeur
+$('#vtextArea').addEventListener('click',()=>{if(!S.chordSnd)return; const ta=$('#vtextArea'), v=ta.value, p=ta.selectionStart; if(p!==ta.selectionEnd)return;
+  const li=v.slice(0,p).split('\n').length-1, k=analyzeText(v).kind[li]; if(k!=='c')return; const line=v.split('\n')[li], col=p-v.lastIndexOf('\n',p-1)-1;
+  const re=/\S+/g; let m; while((m=re.exec(line))){if(col>=m.index&&col<=m.index+m[0].length){const t=tokChord(m[0]); if(t)chordPlay(m[0].replace(/^[(\[{]+|[)\]},]+$/g,'')); return;}}});
+$('#vtPrev').addEventListener('click',e=>{if(!S.chordSnd||PAINT.ch||PAINT.erase)return; const c=e.target.closest('.ch'); if(c)chordPlay(c.textContent);},true);
 // ---------- panneau ☰ : playlist en cours + ajout depuis la bibliothèque ----------
 V.vlTab='cur';
 const isList=()=>!!(V.listRef&&V.listRef.items);
@@ -9570,6 +9575,7 @@ function chGeom(ch,raw){const ref=$(`#vstage .ly[data-raw="${raw+1}"]`)||ch.pare
   return {col:Math.max(0,Math.round((ch.getBoundingClientRect().left-rr.left)/cw))+(+ref.dataset.off||0),cw};}
 // scène, retouche rapide : toucher un accord affiché ouvre la barre d'accords juste au-dessus pour le remplacer (✕ le supprime)
 function chordSwap(cur,ch){
+  chordPlay(ch.textContent,(cur._r&&+cur._r.capo)||0);
   const raw=+ch.parentElement.dataset.raw, k=+ch.dataset.k; if(!(raw>=0)){toast('Cet accord ne se modifie pas ici');return;}
   if(hasInline(cur.s)){askConvert(cur.s);return;}
   wpClose(); const r=cur._r||{}, rc=ch.getBoundingClientRect();
