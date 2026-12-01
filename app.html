@@ -1827,7 +1827,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.22.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.22.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9398,18 +9398,31 @@ function leOpen(i,col){
   el.value=col>core.length&&col<=160&&K[i]==='c'?core.padEnd(col):core; LE.prev=el.value; LE.el=el; leMount();
   el.addEventListener('input',leInput); el.addEventListener('keydown',leKey); el.addEventListener('beforeinput',leBefore);
   el.addEventListener('blur',()=>setTimeout(()=>{if(LE.el===el&&document.activeElement!==el&&!LE.lp)leCommit();},120));
-  // appui long dans la ligne qu'on écrit : la roue s'ouvre sur le mot, puis on reprend l'écriture au même endroit
-  let T=null; el.addEventListener('contextmenu',e=>e.preventDefault());
-  el.addEventListener('pointerdown',e=>{const x0=e.clientX,y0=e.clientY; clearTimeout(T&&T.t);
-    T={x0,y0,t:setTimeout(()=>{T=null; if(LE.el!==el||!/^[lc]$/.test(LE.kind))return; const i=LE.i, kind=LE.kind, caret=el.selectionStart;
-      LE.lp=true; leCommit(true); LE.lp=false; const sp=$(`#vtPrev [data-raw="${i}"]`); const base=cpEdCtx(); if(!sp||!base)return;
-      V.vtNoClick=Date.now()+600; CP.lpAt=Date.now()+60000; try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
-      cwOpen({...base,add:(raw,col,k,src)=>{const n0=leLines().length; vtSetText(addChordText($('#vtextArea').value,raw,col,k,src)); const grew=leLines().length>n0; vtRenderEd(); leOpen(kind==='l'&&grew?i+1:i,caret);}},sp,{x:x0,y:y0});},450)};});
+  // appui long dans la ligne qu'on écrit : la roue s'ouvre sur le mot, puis on reprend l'écriture au même endroit.
+  // Au doigt, Android garderait l'appui long pour sa sélection de texte : on gère nous-mêmes le toucher (curseur, défilement, appui long)
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  const wheelAt=(x0,y0)=>{if(LE.el!==el||!/^[lc]$/.test(LE.kind))return; const i=LE.i, kind=LE.kind, caret=el.selectionStart;
+    LE.lp=true; leCommit(true); LE.lp=false; const sp=$(`#vtPrev [data-raw="${i}"]`); const base=cpEdCtx(); if(!sp||!base)return;
+    V.vtNoClick=Date.now()+600; CP.lpAt=Date.now()+60000; try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
+    cwOpen({...base,add:(raw,col,k,src)=>{const n0=leLines().length; vtSetText(addChordText($('#vtextArea').value,raw,col,k,src)); const grew=leLines().length>n0; vtRenderEd(); leOpen(kind==='l'&&grew?i+1:i,caret);}},sp,{x:x0,y:y0});};
+  let TT=null;
+  el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return; e.preventDefault(); const t=e.touches[0];
+    TT={x:t.clientX,y:t.clientY,ly:t.clientY,lx:t.clientX,moved:false,fired:false}; TT.t=setTimeout(()=>{if(!TT||TT.moved)return; TT.fired=true; wheelAt(TT.x,TT.y);},420);},{passive:false});
+  el.addEventListener('touchmove',e=>{if(!TT||TT.fired)return; const t=e.touches[0]; if(!TT.moved&&Math.hypot(t.clientX-TT.x,t.clientY-TT.y)>10){TT.moved=true; clearTimeout(TT.t);}
+    if(TT.moved){e.preventDefault(); const pv=$('#vtPrev'); pv.scrollTop-=t.clientY-TT.ly; el.scrollLeft-=t.clientX-TT.lx; TT.ly=t.clientY; TT.lx=t.clientX;}},{passive:false});
+  el.addEventListener('touchend',e=>{if(!TT)return; clearTimeout(TT.t); const T0=TT; TT=null; if(T0.fired||T0.moved)return; e.preventDefault();
+    const c=leCaretX(el,T0.x); try{el.focus({preventScroll:true}); el.setSelectionRange(c,c);}catch(_){}},{passive:false});
+  el.addEventListener('touchcancel',()=>{if(TT){clearTimeout(TT.t); TT=null;}});
+  let T=null;  // souris ou stylet : même appui long
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return; const x0=e.clientX,y0=e.clientY; clearTimeout(T&&T.t); T={x0,y0,t:setTimeout(()=>{T=null; wheelAt(x0,y0);},450)};});
   const lpStop=e=>{if(T&&(!e||e.type!=='pointermove'||Math.hypot(e.clientX-T.x0,e.clientY-T.y0)>10)){clearTimeout(T.t); T=null;}};
   el.addEventListener('pointermove',lpStop); el.addEventListener('pointerup',()=>lpStop()); el.addEventListener('pointercancel',()=>lpStop());
   el.focus({preventScroll:true}); const c=Math.min(col,el.value.length); try{el.setSelectionRange(c,c);}catch(e){}
   try{el.scrollIntoView({block:'nearest'});}catch(e){}
 }
+// position du curseur sous le doigt (police à chasse fixe)
+function leCaretX(el,x){const r=el.getBoundingClientRect(), cs=getComputedStyle(el), cx=leCaretX.c||(leCaretX.c=document.createElement('canvas').getContext('2d')); cx.font=cs.font;
+  const px=x-r.left-(parseFloat(cs.paddingLeft)||0)+el.scrollLeft; let best=0,bd=1e9; for(let k=0;k<=el.value.length;k++){const w=cx.measureText(el.value.slice(0,k)).width, d=Math.abs(w-px); if(d<bd){bd=d; best=k;} if(w>px+40)break;} return best;}
 function leInput(){const el=LE.el; if(!el)return; const o=LE.prev, nv=el.value; if(o===nv)return;
   let p, del, ins; const cr=el.selectionStart, d=nv.length-o.length;
   if(d>0&&cr>=d&&o.slice(0,cr-d)+nv.slice(cr-d,cr)+o.slice(cr-d)===nv){p=cr-d; del=0; ins=d;}           // ajout juste avant le curseur
