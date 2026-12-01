@@ -1555,7 +1555,10 @@ body.libwide main{max-width:1240px}.lstg{display:flex;flex-wrap:wrap;align-items
 .lsl{position:sticky;top:8px;max-height:calc(100vh - 150px);overflow-y:auto}
 .lsl{background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 200px);overflow-y:auto;padding:4px}
 .lsi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer}.lsi .lcn{display:flex;flex-direction:column}.lsi .lcn b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis}.lsi:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
-.lsi.on{background:var(--acc);color:#fff}.lsi.on small,.lsi.on .lck{color:#fff!important}.lsi.picked{outline:2px solid var(--acc)}
+.lsi.on{background:var(--acc);color:#fff}.lsi.on small,.lsi.on .lck{color:#fff!important}.lsi.on .lcn1 small{opacity:.8}.lsi.picked{outline:2px solid var(--acc)}
+.lsi.lsi1{min-height:44px;padding:0 12px;box-sizing:border-box}.lsi .lcn1{flex:1;min-width:0;flex-direction:row;align-items:baseline;gap:6px}
+.lsi .lcn1 b{flex:0 1 auto;white-space:nowrap;min-width:0;font-size:15px}.lsi .lcn1 small{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut,#8a8a94);font-size:13px}
+.lsi.lsig{padding-left:22px;min-height:40px}.lsa{display:flex;align-items:center;gap:6px;padding:10px 12px 2px;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#8a8a94)}.lsa::after{content:'';flex:1;height:1px;background:color-mix(in srgb,currentColor 25%,transparent);margin-left:6px}
 .lsr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:calc(100vh - 200px);overflow-y:auto;position:sticky;top:8px}
 .lsh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lsh b{font-size:20px;display:block}.lsh small{color:var(--mute);font-size:13.5px}.lsh .pri{height:38px;border-radius:10px;padding:0 14px}
 .lstg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.lspv{margin:6px 0 0;font-size:14px;line-height:1.4;white-space:pre-wrap}
@@ -1827,7 +1830,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.23.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -4981,7 +4984,11 @@ function renderLibCompact(box,list){const g=document.createElement('div'); g.cla
 let LSTOP=0;
 function renderLibSide(box,list){if(!LIBPICK||!list.some(x=>x.id===LIBPICK))LIBPICK=list[0].id;
   const w=document.createElement('div'); w.className='lside';
-  const left=list.map(s=>{const r=s._r||compute(s), sp=split(s.q); return `<div class="lsi${s.id===LIBPICK?' on':''}${SEL.has(s.id)?' picked':''}" data-id="${s.id}"><span class="lcn"><b>${esc(sp.titre)}</b><small>${artPill(sp.artiste)}</small></span><span class="lck">${libKey(s,r)}</span></div>`;}).join('');
+  // une ligne par morceau (titre · artiste) ; triée par artiste : l'artiste en intertitre, une seule fois
+  const byArt=S.sort==='artiste'; let lastA=null;
+  const left=list.map(s=>{const r=s._r||compute(s), sp=split(s.q), a=(sp.artiste||'').trim();
+    let hd=''; if(byArt&&a.toLowerCase()!==lastA){lastA=a.toLowerCase(); hd=`<div class="lsa">🎤 ${esc(a||'Sans artiste')}</div>`;}
+    return hd+`<div class="lsi lsi1${byArt?' lsig':''}${s.id===LIBPICK?' on':''}${SEL.has(s.id)?' picked':''}" data-id="${s.id}"><span class="lcn lcn1"><b>${esc(sp.titre)}</b>${!byArt&&a?`<small>· ${esc(a)}</small>`:''}</span><span class="lck">${libKey(s,r)}</span></div>`;}).join('');
   const s=songById(LIBPICK), r=s._r||compute(s), sp=split(s.q), mk=muPref(s);
   const right=`<div class="lsh"><div><b>${esc(sp.titre)}</b><small>${esc(sp.artiste||'')}${s.folder?` · 📁 ${esc(s.folder)}`:''}</small></div><span class="grow"></span>
     ${r.key?`<button class="lcell lk" data-pk="${s.id}" title="Changer la tonalité">${libKey(s,r)}</button>`:''}<button class="lcell lc${+s.capoInfo?'':' none'}" data-pc="${s.id}" title="Capo">${+s.capoInfo?'Capo '+(+s.capoInfo):'Capo'}</button>
