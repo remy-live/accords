@@ -490,7 +490,7 @@ body.follow .vtempo button:not(#vmetro){display:none!important}
 #vtBld .blda button,#vtBld .bldq button{color:#7dd3fc;background:#16222b;border-color:#2f4656;font-size:14px}
 #vtBld button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-2px}#vtBld .blda button[aria-pressed=true],#vtBld .bldq button[aria-pressed=true]{background:#0c4a6e;color:#fff}
 #vtBld .bldr{min-width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;background:var(--acc,#ea580c);color:#111;border-color:transparent;position:sticky;right:0;box-shadow:0 0 0 3px rgba(251,146,60,.25)}#vtBld .bldr b{font-size:18px}#vtBld .bldr small{font:600 9.5px Inter,system-ui,sans-serif;opacity:.75}#vtBld .bldr:disabled{opacity:.55;background:#2a2a30;color:#ececf0}
-.sndtog[aria-pressed=true]{background:#0c4a6e!important;color:#fff!important;border-color:#7dd3fc!important}
+.sndsel{outline:2px solid #7dd3fc!important;outline-offset:1px;background:rgba(125,211,252,.2)!important;border-radius:4px}.sndtog[aria-pressed=true]{background:#0c4a6e!important;color:#fff!important;border-color:#7dd3fc!important}
 .vtinsm{position:fixed;z-index:9999;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:14px;background:#1c1c21;border:1px solid #3a3a42;box-shadow:0 18px 40px rgba(0,0,0,.6)}.vtinsm button{height:44px;text-align:left;padding:0 14px;background:none;border:none;color:#ececf0;font-weight:700;font-size:15px;border-radius:9px}.vtinsm button:hover{background:#26262b}
 .vttool{font-size:18px!important;min-width:46px}
 button[aria-label=Pinceau]{font-size:15px!important;font-weight:700;padding:0 14px;white-space:nowrap;width:auto!important}button[aria-label=Pinceau][aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}.vttool[aria-pressed=true]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
@@ -1819,7 +1819,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.21.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.21.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -3448,7 +3448,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
-Object.assign(I18N_EN,{"Accord":"Chord","＋ Insérer ▾":"＋ Insert ▾","＋ Section":"＋ Section","＋ Tablature":"＋ Tab","＋ Batterie":"＋ Drums","Son des accords":"Chord sound","/ basse":"/ bass","toucher = poser":"tap = place","choisis une note":"pick a note","note de basse…":"bass note…","Choisis d’abord une note":"Pick a note first","🔊 Son des accords : touche un accord pour l’entendre":"🔊 Chord sound: tap a chord to hear it","🔇 Son des accords coupé":"🔇 Chord sound off","Son des accords : chaque accord touché sonne":"Chord sound: every chord you tap plays"});
+Object.assign(I18N_EN,{"Accord":"Chord","＋ Insérer ▾":"＋ Insert ▾","＋ Section":"＋ Section","＋ Tablature":"＋ Tab","＋ Batterie":"＋ Drums","Son des accords":"Chord sound","/ basse":"/ bass","toucher = poser":"tap = place","choisis une note":"pick a note","note de basse…":"bass note…","Choisis d’abord une note":"Pick a note first","🔊 Son des accords : touche un accord pour l’entendre":"🔊 Chord sound: tap a chord to hear it","🔇 Son des accords coupé":"🔇 Chord sound off","🔊 Touche encore l’accord pour le changer":"🔊 Tap the chord again to change it","Son des accords : chaque accord touché sonne":"Chord sound: every chord you tap plays"});
 Object.assign(I18N_EN,{"🔄 Venir d'une autre appli":"🔄 Coming from another app","Depuis une autre appli":"From another app","SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip":"SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip","PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong":"PDF, Guitar Pro, ChordPro, images… or your SongbookPro, OnSong library","PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.":"PDF, Guitar Pro, MusicXML, text / ChordPro, photos, and files from other apps. Drag ⠿ to reorder.","Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.":"Songs already in your library are detected and skipped.","Déjà là : ignorer":"Already there: skip","En double : ignorer":"Duplicate: skip","Importer quand même":"Import anyway"});
 Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
 Object.assign(I18N_EN,{"📋 Coller un lien": "📋 Paste a link", "reçu par message": "received by message", "Copier le lien": "Copy the link", "à coller où tu veux": "paste it anywhere", "Ouvrir": "Open"});
@@ -8920,6 +8920,7 @@ $('#vtPrev').addEventListener('click',ev=>{
   if(PAINT.ch){const ch=ev.target.closest('.ch'); if(ch){const raw=+ch.parentElement.dataset.raw, k=+ch.dataset.k; if(raw>=0&&ch.textContent.trim()===PAINT.src){const L=ta.value.split('\n'); let i=-1,m; const re=/\S+/g; while((m=re.exec(L[raw]))){i++; if(i===k){L[raw]=(L[raw].slice(0,m.index)+' '.repeat(m[0].length)+L[raw].slice(m.index+m[0].length)).replace(/\s+$/,''); if(!L[raw].trim())L.splice(raw,1); vtSetText(L.join('\n')); break;}}} return;}
     const ly=ev.target.closest('.ly'); if(ly&&+ly.dataset.raw>=0)paintWord(ly,ev.clientX,ev.clientY); return;}
   const ch=ev.target.closest('.ch'); if(ch){const raw=+ch.parentElement.dataset.raw, k=+ch.dataset.k; if(!(raw>=0))return; const cur=vtCur();
+    if(!sndGate(ch,'p'+raw+'/'+k,ch.textContent))return;
     chordDialog({mode:'pick',r:cur._r,cb:n=>{const src=toSource(cur._r,n); if(src)vtSetText(setTokenText(ta.value,raw,k,src));}}); return;}
   const ly=ev.target.closest('.ly,.c'); if(ly&&+ly.dataset.raw>=0)wordPick(vtCur(),ly,ev,(raw,col,kind,src)=>vtSetText(addChordText(ta.value,raw,col,kind,src)));
 });
@@ -9298,6 +9299,12 @@ function chordPlay(name,up){
   const t0=actx.currentTime+.02; SND_SRC.forEach(([s,g])=>{try{g.gain.setTargetAtTime(0,t0,.03); s.stop(t0+.2);}catch(e){}}); SND_SRC=[];
   m.forEach((n,i)=>{const s=actx.createBufferSource(); s.buffer=pluckBuf(n); const g=actx.createGain(); g.gain.value=.24; s.connect(g); g.connect(actx.destination); s.start(t0+i*.028); SND_SRC.push([s,g]);});
 }
+// son allumé : 1er toucher sur un accord = l'écouter (il se surligne), 2e toucher sur le même = le changer
+const SG={k:null,t:0,el:null};
+function sndGateClear(){if(SG.el)SG.el.classList.remove('sndsel'); SG.k=null; SG.el=null;}
+function sndGate(el,key,name,up){if(!S.chordSnd)return true; if(SG.k===key&&Date.now()-SG.t<6000){sndGateClear(); return true;}
+  sndGateClear(); chordPlay(name,up); SG.k=key; SG.t=Date.now(); SG.el=el; el.classList.add('sndsel');
+  if((S.sgTip||0)<3){S.sgTip=(S.sgTip||0)+1; save(); toast('🔊 Touche encore l’accord pour le changer',1600);} return false;}
 function sndUI(){$$('.sndtog').forEach(b=>b.setAttribute('aria-pressed',String(!!S.chordSnd)));}
 function sndToggle(){S.chordSnd=!S.chordSnd; save(); sndUI(); toast(S.chordSnd?'🔊 Son des accords : touche un accord pour l’entendre':'🔇 Son des accords coupé',1800); if(S.chordSnd)chordPlay('C');}
 /* ---------- créer un accord sur la ligne du bas : note + qualités → l'accord au bout ---------- */
@@ -9341,7 +9348,7 @@ $$('.sndtog').forEach(b=>b.onclick=sndToggle); sndUI();
 $('#vtextArea').addEventListener('click',()=>{if(!S.chordSnd)return; const ta=$('#vtextArea'), v=ta.value, p=ta.selectionStart; if(p!==ta.selectionEnd)return;
   const li=v.slice(0,p).split('\n').length-1, k=analyzeText(v).kind[li]; if(k!=='c')return; const line=v.split('\n')[li], col=p-v.lastIndexOf('\n',p-1)-1;
   const re=/\S+/g; let m; while((m=re.exec(line))){if(col>=m.index&&col<=m.index+m[0].length){const t=tokChord(m[0]); if(t)chordPlay(m[0].replace(/^[(\[{]+|[)\]},]+$/g,'')); return;}}});
-$('#vtPrev').addEventListener('click',e=>{if(!S.chordSnd||PAINT.ch||PAINT.erase)return; const c=e.target.closest('.ch'); if(c)chordPlay(c.textContent);},true);
+
 // ---------- panneau ☰ : playlist en cours + ajout depuis la bibliothèque ----------
 V.vlTab='cur';
 const isList=()=>!!(V.listRef&&V.listRef.items);
@@ -9546,7 +9553,7 @@ $('#vstage').addEventListener('click',ev=>{
     const tb=t.closest('[data-tab]'); if(tb){openTabEditor(cur.s,+tb.dataset.tab); return;}
     const xr=t.closest('[data-xr]'); if(xr){openTabEditorRaw(cur.s,+xr.dataset.xr); return;}
     if(V.emode==='text'){const ln=t.closest('[data-raw]'); if(ln)inlineEdit(ln,cur); return;}
-    const c=t.closest('.ch'); if(c){openChordEdit(cur.s,+c.parentElement.dataset.raw,+c.dataset.k,c.textContent,cur._r); return;}
+    const c=t.closest('.ch'); if(c&&!sndGate(c,'e'+c.parentElement.dataset.raw+'/'+c.dataset.k,c.textContent,(cur._r&&+cur._r.capo)||0))return; if(c){openChordEdit(cur.s,+c.parentElement.dataset.raw,+c.dataset.k,c.textContent,cur._r); return;}
     const ly=t.closest('.ly,.c'); if(ly){wordPick(cur,ly,ev); return;}
     return;
   }
@@ -9558,7 +9565,7 @@ $('#vstage').addEventListener('click',ev=>{
         if(moveChordTo(cur.s,m.raw,m.k,col))toast('Accord déplacé');} else toast('Déplacement annulé');
       return;}
     if(litePaintTap(cur,t,ev))return;
-    const c=t.closest('.ch'); if(c){chordSwap(cur,c); return;}
+    const c=t.closest('.ch'); if(c){if(sndGate(c,'l'+c.parentElement.dataset.raw+'/'+c.dataset.k,c.textContent,(cur._r&&+cur._r.capo)||0))chordSwap(cur,c); return;}
     const ly=t.closest('.ly,.c'); if(ly&&+ly.dataset.raw>=0){wordPick(cur,ly,ev); return;}
     return; // en retouche, le texte ne tourne pas les pages : flèches ‹ › en bas
   }
@@ -9575,7 +9582,6 @@ function chGeom(ch,raw){const ref=$(`#vstage .ly[data-raw="${raw+1}"]`)||ch.pare
   return {col:Math.max(0,Math.round((ch.getBoundingClientRect().left-rr.left)/cw))+(+ref.dataset.off||0),cw};}
 // scène, retouche rapide : toucher un accord affiché ouvre la barre d'accords juste au-dessus pour le remplacer (✕ le supprime)
 function chordSwap(cur,ch){
-  chordPlay(ch.textContent,(cur._r&&+cur._r.capo)||0);
   const raw=+ch.parentElement.dataset.raw, k=+ch.dataset.k; if(!(raw>=0)){toast('Cet accord ne se modifie pas ici');return;}
   if(hasInline(cur.s)){askConvert(cur.s);return;}
   wpClose(); const r=cur._r||{}, rc=ch.getBoundingClientRect();
