@@ -1827,7 +1827,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.22.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.23.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2633,7 +2633,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <label class="lab vttempo">♩ <input type="number" id="vtextTempo" class="num" placeholder="bpm"></label>
       <span class="seg vtmode" id="vtMode"><button data-m="text" title="Le texte brut, pour coller un morceau entier">✎ Texte brut</button><button data-m="both" class="vtboth hgone">⇆ Les deux</button><button data-m="prev" class="hgone">👆 Aperçu</button></span>
       <button id="vtHist" aria-label="Historique des versions" title="Historique des versions">🕘</button><button id="vtFull" aria-label="Plein écran" title="Plein écran">⛶</button>
-      <button id="vtToGrid" title="Éditer la grille">▦ Grille</button><button class="pri" id="vtextSave">Terminé<small id="vtSv" data-st="ok">✓ enregistré</small></button>
+      <span class="bgsw"><button class="on" tabindex="-1">✎ Paroles</button><button id="vtToGrid" title="La grille du bassiste">▦ Grille</button></span><button class="pri" id="vtextSave">Terminé<small id="vtSv" data-st="ok">✓ enregistré</small></button>
     </div>
     <div class="row vtitem" id="vtextItemWrap"><div class="vtnote"><input type="text" id="vtextItem" placeholder="Note pour ce concert"></div></div>
     <div class="vtwrap"><div id="vtGut" title="Touche un libellé pour changer le type de la ligne"></div><textarea id="vtextArea" spellcheck="false" wrap="off" inputmode="none" placeholder="Colle ou écris le morceau ici : une ligne d'accords au-dessus de chaque ligne de paroles."></textarea><pre id="vtPrev" aria-label="Aperçu" hidden></pre></div>
@@ -3456,7 +3456,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
-Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
+Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
 Object.assign(I18N_EN,{"Accord":"Chord","＋ Insérer ▾":"＋ Insert ▾","＋ Section":"＋ Section","＋ Tablature":"＋ Tab","＋ Batterie":"＋ Drums","Son des accords":"Chord sound","/ basse":"/ bass","toucher = poser":"tap = place","choisis une note":"pick a note","note de basse…":"bass note…","Choisis d’abord une note":"Pick a note first","🔊 Son des accords : touche un accord pour l’entendre":"🔊 Chord sound: tap a chord to hear it","🔇 Son des accords coupé":"🔇 Chord sound off","🔊 Touche encore l’accord pour le changer":"🔊 Tap the chord again to change it","Son des accords : chaque accord touché sonne":"Chord sound: every chord you tap plays"});
 Object.assign(I18N_EN,{"🔄 Venir d'une autre appli":"🔄 Coming from another app","Depuis une autre appli":"From another app","SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip":"SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip","PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong":"PDF, Guitar Pro, ChordPro, images… or your SongbookPro, OnSong library","PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.":"PDF, Guitar Pro, MusicXML, text / ChordPro, photos, and files from other apps. Drag ⠿ to reorder.","Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.":"Songs already in your library are detected and skipped.","Déjà là : ignorer":"Already there: skip","En double : ignorer":"Duplicate: skip","Importer quand même":"Import anyway"});
 Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
@@ -4707,7 +4707,7 @@ function buildCard(song){
   d.innerHTML=`<summary><span class="drag" title="Glisser pour déplacer">⠿</span><input type="checkbox" class="selbox"><span class="ti"></span><span class="meta"></span><span class="grow"></span><span class="badge"></span><button class="sm ren2 tv2" title="Lancer au vidéoprojecteur" aria-label="Lancer au vidéoprojecteur">📺</button><button class="sm ren2" title="Renommer" aria-label="Renommer">✎</button></summary>
   <div class="body">
     <div class="row links">${LINKS.filter(([n])=>ugOn()||!/Ultimate/.test(n)).map(([n,f])=>`<a target="_blank" rel="noopener" href="${f(song.q)}">${n}</a>`).join('')}<button class="sm inFrame">${APP?'Ultimate Guitar ⤓':'Ouvrir UG ici ⤓'}</button></div>
-    <textarea rows="5" placeholder="Colle ici la grille (accords au-dessus des paroles, ChordPro [Am], copie d'un site de tablatures…) ou juste les paroles."></textarea>
+    <textarea rows="5" class="hgone" placeholder="Colle ici la grille (accords au-dessus des paroles, ChordPro [Am], copie d'un site de tablatures…) ou juste les paroles."></textarea><button class="sm cardEd">✎ Écrire ou modifier les paroles et les accords</button>
     <div class="row ctl">
       <label class="lab">Tonalité <select class="key"></select></label>
       <button class="sm dn">−½</button><button class="sm up">+½</button>
@@ -4786,7 +4786,7 @@ function buildCard(song){
   };
   q('.addCh').onclick=()=>{const on=q('.grid').classList.toggle('adding'); q('.addCh').setAttribute('aria-pressed',on); if(on)toast('Touche les paroles là où mettre l\'accord');};
   q('.undoBtn').onclick=()=>undo(song.id);
-  q('.edit').onclick=()=>openEditor(song);
+  q('.edit').onclick=()=>openEditor(song); q('.cardEd').onclick=()=>openEditor(song);
   q('.folder').value=song.folder||''; q('.folder').onchange=e=>{song.folder=e.target.value.trim(); touch(song); save(); renderAll();};
   q('.type').value=tagsOf(song).join(', '); q('.type').onchange=e=>{const t=parseTags(e.target.value); if(t.length)song.tags=t; else delete song.tags; touch(song); save(); renderAll();};
   const sb=q('.selbox'); sb.style.display=selMode?'':'none'; sb.checked=SEL.has(song.id);
@@ -8929,8 +8929,12 @@ $('#vtPrev').addEventListener('click',ev=>{
   if(PAINT.ch){const ch=ev.target.closest('.ch'); if(ch){const raw=+ch.parentElement.dataset.raw, k=+ch.dataset.k; if(raw>=0&&ch.textContent.trim()===PAINT.src){const L=ta.value.split('\n'); let i=-1,m; const re=/\S+/g; while((m=re.exec(L[raw]))){i++; if(i===k){L[raw]=(L[raw].slice(0,m.index)+' '.repeat(m[0].length)+L[raw].slice(m.index+m[0].length)).replace(/\s+$/,''); if(!L[raw].trim())L.splice(raw,1); vtSetText(L.join('\n')); break;}}} return;}
     const ly=ev.target.closest('.ly'); if(ly&&+ly.dataset.raw>=0)paintWord(ly,ev.clientX,ev.clientY); return;}
   const ch=ev.target.closest('.ch'); if(ch){const raw=+ch.parentElement.dataset.raw, k=+ch.dataset.k; if(!(raw>=0))return; const cur=vtCur();
-    if(!sndGate(ch,'p'+raw+'/'+k,ch.textContent))return;
-    chordDialog({mode:'pick',r:cur._r,cb:n=>{const src=toSource(cur._r,n); if(src)vtSetText(setTokenText(ta.value,raw,k,src));}}); return;}
+    if(!sndGate(ch,'p'+raw+'/'+k,ch.textContent))return; if(leOn())leCommit(true);
+    const ta2=()=>$('#vtextArea').value;
+    chordSwap(cur,ch,{rep:src=>vtSetText(setTokenText(ta2(),raw,k,src)), del:()=>vtSetText(setTokenText(ta2(),raw,k,'')),
+      move:col=>{const t=moveChordText(ta2(),raw,k,col); if(t==null)return false; vtSetText(t); vtRenderEd(); return true;},
+      geom:()=>{const c=$(`#vtPrev .c[data-raw="${raw}"] .ch[data-k="${k}"]`); if(!c)return null; const m=/\S+/g; let i=-1,x; const L=ta2().split('\n')[raw]||''; while((x=m.exec(L))){i++; if(i===k)return {col:x.index};} return null;},
+      find:()=>$(`#vtPrev .c[data-raw="${raw}"] .ch[data-k="${k}"]`)}); return;}
   if(ev.target.closest('#leIn'))return;
   const eg=ev.target.closest('.eg'); if(eg){const r=eg.closest('.er[data-i]'); if(r)gutMenu(eg,+r.dataset.i); return;}
   if(ev.target.closest('.er-add')){leOpen(leLines().length,0); return;}
@@ -9699,23 +9703,27 @@ $('#vstage').addEventListener('click',ev=>{
 function chGeom(ch,raw){const ref=$(`#vstage .ly[data-raw="${raw+1}"]`)||ch.parentElement; const rr=ref.getClientRects()[0]||ref.getBoundingClientRect(), cw=charW(ref)||ch.getBoundingClientRect().width/Math.max(1,ch.textContent.length);
   return {col:Math.max(0,Math.round((ch.getBoundingClientRect().left-rr.left)/cw))+(+ref.dataset.off||0),cw};}
 // scène, retouche rapide : toucher un accord affiché ouvre la barre d'accords juste au-dessus pour le remplacer (✕ le supprime)
-function chordSwap(cur,ch){
+function chordSwap(cur,ch,ops){
   const raw=+ch.parentElement.dataset.raw, k=+ch.dataset.k; if(!(raw>=0)){toast('Cet accord ne se modifie pas ici');return;}
-  if(hasInline(cur.s)){askConvert(cur.s);return;}
+  if(!ops&&hasInline(cur.s)){askConvert(cur.s);return;}
+  ops=ops||{rep:src=>{beginEdit(cur.s); replaceTokens(cur.s,(li,ti)=>li===raw&&ti===k?src:null); afterEdit(cur.s);},
+    del:()=>{beginEdit(cur.s); replaceTokens(cur.s,(li,ti)=>li===raw&&ti===k?'':null); afterEdit(cur.s);},
+    move:col=>moveChordTo(cur.s,raw,k,col), geom:()=>chGeom(ch,raw),
+    find:()=>$(`#vstage .c[data-raw="${raw}"] .ch[data-k="${k}"]`)||$(`#vstage [data-raw="${raw}"] .ch[data-k="${k}"]`), mv:true};
   wpClose(); const r=cur._r||{}, rc=ch.getBoundingClientRect();
-  WP.ctx={r,raw,col:0,kind:'c',add:(raw2,col,kind,src)=>{beginEdit(cur.s); replaceTokens(cur.s,(li,ti)=>li===raw&&ti===k?src:null); afterEdit(cur.s);}};
+  WP.ctx={r,raw,col:0,kind:'c',add:(raw2,col,kind,src)=>ops.rep(src)};
   const hl=document.createElement('div'); hl.className='wphl'; hl.style.cssText=`left:${rc.left-2}px;top:${rc.top-1}px;width:${rc.width+4}px;height:${rc.height+2}px`; document.body.appendChild(hl); WP.hl=hl;
   const list=[...new Set([...chVariants(ch.textContent).slice(0,4),...(r.chips||[]),...diatonic(r)])].filter(x=>x!==ch.textContent).slice(0,10);
   const el=document.createElement('div'); el.id='wpop'; el.className='wpop';
-  el.innerHTML=list.map(n=>`<button class="wpc" data-n="${esc(n)}">${esc(n)}</button>`).join('')+`<input type="text" id="wpIn" placeholder="${esc(ch.textContent)}…" autocomplete="off" aria-label="Taper un accord"><button class="wpo" data-a="other">Autre…</button><span class="wpmv"><button class="wpo" data-a="l" aria-label="Décaler d'une lettre à gauche">◀</button><button class="wpo" data-a="mv">✋ Déplacer</button><button class="wpo" data-a="r" aria-label="Décaler d'une lettre à droite">▶</button></span><button class="wpx wpdel" data-a="del" aria-label="Supprimer l'accord">🗑</button><button class="wpx" data-a="x" aria-label="Fermer">✕</button>`;
+  el.innerHTML=list.map(n=>`<button class="wpc" data-n="${esc(n)}">${esc(n)}</button>`).join('')+`<input type="text" id="wpIn" placeholder="${esc(ch.textContent)}…" autocomplete="off" aria-label="Taper un accord"><button class="wpo" data-a="other">Autre…</button><span class="wpmv"><button class="wpo" data-a="l" aria-label="Décaler d'une lettre à gauche">◀</button>${ops.mv?'<button class="wpo" data-a="mv">✋ Déplacer</button>':''}<button class="wpo" data-a="r" aria-label="Décaler d'une lettre à droite">▶</button></span><button class="wpx wpdel" data-a="del" aria-label="Supprimer l'accord">🗑</button><button class="wpx" data-a="x" aria-label="Fermer">✕</button>`;
   document.body.appendChild(el); WP.el=el; const w=el.offsetWidth, h=el.offsetHeight; let top=rc.top-h-10; if(top<8)top=rc.bottom+10;
   el.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left-24))+'px'; el.style.top=top+'px';
   $('#wpIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault(); wpApply(e.target.value);} else if(e.key==='Escape')wpClose();};
   el.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; if(WP.lp){WP.lp=false; return;}
     if(b.dataset.a==='x'){wpClose(); return;}
-    if(b.dataset.a==='del'){wpClose(); beginEdit(cur.s); replaceTokens(cur.s,(li,ti)=>li===raw&&ti===k?'':null); afterEdit(cur.s); toast('Accord supprimé'); return;}
-    if(b.dataset.a==='l'||b.dataset.a==='r'){const g=chGeom(ch,raw); if(!g)return; const col=Math.max(0,g.col+(b.dataset.a==='r'?1:-1));
-      if(moveChordTo(cur.s,raw,k,col)){WP.keep=true; setTimeout(()=>{WP.keep=false; const nc=$(`#vstage .c[data-raw="${raw}"] .ch[data-k="${k}"]`)||$(`#vstage [data-raw="${raw}"] .ch[data-k="${k}"]`); wpClose(); if(nc)chordSwap(cur,nc);},60);} return;}
+    if(b.dataset.a==='del'){wpClose(); ops.del(); toast('Accord supprimé'); return;}
+    if(b.dataset.a==='l'||b.dataset.a==='r'){const g=ops.geom(); if(!g)return; const col=Math.max(0,g.col+(b.dataset.a==='r'?1:-1));
+      if(ops.move(col)){WP.keep=true; setTimeout(()=>{WP.keep=false; const nc=ops.find(); wpClose(); if(nc)chordSwap(cur,nc,ops.mv?null:ops);},60);} return;}
     if(b.dataset.a==='mv'){wpClose(); V.moveCh={raw,k}; ch.classList.add('mvsrc'); $('#vstage').classList.add('mving'); toast('Touche la lettre où placer l\'accord (ailleurs : annuler)'); return;}
     if(b.dataset.a==='other'){const c=WP.ctx; wpClose(); WP.ctx=c; chordDialog({mode:'pick',r:c.r,cb:n=>wpApply(n)}); return;}
     if(b.dataset.n)wpApply(b.dataset.n);});
