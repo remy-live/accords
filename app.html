@@ -850,6 +850,11 @@ body.inscene #spEmbed{bottom:12px}
 .newbox{width:min(760px,96vw)!important;max-width:none!important}
 #newPaste textarea{width:100%;box-sizing:border-box;font:14px/1.4 ui-monospace,Menlo,monospace}
 .bkcut{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}.bkcutb{background:var(--card,#1c1c21);color:inherit;border-radius:16px;max-width:640px;width:100%;max-height:85vh;display:flex;flex-direction:column;padding:12px;gap:8px}.bkcutl{overflow:auto;display:flex;flex-direction:column}.bkcutl button{display:block;flex:none;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:5px 10px!important;min-height:30px!important;height:auto!important;font:500 14px/1.4 ui-monospace,monospace!important;white-space:pre-wrap;color:inherit;box-shadow:none}.bkcutl button:hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}.bkcutl i{display:block;height:10px}.bkcutl button.cand{font-weight:800!important;color:var(--acc)}
+.infobox{max-width:980px;width:calc(100vw - 24px);max-height:92vh;display:flex;flex-direction:column}.infobox #infList{overflow:auto;flex:1;min-height:200px}
+.infr{display:grid;grid-template-columns:28px minmax(120px,1.4fr) 40px minmax(110px,1fr) 70px 64px 44px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent)}
+.infr input[type=text],.infr input:not([type]){min-width:0;height:38px}.infs{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}.infs i{opacity:.7;font-size:13px}#infSelBar[hidden]{display:none!important}#infSelA{height:38px}.infsel{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:12px;padding:6px 8px}
+@media (max-width:640px){.infr{grid-template-columns:24px 1fr 40px 1fr;}.infr .infd,.infr .infb{grid-column:span 1}.infr [data-dz]{grid-column:span 1}}
+.lsh .lsrt,.lsh .lsra{display:block;width:100%;max-width:420px;margin:2px 0;font:inherit}.lsh .lsrt{font-weight:800;font-size:1.25em}.lsr .lsh>div{cursor:text}
 .lnk{background:none!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}#newDone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#22c55e 14%,transparent);border:1px solid color-mix(in srgb,#22c55e 45%,transparent)}#newDone[hidden]{display:none}#newDone b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#newDone small{width:100%;opacity:.75}
 #addedSnack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2001;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 14px;border-radius:14px;background:#222;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:94vw}#addedSnack b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}#addedSnack button{height:36px}
 #triBox{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#triBox[hidden]{display:none}
@@ -1754,7 +1759,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <div class="noprint">
       <div class="libhead"><h2>Bibliothèque</h2><span class="lab" id="libCount"></span><span class="grow"></span>
         <span class="seg2" id="libSw"><button data-v="tableau">☰ Tableau</button><button data-v="cartes">▦ Cartes</button><button data-v="compact">≡ Compact</button></span>
-        <button id="triBtn" class="selbtn" title="Ranger vite beaucoup de morceaux">⚡ Tri rapide</button><button id="selMode" class="selbtn">✓ Sélectionner</button><button class="pri" id="scene">▶ Scène</button></div>
+        <button id="infoBtn" class="selbtn hgone" title="Ajouter vite l’artiste, la durée, le tempo (avec recherche)">🎤 Compléter</button><button id="triBtn" class="selbtn" title="Ranger vite beaucoup de morceaux">⚡ Tri rapide</button><button id="selMode" class="selbtn">✓ Sélectionner</button><button class="pri" id="scene">▶ Scène</button></div>
       <div id="libChips" class="chips"></div>
       <textarea id="liste" rows="2" placeholder="Une chanson par ligne : Artiste - Titre"></textarea>
       <div class="row">
@@ -1773,7 +1778,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       </div>
       <div id="selBar" hidden>
         <b><span id="selCount">0</span> sélectionné(s)</b>
-        <button class="pri" id="selList">+ Playlist</button><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selAll">Tout</button><button id="selTv" hidden>📺</button><button id="selShare" hidden>Partager</button><button id="selDel">🗑 Supprimer</button>
+        <button class="pri" id="selList">+ Playlist</button><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selAll">Tout</button><button id="selTv" hidden>📺</button><button id="selShare" hidden>Partager</button><button id="selInfo">🎤 Infos</button><button id="selDel">🗑 Supprimer</button>
         <button id="selDone" aria-label="Terminer la sélection">✕</button>
       </div>
       <datalist id="dlFolders"></datalist><datalist id="dlTypes"></datalist><datalist id="dlLists"></datalist>
@@ -1833,7 +1838,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.25.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.26.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2196,6 +2201,13 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 </div>
 <!-- ===== Import en lot ===== -->
 <input type="file" id="bulkFile" multiple hidden accept=".pdf,application/pdf,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,.txt,.cho,.chopro,.chordpro,.crd,.pro,.onsong,.zip,.sbp,.sbpbackup,.backup,.archive,application/zip,text/plain,image/*">
+<div id="infoBox" class="modal" hidden><div class="box infobox">
+  <div class="row"><b class="grow">🎤 Compléter les infos</b><button id="infClose" aria-label="Fermer">✕</button></div>
+  <p class="lab">Titre, artiste, durée, tempo : tape directement (↵ = ligne suivante). 🔍 propose l’artiste, la durée et parfois le tempo (catalogue Deezer) : à toi de choisir.</p>
+  <div class="row infbar"><span class="seg2"><button id="infNoA">Sans artiste</button><button id="infAllT">Tous</button></span><input type="search" id="infQ" class="grow" placeholder="Chercher…"><button id="infSelAll" class="sm">☐ Tout cocher</button><button id="infDzAll" class="sm">🔍 Tout chercher</button></div>
+  <div class="row infsel" id="infSelBar" hidden><b id="infSelN"></b><span class="lab">Artiste :</span><input id="infSelA" list="dlArt" placeholder="ex. Rémy" class="grow"><button class="pri sm" id="infSetA">Mettre sur les cochés</button></div>
+  <div id="infList"></div><datalist id="dlArt"></datalist>
+</div></div>
 <div id="bulkBox" class="modal" hidden><div class="box bulkbox">
   <h2><span>Importer des fichiers</span> <button class="close">✕</button></h2>
   <p class="lab">PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.</p>
@@ -3463,7 +3475,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
-Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","＋ Ajouter":"＋ Add","✓ Fini":"✓ Done","ne pas découper":"don't split","↑ recoller au précédent":"↑ join to previous","✂ découper…":"✂ split…","▶ Scène":"▶ Stage","✎ Texte":"✎ Text","Corriger le texte : ouvre l’éditeur sur cette ligne":"Fix the text: opens the editor on this line","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
+Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","＋ Ajouter":"＋ Add","✓ Fini":"✓ Done","ne pas découper":"don't split","↑ recoller au précédent":"↑ join to previous","🎤 Compléter":"🎤 Fill in","🎤 Compléter les infos":"🎤 Fill in details","🎤 Infos":"🎤 Details","Sans artiste":"No artist","🔍 Tout chercher":"🔍 Search all","☐ Tout cocher":"☐ Check all","Mettre sur les cochés":"Apply to checked","Artiste :":"Artist:","Tous tes morceaux ont un artiste 🎉":"All your songs have an artist 🎉","pas trouvé (ou pas de réseau)":"not found (or no network)","recherche…":"searching…","Inverser titre et artiste":"Swap title and artist","Titre, artiste, durée, tempo : tape directement (↵ = ligne suivante). 🔍 propose l’artiste, la durée et parfois le tempo (catalogue Deezer) : à toi de choisir.":"Title, artist, length, tempo: type directly (↵ = next row). 🔍 suggests the artist, length and sometimes tempo (Deezer catalogue): you choose.","✂ découper…":"✂ split…","▶ Scène":"▶ Stage","✎ Texte":"✎ Text","Corriger le texte : ouvre l’éditeur sur cette ligne":"Fix the text: opens the editor on this line","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
 Object.assign(I18N_EN,{"Accord":"Chord","＋ Insérer ▾":"＋ Insert ▾","＋ Section":"＋ Section","＋ Tablature":"＋ Tab","＋ Batterie":"＋ Drums","Son des accords":"Chord sound","/ basse":"/ bass","toucher = poser":"tap = place","choisis une note":"pick a note","note de basse…":"bass note…","Choisis d’abord une note":"Pick a note first","🔊 Son des accords : touche un accord pour l’entendre":"🔊 Chord sound: tap a chord to hear it","🔇 Son des accords coupé":"🔇 Chord sound off","🔊 Touche encore l’accord pour le changer":"🔊 Tap the chord again to change it","Son des accords : chaque accord touché sonne":"Chord sound: every chord you tap plays"});
 Object.assign(I18N_EN,{"🔄 Venir d'une autre appli":"🔄 Coming from another app","Depuis une autre appli":"From another app","SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip":"SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip","PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong":"PDF, Guitar Pro, ChordPro, images… or your SongbookPro, OnSong library","PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.":"PDF, Guitar Pro, MusicXML, text / ChordPro, photos, and files from other apps. Drag ⠿ to reorder.","Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.":"Songs already in your library are detected and skipped.","Déjà là : ignorer":"Already there: skip","En double : ignorer":"Duplicate: skip","Importer quand même":"Import anyway"});
 Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
@@ -4961,6 +4973,8 @@ function libNav(d){const side=(S.libView==='tableau'&&libSide()), cur=side?LIBPI
     else if(cur&&k==='Escape'&&!side){LIBOPEN=null; renderAll();}});})();
 /* ---------- autres présentations : cartes, côte à côte, compact ---------- */
 function libItemClick(e,box){
+  const rn=e.target.closest('.lsr .lsh>div'); if(rn&&!e.target.closest('input')){const it=box.querySelector('.lsi.on'); const id=LIBPICK||(it&&it.dataset.id); if(id){sideRename(id,box.querySelector('.lsr')); return true;}}
+  if(e.target.closest('.lsr .lsh input'))return true;
   const spb=e.target.closest('[data-sp]'); if(spb){e.stopPropagation(); muPlay(songById(spb.dataset.sp)); return true;}
   const ed=e.target.closest('[data-ed]'); if(ed){const so=songById(ed.dataset.ed); if(so)editSong(so); return true;}
   const sc=e.target.closest('[data-scene]'); if(sc){const so=songById(sc.dataset.scene); if(so&&hasBody(so))openViewer([entryOf(so)],0); else toast('Ce morceau est encore vide : ✎ pour l\'écrire'); return true;}
@@ -5958,9 +5972,10 @@ function libHeadB(tl,fl,tbB,smB){const hd=$('#lib .libhead'); if(!hd.dataset.b){
   const n=(S.fType||S.fKind?1:0)+(S.fFolder?1:0); $('#libFilt').innerHTML='⚲<span class="lft"> Filtres</span>'+(n?` <b>${n}</b>`:''); $('#libFilt').classList.toggle('on',!!n);}
 function libMoreMenu(btn){let m=$('#ddPop'); if(m){m.remove(); if(m.dataset.for==='more')return;}
   m=document.createElement('div'); m.id='ddPop'; m.dataset.for='more';
-  m.innerHTML=`<button type="button" data-a="tri">⚡ Tri rapide</button><button type="button" data-a="sel">${esc($('#selMode').textContent)}</button>`;
+  const noA=S.songs.filter(x=>!split(x.q).artiste).length;
+  m.innerHTML=`<button type="button" data-a="info">🎤 Compléter les infos${noA?` <small>${noA} sans artiste</small>`:''}</button><button type="button" data-a="tri">⚡ Tri rapide</button><button type="button" data-a="sel">${esc($('#selMode').textContent)}</button>`;
   document.body.appendChild(m); const r=btn.getBoundingClientRect(); m.style.cssText=`top:${r.bottom+6}px;left:${Math.max(8,Math.min(r.right-220,innerWidth-228))}px;min-width:220px`;
-  m.onclick=e=>{const b=e.target.closest('[data-a]'); if(!b)return; m.remove(); (b.dataset.a==='tri'?$('#triBtn'):$('#selMode')).click();};
+  m.onclick=e=>{const b=e.target.closest('[data-a]'); if(!b)return; m.remove(); if(b.dataset.a==='info'){infoOpen(null); return;} (b.dataset.a==='tri'?$('#triBtn'):$('#selMode')).click();};
   setTimeout(()=>{const off=e=>{if(!m.contains(e.target)&&e.target!==btn){m.remove(); removeEventListener('pointerdown',off,true);}}; addEventListener('pointerdown',off,true);},0);}
 // filtres actifs en petites étiquettes retirables (téléphone)
 function libActUI(){const a=$('#libAct'); if(!a)return; const it=[];
@@ -9576,6 +9591,71 @@ function leJoin(){const el=LE.el, i=LE.i, v=el.value, L=leLines(), K=leKinds(); 
 function leInsert(n){const el=LE.el, i=LE.i, c=el.selectionStart, K=leKinds(); leCommit(true);
   const ta=$('#vtextArea'), L=leLines(), before=L.slice(0,i).reduce((a,x)=>a+x.length+1,0); ta.selectionStart=ta.selectionEnd=before+Math.min(c,L[i].length);
   const n0=L.length; vtInsertChord(n); const grew=leLines().length>n0; vtRenderEd(); leOpen(K[i]==='l'&&grew?i+1:i,c);}
+/* ---------- renommer dans l'aperçu, et tableau « Compléter les infos » (artiste, durée, tempo ; recherche Deezer) ---------- */
+function songRename(s,titre,artiste){titre=(titre||'').trim(); artiste=(artiste||'').trim(); if(!titre)return false;
+  const q=artiste?artiste+' - '+titre:titre; if(q===s.q)return false; s.q=q; touch(s); return true;}
+function sideRename(id,box){const s=songById(id); if(!s)return; const sp=split(s.q), h=box.querySelector('.lsh>div'); if(!h||h.querySelector('input'))return;
+  h.innerHTML=`<input class="lsrt" value="${esc(sp.titre)}" placeholder="Titre" aria-label="Titre"><input class="lsra" value="${esc(sp.artiste||'')}" placeholder="Artiste" aria-label="Artiste" list="dlArt">`;
+  const [a,b]=h.querySelectorAll('input'); a.focus(); a.select();
+  const done=()=>{setTimeout(()=>{if(h.contains(document.activeElement))return; if(songRename(s,a.value,b.value))save(); renderAll();},80);};
+  [a,b].forEach(x=>{x.addEventListener('blur',done); x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); if(x===a)b.focus(); else b.blur();} if(e.key==='Escape'){a.value=sp.titre; b.value=sp.artiste||''; x.blur();}});});}
+// Deezer : catalogue public sans compte, appelé en JSONP (pas de CORS)
+function dzJsonp(url){return new Promise((ok,ko)=>{const cb='__dz'+Math.random().toString(36).slice(2), sc=document.createElement('script');
+  const end=()=>{clearTimeout(t); try{delete window[cb];}catch(e){window[cb]=undefined;} sc.remove();}, t=setTimeout(()=>{end(); ko(new Error('délai'));},9000);
+  window[cb]=d=>{end(); ok(d);}; sc.onerror=()=>{end(); ko(new Error('réseau'));}; sc.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+cb; document.head.appendChild(sc);});}
+const DZ={cache:new Map()};
+async function dzFind(titre,artiste){const key=(titre+'|'+(artiste||'')).toLowerCase(); if(DZ.cache.has(key))return DZ.cache.get(key);
+  const q=artiste?`artist:"${artiste}" track:"${titre}"`:`track:"${titre}"`; let d=await dzJsonp('https://api.deezer.com/search?limit=12&q='+encodeURIComponent(q));
+  if((!d||!d.data||!d.data.length)&&!artiste)d=await dzJsonp('https://api.deezer.com/search?limit=12&q='+encodeURIComponent(titre));
+  const seen=new Set(), out=[]; for(const t of (d&&d.data)||[]){const a=t.artist&&t.artist.name; if(!a||seen.has(a.toLowerCase()))continue; seen.add(a.toLowerCase()); out.push({id:t.id,artist:a,title:t.title_short||t.title,dur:t.duration||0,bpm:0}); if(out.length>=3)break;}
+  await Promise.all(out.map(async o=>{try{const tr=await dzJsonp('https://api.deezer.com/track/'+o.id); if(tr&&+tr.bpm>40)o.bpm=Math.round(+tr.bpm);}catch(e){}}));
+  DZ.cache.set(key,out); return out;}
+const INF={all:false,q:'',sel:new Set(),sug:{}};
+function infoOpen(ids){INF.ids=ids||null; INF.sel.clear(); INF.sug={}; INF.all=!!ids; INF.q=''; $('#infQ').value=''; infoDraw(); modal('#infoBox',true);}
+function infoRows(){const q=INF.q.toLowerCase(); let L=INF.ids?INF.ids.map(songById).filter(Boolean):S.songs.filter(s=>INF.all||!split(s.q).artiste);
+  if(q)L=L.filter(s=>s.q.toLowerCase().includes(q)); return L;}
+function infoDraw(){const L=infoRows(), noA=S.songs.filter(s=>!split(s.q).artiste).length;
+  $('#infAllT').textContent=INF.ids?'Sélection ('+INF.ids.length+')':'Tous ('+S.songs.length+')'; $('#infNoA').textContent='Sans artiste ('+noA+')';
+  $('#infNoA').setAttribute('aria-pressed',String(!INF.all)); $('#infAllT').setAttribute('aria-pressed',String(INF.all));
+  $('#infList').innerHTML=L.length?L.map(s=>{const sp=split(s.q), sg=INF.sug[s.id];
+    return `<div class="infr" data-id="${s.id}"><input type="checkbox" data-c${INF.sel.has(s.id)?' checked':''} aria-label="Choisir">
+      <input class="inft" data-f="t" value="${esc(sp.titre)}" placeholder="Titre"><button class="sm infsw" data-sw title="Inverser titre et artiste">⇄</button>
+      <input class="infa" data-f="a" value="${esc(sp.artiste||'')}" placeholder="Artiste" list="dlArt"><input class="infd" data-f="d" value="${esc(s.dur||'')}" placeholder="3:30" inputmode="numeric" aria-label="Durée">
+      <input class="infb" data-f="b" value="${esc(s.tempo||'')}" placeholder="bpm" inputmode="numeric" aria-label="Tempo"><button class="sm" data-dz title="Chercher sur Deezer">🔍</button>
+      ${sg?`<div class="infs">${sg==='…'?'<i>recherche…</i>':sg==='x'?'<i>pas trouvé (ou pas de réseau)</i>':sg.map((o,k)=>`<button class="sm" data-pick="${k}">${esc(o.artist)}${o.dur?' · '+fmtDur(o.dur):''}${o.bpm?' · ♩ '+o.bpm:''}</button>`).join('')}</div>`:''}</div>`;}).join('')
+    :`<p class="lab">${INF.all||INF.ids?'Aucun morceau.':'Tous tes morceaux ont un artiste 🎉'}</p>`;
+  $('#infSelBar').hidden=!INF.sel.size; $('#infSelN').textContent=INF.sel.size+' coché'+(INF.sel.size>1?'s':'');
+  const arts=[...new Set(S.songs.map(s=>split(s.q).artiste).filter(Boolean))].sort(); $('#dlArt').innerHTML=arts.map(a=>`<option value="${esc(a)}">`).join('');}
+function infoSet(s,f,v){const sp=split(s.q);
+  if(f==='t'||f==='a'){if(songRename(s,f==='t'?v:sp.titre,f==='a'?v:sp.artiste))INF.dirty=true;}
+  else if(f==='d'){const x=v.trim(); if(x&&!parseDur(x)){toast('Durée : 3:45 ou 225'); return;} const d=x&&/^\d+$/.test(x)&&+x>20?fmtDur(+x):x; if(d!==(s.dur||'')){s.dur=d; touch(s); INF.dirty=true;}}
+  else if(f==='b'){const x=v.trim().replace(/\D/g,''); if(x!==String(s.tempo||'')){s.tempo=x; touch(s); INF.dirty=true;}}
+  if(INF.dirty)save();}
+async function infoSearch(s){INF.sug[s.id]='…'; infoDraw(); const sp=split(s.q);
+  try{const r=await dzFind(sp.titre,sp.artiste); INF.sug[s.id]=r.length?r:'x';}catch(e){INF.sug[s.id]='x';} infoDraw(); return INF.sug[s.id];}
+function infoPick(s,o){const sp=split(s.q); songRename(s,sp.titre,o.artist); if(o.dur&&!s.dur)s.dur=fmtDur(o.dur); if(o.bpm&&!+s.tempo)s.tempo=String(o.bpm); touch(s); INF.dirty=true; delete INF.sug[s.id]; save(); infoDraw();}
+(function(){const box=$('#infList');
+  box.addEventListener('change',e=>{const r=e.target.closest('.infr'); if(!r)return; const s=songById(r.dataset.id); if(!s)return;
+    if(e.target.matches('[data-c]')){e.target.checked?INF.sel.add(s.id):INF.sel.delete(s.id); infoDraw(); return;}
+    if(e.target.dataset.f){infoSet(s,e.target.dataset.f,e.target.value);}});
+  box.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.f)return; e.preventDefault(); const r=e.target.closest('.infr'), f=e.target.dataset.f; e.target.blur();
+    setTimeout(()=>{const n=r.nextElementSibling; const x=n&&n.querySelector(`[data-f="${f}"]`); if(x){x.focus(); x.select&&x.select();}},30);});
+  box.addEventListener('click',async e=>{const r=e.target.closest('.infr'); if(!r)return; const s=songById(r.dataset.id); if(!s)return;
+    if(e.target.closest('[data-sw]')){const sp=split(s.q); if(sp.artiste){songRename(s,sp.artiste,sp.titre); INF.dirty=true; save(); infoDraw();} else toast('Pas d’artiste à échanger'); return;}
+    if(e.target.closest('[data-dz]')){infoSearch(s); return;}
+    const pk=e.target.closest('[data-pick]'); if(pk){const o=(INF.sug[s.id]||[])[+pk.dataset.pick]; if(o)infoPick(s,o);}});
+  $('#infQ').addEventListener('input',e=>{INF.q=e.target.value; infoDraw();});
+  $('#infNoA').onclick=()=>{INF.all=false; INF.ids=null; infoDraw();}; $('#infAllT').onclick=()=>{INF.all=true; infoDraw();};
+  $('#infSelAll').onclick=()=>{const L=infoRows(); const all=L.every(s=>INF.sel.has(s.id)); L.forEach(s=>all?INF.sel.delete(s.id):INF.sel.add(s.id)); infoDraw();};
+  $('#infSetA').onclick=()=>{const a=$('#infSelA').value.trim(); if(!a)return; let n=0; INF.sel.forEach(id=>{const s=songById(id); if(s){const sp=split(s.q); if(songRename(s,sp.titre,a))n++;}}); INF.dirty=true; save(); INF.sel.clear(); infoDraw(); toast('Artiste « '+a+' » mis sur '+n+' morceau'+(n>1?'x':''));};
+  $('#infDzAll').onclick=async()=>{const L=infoRows().filter(s=>!INF.sug[s.id]||INF.sug[s.id]==='x').slice(0,60); if(!L.length)return; const b=$('#infDzAll'); b.disabled=true;
+    for(let i=0;i<L.length;i++){b.textContent=`🔍 ${i+1} / ${L.length}…`; await infoSearch(L[i]); await new Promise(ok=>setTimeout(ok,250));}
+    b.disabled=false; b.textContent='🔍 Tout chercher'; toast('Recherche finie : touche le bon artiste sur chaque ligne');};
+  $('#infClose').onclick=()=>{modal('#infoBox',false); if(INF.dirty){INF.dirty=false; renderAll();}};
+})();
+$('#infoBtn').onclick=()=>infoOpen(null);
+
+$('#selInfo').onclick=()=>{if(SEL.size)infoOpen([...SEL]);};
 // ---------- panneau ☰ : playlist en cours + ajout depuis la bibliothèque ----------
 V.vlTab='cur';
 const isList=()=>!!(V.listRef&&V.listRef.items);
