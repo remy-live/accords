@@ -1830,7 +1830,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9038,7 +9038,7 @@ function cpWire(box,getCtx){let T=null;
   const stop=()=>{if(T){clearTimeout(T.t); T=null;} if(CP.held){CP.held=0; CP.lpAt=Date.now();}}; addEventListener('pointerup',stop); addEventListener('pointercancel',stop);
   box.addEventListener('contextmenu',e=>{if(getCtx()&&e.target.closest('.ly,.c'))e.preventDefault();});
   box.addEventListener('click',e=>{const c=getCtx(); if(!c)return;
-    if(Math.abs(Date.now()-(CP.lpAt||0))<120||Date.now()<(CP.lpAt||0)){e.stopPropagation(); e.preventDefault(); return;}
+    if(Math.abs(Date.now()-(CP.lpAt||0))<120||(CW.on&&Date.now()<(CP.lpAt||0))){e.stopPropagation(); e.preventDefault(); return;}
     const b=e.target.closest('.cpb'); if(b){e.stopPropagation(); const t=c.get(), li=+b.dataset.li;
       const n=b.dataset.a==='idem'?(()=>{const p=cpCopy(t,+b.dataset.from); return p?cpPaste(t,li,p):null;})():cpFillBlock(t,li);
       if(n!=null&&n!==t){c.set(n); toast(b.dataset.a==='idem'?'Accords recopiés':'Accords recopiés sur tout le bloc');} return;}
@@ -9217,7 +9217,10 @@ function cwDraw(){const el=CW.el; if(!el)return; const k=CW.k, g=CW_G, cx=CW.cx,
 addEventListener('pointermove',e=>{if(CW.on){e.preventDefault(); cwMove(e.clientX,e.clientY);}},{passive:false});
 addEventListener('touchmove',e=>{if(CW.on)e.preventDefault();},{passive:false});
 addEventListener('pointerup',e=>{if(CW.on){e.preventDefault(); CP.lpAt=Date.now(); cwEnd();}},true);
-addEventListener('pointercancel',()=>{if(CW.on){CW.hov=null; cwEnd();}},true);
+addEventListener('pointercancel',()=>{if(CW.on){CW.hov=null; CP.lpAt=Date.now(); cwEnd();}},true);
+// au doigt, la fin du geste peut n'arriver qu'en touchend (pas de pointerup) : on termine la roue quand même
+addEventListener('touchend',e=>{if(CW.on&&!e.touches.length){CP.lpAt=Date.now(); setTimeout(()=>{if(CW.on)cwEnd();},30);}},true);
+addEventListener('touchcancel',()=>{if(CW.on){CW.hov=null; CP.lpAt=Date.now(); cwEnd();}},true);
 function cwSettings(){let el=$('#cwSet'); if(!el){el=document.createElement('div'); el.id='cwSet'; document.body.appendChild(el);
     el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-x]')){el.hidden=true; return;}
       const t=e.target.closest('[data-k]'); if(!t)return; const c=Object.assign({},S.cw||{}), k=t.dataset.k, v=t.dataset.v;
@@ -9423,8 +9426,8 @@ function leOpen(i,col){
   el.addEventListener('contextmenu',e=>e.preventDefault());
   const wheelAt=(x0,y0)=>{if(LE.el!==el||!/^[lc]$/.test(LE.kind))return; const i=LE.i, kind=LE.kind, caret=el.selectionStart;
     LE.lp=true; leCommit(true); LE.lp=false; const sp=$(`#vtPrev [data-raw="${i}"]`); const base=cpEdCtx(); if(!sp||!base)return;
-    V.vtNoClick=Date.now()+600; CP.lpAt=Date.now()+60000; try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
-    cwOpen({...base,add:(raw,col,k,src)=>{const n0=leLines().length; vtSetText(addChordText($('#vtextArea').value,raw,col,k,src)); const grew=leLines().length>n0; vtRenderEd(); leOpen(kind==='l'&&grew?i+1:i,caret);}},sp,{x:x0,y:y0});};
+    V.vtNoClick=Date.now()+600; CP.lpAt=Date.now()+60000; CP.held=1; try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
+    cwOpen({...base,add:(raw,col,k,src)=>{const n0=leLines().length; vtSetText(addChordText($('#vtextArea').value,raw,col,k,src)); const grew=leLines().length>n0; vtRenderEd(); leOpen(kind==='l'&&grew?i+1:i,caret);}},sp,{x:x0,y:y0}); if(!CW.on){CP.held=0; CP.lpAt=Date.now(); leOpen(i,caret);}};
   let TT=null;
   el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return; e.preventDefault(); const t=e.touches[0];
     TT={x:t.clientX,y:t.clientY,ly:t.clientY,lx:t.clientX,moved:false,fired:false}; TT.t=setTimeout(()=>{if(!TT||TT.moved)return; TT.fired=true; wheelAt(TT.x,TT.y);},420);},{passive:false});
