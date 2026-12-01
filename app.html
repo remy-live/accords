@@ -1838,7 +1838,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.26.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.26.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9605,14 +9605,16 @@ function dzJsonp(url){return new Promise((ok,ko)=>{const cb='__dz'+Math.random()
   window[cb]=d=>{end(); ok(d);}; sc.onerror=()=>{end(); ko(new Error('réseau'));}; sc.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+cb; document.head.appendChild(sc);});}
 const DZ={cache:new Map()};
 async function dzFind(titre,artiste){const key=(titre+'|'+(artiste||'')).toLowerCase(); if(DZ.cache.has(key))return DZ.cache.get(key);
-  const q=artiste?`artist:"${artiste}" track:"${titre}"`:`track:"${titre}"`; let d=await dzJsonp('https://api.deezer.com/search?limit=12&q='+encodeURIComponent(q));
-  if((!d||!d.data||!d.data.length)&&!artiste)d=await dzJsonp('https://api.deezer.com/search?limit=12&q='+encodeURIComponent(titre));
-  const seen=new Set(), out=[]; for(const t of (d&&d.data)||[]){const a=t.artist&&t.artist.name; if(!a||seen.has(a.toLowerCase()))continue; seen.add(a.toLowerCase()); out.push({id:t.id,artist:a,title:t.title_short||t.title,dur:t.duration||0,bpm:0}); if(out.length>=3)break;}
+  const nk=x=>impKey(String(x||'').replace(/\s*[(\[].*$/,'').replace(/\s+-\s+.*$/,'')), want=nk(titre);
+  let d=await dzJsonp('https://api.deezer.com/search?limit=40&q='+encodeURIComponent(artiste?artiste+' '+titre:titre));
+  if((!d||!d.data||!d.data.length)&&artiste)d=await dzJsonp('https://api.deezer.com/search?limit=40&q='+encodeURIComponent(titre));
+  const all=((d&&d.data)||[]).map(t=>({t,ex:nk(t.title_short||t.title)===want?1:0,rk:+t.rank||0})).sort((a,b)=>b.ex-a.ex||b.rk-a.rk).map(x=>x.t);
+  const seen=new Set(), out=[]; for(const t of all){const a=t.artist&&t.artist.name; if(!a||seen.has(a.toLowerCase()))continue; seen.add(a.toLowerCase()); out.push({id:t.id,artist:a,title:t.title_short||t.title,dur:t.duration||0,bpm:0}); if(out.length>=3)break;}
   await Promise.all(out.map(async o=>{try{const tr=await dzJsonp('https://api.deezer.com/track/'+o.id); if(tr&&+tr.bpm>40)o.bpm=Math.round(+tr.bpm);}catch(e){}}));
   DZ.cache.set(key,out); return out;}
 const INF={all:false,q:'',sel:new Set(),sug:{}};
-function infoOpen(ids){INF.ids=ids||null; INF.sel.clear(); INF.sug={}; INF.all=!!ids; INF.q=''; $('#infQ').value=''; infoDraw(); modal('#infoBox',true);}
-function infoRows(){const q=INF.q.toLowerCase(); let L=INF.ids?INF.ids.map(songById).filter(Boolean):S.songs.filter(s=>INF.all||!split(s.q).artiste);
+function infoOpen(ids){INF.ids=ids||null; INF.keep=new Set(); INF.sel.clear(); INF.sug={}; INF.all=!!ids; INF.q=''; $('#infQ').value=''; infoDraw(); modal('#infoBox',true);}
+function infoRows(){const q=INF.q.toLowerCase(); INF.keep=INF.keep||new Set(); let L=INF.ids?INF.ids.map(songById).filter(Boolean):S.songs.filter(s=>INF.all||!split(s.q).artiste||INF.keep.has(s.id)); if(!INF.all&&!INF.ids)L.forEach(s=>INF.keep.add(s.id));
   if(q)L=L.filter(s=>s.q.toLowerCase().includes(q)); return L;}
 function infoDraw(){const L=infoRows(), noA=S.songs.filter(s=>!split(s.q).artiste).length;
   $('#infAllT').textContent=INF.ids?'Sélection ('+INF.ids.length+')':'Tous ('+S.songs.length+')'; $('#infNoA').textContent='Sans artiste ('+noA+')';
@@ -9622,7 +9624,7 @@ function infoDraw(){const L=infoRows(), noA=S.songs.filter(s=>!split(s.q).artist
       <input class="inft" data-f="t" value="${esc(sp.titre)}" placeholder="Titre"><button class="sm infsw" data-sw title="Inverser titre et artiste">⇄</button>
       <input class="infa" data-f="a" value="${esc(sp.artiste||'')}" placeholder="Artiste" list="dlArt"><input class="infd" data-f="d" value="${esc(s.dur||'')}" placeholder="3:30" inputmode="numeric" aria-label="Durée">
       <input class="infb" data-f="b" value="${esc(s.tempo||'')}" placeholder="bpm" inputmode="numeric" aria-label="Tempo"><button class="sm" data-dz title="Chercher sur Deezer">🔍</button>
-      ${sg?`<div class="infs">${sg==='…'?'<i>recherche…</i>':sg==='x'?'<i>pas trouvé (ou pas de réseau)</i>':sg.map((o,k)=>`<button class="sm" data-pick="${k}">${esc(o.artist)}${o.dur?' · '+fmtDur(o.dur):''}${o.bpm?' · ♩ '+o.bpm:''}</button>`).join('')}</div>`:''}</div>`;}).join('')
+      ${infoSugHTML(sg)}</div>`;}).join('')
     :`<p class="lab">${INF.all||INF.ids?'Aucun morceau.':'Tous tes morceaux ont un artiste 🎉'}</p>`;
   $('#infSelBar').hidden=!INF.sel.size; $('#infSelN').textContent=INF.sel.size+' coché'+(INF.sel.size>1?'s':'');
   const arts=[...new Set(S.songs.map(s=>split(s.q).artiste).filter(Boolean))].sort(); $('#dlArt').innerHTML=arts.map(a=>`<option value="${esc(a)}">`).join('');}
@@ -9631,21 +9633,27 @@ function infoSet(s,f,v){const sp=split(s.q);
   else if(f==='d'){const x=v.trim(); if(x&&!parseDur(x)){toast('Durée : 3:45 ou 225'); return;} const d=x&&/^\d+$/.test(x)&&+x>20?fmtDur(+x):x; if(d!==(s.dur||'')){s.dur=d; touch(s); INF.dirty=true;}}
   else if(f==='b'){const x=v.trim().replace(/\D/g,''); if(x!==String(s.tempo||'')){s.tempo=x; touch(s); INF.dirty=true;}}
   if(INF.dirty)save();}
-async function infoSearch(s){INF.sug[s.id]='…'; infoDraw(); const sp=split(s.q);
-  try{const r=await dzFind(sp.titre,sp.artiste); INF.sug[s.id]=r.length?r:'x';}catch(e){INF.sug[s.id]='x';} infoDraw(); return INF.sug[s.id];}
-function infoPick(s,o){const sp=split(s.q); songRename(s,sp.titre,o.artist); if(o.dur&&!s.dur)s.dur=fmtDur(o.dur); if(o.bpm&&!+s.tempo)s.tempo=String(o.bpm); touch(s); INF.dirty=true; delete INF.sug[s.id]; save(); infoDraw();}
+function infoSugHTML(sg){return sg?`<div class="infs">${sg==='…'?'<i>recherche…</i>':sg==='x'?'<i>pas trouvé (ou pas de réseau) : tape l’artiste à la main</i>':sg.map((o,k)=>`<button class="sm" data-pick="${k}">${esc(o.artist)}${o.dur?' · '+fmtDur(o.dur):''}${o.bpm?' · ♩ '+o.bpm:''}</button>`).join('')+'<button class="sm" data-nosug title="Fermer les propositions">✕</button>'}</div>`:'';}
+function infoRowSug(s){const r=$(`#infList .infr[data-id="${s.id}"]`); if(!r)return; const old=r.querySelector('.infs'); if(old)old.remove(); const h=infoSugHTML(INF.sug[s.id]); if(h)r.insertAdjacentHTML('beforeend',h);}
+function infoRowVals(s){const r=$(`#infList .infr[data-id="${s.id}"]`); if(!r)return; const sp=split(s.q), set=(f,v)=>{const x=r.querySelector(`[data-f="${f}"]`); if(x&&document.activeElement!==x)x.value=v;};
+  set('t',sp.titre); set('a',sp.artiste||''); set('d',s.dur||''); set('b',s.tempo||'');}
+async function infoSearch(s){INF.sug[s.id]='…'; infoRowSug(s); const sp=split(s.q);
+  try{const r=await dzFind(sp.titre,sp.artiste); INF.sug[s.id]=r.length?r:'x';}catch(e){INF.sug[s.id]='x';} infoRowSug(s); return INF.sug[s.id];}
+function infoPick(s,o){const sp=split(s.q); songRename(s,sp.titre,o.artist); if(o.dur&&!s.dur)s.dur=fmtDur(o.dur); if(o.bpm&&!+s.tempo)s.tempo=String(o.bpm); touch(s); INF.dirty=true; delete INF.sug[s.id]; save(); infoRowVals(s); infoRowSug(s);}
 (function(){const box=$('#infList');
   box.addEventListener('change',e=>{const r=e.target.closest('.infr'); if(!r)return; const s=songById(r.dataset.id); if(!s)return;
     if(e.target.matches('[data-c]')){e.target.checked?INF.sel.add(s.id):INF.sel.delete(s.id); infoDraw(); return;}
     if(e.target.dataset.f){infoSet(s,e.target.dataset.f,e.target.value);}});
+  box.addEventListener('input',e=>{const f=e.target.dataset.f; if(!f||f==='d')return; const r=e.target.closest('.infr'), s=r&&songById(r.dataset.id); if(!s)return; clearTimeout(INF.tw); INF.tw=setTimeout(()=>infoSet(s,f,e.target.value),400);});
   box.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.f)return; e.preventDefault(); const r=e.target.closest('.infr'), f=e.target.dataset.f; e.target.blur();
     setTimeout(()=>{const n=r.nextElementSibling; const x=n&&n.querySelector(`[data-f="${f}"]`); if(x){x.focus(); x.select&&x.select();}},30);});
   box.addEventListener('click',async e=>{const r=e.target.closest('.infr'); if(!r)return; const s=songById(r.dataset.id); if(!s)return;
     if(e.target.closest('[data-sw]')){const sp=split(s.q); if(sp.artiste){songRename(s,sp.artiste,sp.titre); INF.dirty=true; save(); infoDraw();} else toast('Pas d’artiste à échanger'); return;}
     if(e.target.closest('[data-dz]')){infoSearch(s); return;}
+    if(e.target.closest('[data-nosug]')){delete INF.sug[s.id]; infoRowSug(s); return;}
     const pk=e.target.closest('[data-pick]'); if(pk){const o=(INF.sug[s.id]||[])[+pk.dataset.pick]; if(o)infoPick(s,o);}});
   $('#infQ').addEventListener('input',e=>{INF.q=e.target.value; infoDraw();});
-  $('#infNoA').onclick=()=>{INF.all=false; INF.ids=null; infoDraw();}; $('#infAllT').onclick=()=>{INF.all=true; infoDraw();};
+  $('#infNoA').onclick=()=>{INF.all=false; INF.ids=null; INF.keep=new Set(); infoDraw();}; $('#infAllT').onclick=()=>{INF.all=true; infoDraw();};
   $('#infSelAll').onclick=()=>{const L=infoRows(); const all=L.every(s=>INF.sel.has(s.id)); L.forEach(s=>all?INF.sel.delete(s.id):INF.sel.add(s.id)); infoDraw();};
   $('#infSetA').onclick=()=>{const a=$('#infSelA').value.trim(); if(!a)return; let n=0; INF.sel.forEach(id=>{const s=songById(id); if(s){const sp=split(s.q); if(songRename(s,sp.titre,a))n++;}}); INF.dirty=true; save(); INF.sel.clear(); infoDraw(); toast('Artiste « '+a+' » mis sur '+n+' morceau'+(n>1?'x':''));};
   $('#infDzAll').onclick=async()=>{const L=infoRows().filter(s=>!INF.sug[s.id]||INF.sug[s.id]==='x').slice(0,60); if(!L.length)return; const b=$('#infDzAll'); b.disabled=true;
