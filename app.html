@@ -849,6 +849,8 @@ body.fiche-on main{max-width:none;margin:0 490px 0 0}
 body.inscene #spEmbed{bottom:12px}
 .newbox{width:min(760px,96vw)!important;max-width:none!important}
 #newPaste textarea{width:100%;box-sizing:border-box;font:14px/1.4 ui-monospace,Menlo,monospace}
+.lnk{background:none!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}#newDone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#22c55e 14%,transparent);border:1px solid color-mix(in srgb,#22c55e 45%,transparent)}#newDone[hidden]{display:none}#newDone b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#newDone small{width:100%;opacity:.75}
+#addedSnack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2001;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 14px;border-radius:14px;background:#222;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:94vw}#addedSnack b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}#addedSnack button{height:36px}
 #triBox{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#triBox[hidden]{display:none}
 .trihead,.trifoot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.trifoot{border-top:1px solid var(--line);border-bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .trihead b{font-size:18px}.trifoot button{height:52px;padding:0 22px;font-size:16px}
@@ -1830,7 +1832,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.3</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.25.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2172,8 +2174,9 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <button data-new="back"><b>‹ Retour</b><span>&nbsp;</span></button>
   </div>
   <div id="newPaste" hidden>
+    <div id="newDone" hidden></div>
     <textarea id="newPasteTxt" rows="9" spellcheck="false" placeholder="Tape ou colle ici la grille (accords au-dessus des paroles, [Couplet], Capo 2…). Laisse vide pour ouvrir l’éditeur."></textarea>
-    <div class="row"><span class="lab grow" id="newPasteInfo"></span><button class="pri" id="newPasteOk">Créer le morceau</button></div>
+    <div class="row"><span class="lab grow" id="newPasteInfo"></span><button class="pri" id="newPasteOk">＋ Ajouter</button></div>
   </div>
   <details id="newMulti"><summary>Ajouter plusieurs titres d'un coup (une chanson par ligne)</summary><div id="newMultiBox"></div></details>
 </div></div>
@@ -3459,7 +3462,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
-Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","✎ Texte":"✎ Text","Corriger le texte : ouvre l’éditeur sur cette ligne":"Fix the text: opens the editor on this line","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
+Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","＋ Ajouter":"＋ Add","✓ Fini":"✓ Done","ne pas découper":"don't split","▶ Scène":"▶ Stage","✎ Texte":"✎ Text","Corriger le texte : ouvre l’éditeur sur cette ligne":"Fix the text: opens the editor on this line","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
 Object.assign(I18N_EN,{"Accord":"Chord","＋ Insérer ▾":"＋ Insert ▾","＋ Section":"＋ Section","＋ Tablature":"＋ Tab","＋ Batterie":"＋ Drums","Son des accords":"Chord sound","/ basse":"/ bass","toucher = poser":"tap = place","choisis une note":"pick a note","note de basse…":"bass note…","Choisis d’abord une note":"Pick a note first","🔊 Son des accords : touche un accord pour l’entendre":"🔊 Chord sound: tap a chord to hear it","🔇 Son des accords coupé":"🔇 Chord sound off","🔊 Touche encore l’accord pour le changer":"🔊 Tap the chord again to change it","Son des accords : chaque accord touché sonne":"Chord sound: every chord you tap plays"});
 Object.assign(I18N_EN,{"🔄 Venir d'une autre appli":"🔄 Coming from another app","Depuis une autre appli":"From another app","SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip":"SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip","PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong":"PDF, Guitar Pro, ChordPro, images… or your SongbookPro, OnSong library","PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.":"PDF, Guitar Pro, MusicXML, text / ChordPro, photos, and files from other apps. Drag ⠿ to reorder.","Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.":"Songs already in your library are detected and skipped.","Déjà là : ignorer":"Already there: skip","En double : ignorer":"Duplicate: skip","Importer quand même":"Import anyway"});
 Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
@@ -7350,7 +7353,7 @@ $('#shiPdf').onchange=async e=>{const fs=[...(e.target.files||[])]; e.target.val
   try{await pdfToPages(f,d=>shiAdd(d),(p,t)=>{$('#shiInfo').textContent='PDF : page '+p+' / '+t+'…';});}catch(er){toast('PDF illisible'); console.log(er);} shiDraw();
 };
 $('#shiPhoto').onclick=()=>{window._photoFor='sheet'; window.Android.takePhoto();};
-$('#shiTxtGo').onclick=()=>{const t=IMP.txt; if(!t)return; $('#newTitle').value=$('#shiTitle').value.trim()||t.title||'Nouveau morceau'; const s=newSong({text:t.text}); modal('#shImp',false); renderAll(); openViewer([entryOf(s)],0); toast('Importé en texte : vérifie les accords dans ✎ Éditer');};
+$('#shiTxtGo').onclick=()=>{const t=IMP.txt; if(!t)return; $('#newTitle').value=$('#shiTitle').value.trim()||t.title||'Nouveau morceau'; const s=newSong({text:t.text}); modal('#shImp',false); renderAll(); addedSnack(s);};
 $('#shiPages').onclick=async e=>{const b=e.target.closest('[data-a]'); if(!b)return; const i=+b.dataset.i, P=IMP.pages, p=P[i];
   if(b.dataset.a==='d'){P.splice(i,1);}
   else if(b.dataset.a==='l'&&i>0){[P[i-1],P[i]]=[P[i],P[i-1]];}
@@ -7392,7 +7395,7 @@ $('#ytbar').onclick=e=>{const b=e.target.closest('[data-y]'); if(!b||!APP)return
   if(a==='speed'&&s){ytRatePick(b,ytRateOf(s),r=>{s.ytRate=r; touch(s); save(); try{window.Android.ytCtl('rate:'+r);}catch(er){} $('#ytSpeed').textContent=ytRateTxt(r);}); return;}
   if(a==='toggle')a=YT.st&&YT.st.p?'pause':'play'; try{window.Android.ytCtl(a);}catch(er){} setTimeout(ytTick,300);};
 document.body.appendChild($('#ytbar'));
-$('#newBtn').onclick=()=>{$('#newTitle').value=''; $('#newPaste').hidden=true; $('#newPasteTxt').value=''; $('#newBox .newgrid').hidden=false; $('#newPhoto').hidden=true; modal('#newBox',true); setTimeout(()=>$('#newTitle').focus(),50);};
+$('#newBtn').onclick=()=>{$('#newDone').hidden=true; NEWRUN.n=0; NEWRUN.last=null; $('#newTitle').value=''; $('#newPaste').hidden=true; $('#newPasteTxt').value=''; $('#newBox .newgrid').hidden=false; $('#newPhoto').hidden=true; modal('#newBox',true); setTimeout(()=>$('#newTitle').focus(),50);};
 function newSong(extra){const t=$('#newTitle').value.trim()||'Nouveau morceau';
   const s=Object.assign({id:uid(),q:t,text:'',folder:'',tags:[],target:null,capo:null,view:'grille',notes:'',tempo:'',dur:'',tabs:[],up:Date.now(),added:Date.now()},extra||{});
   S.songs.unshift(s); save(); renderAll(); return s;}
@@ -7880,6 +7883,7 @@ async function bulkForeign(f){ // true si le fichier vient d'une autre appli et 
   if(f.size>8e6)return false;
   const t=await f.text();
   if(ext==='onsong'){bulkPush(f,onsongParse(t),'OnSong'); return true;}
+  const many=splitCpro(t); if(many&&/^(cho|chopro|chordpro|crd|pro|txt|onsong)$/.test(ext)){many.forEach((x,j)=>{const it=bulkPush(f,cproParse(x.text),'ChordPro'); it.info='📚 '+(j+1)+'/'+many.length+' · '+it.info;}); return true;}
   if(/^(cho|chopro|chordpro|crd|pro)$/.test(ext)){bulkPush(f,cproParse(t),'ChordPro'); return true;}
   if((ext==='xml'||!ext)&&/<song[\s>]/.test(t.slice(0,3000))&&!/score-(partwise|timewise)/.test(t.slice(0,3000))){const r=xmlSongParse(t); if(r){bulkPush(f,r,r.fmt); return true;}}
   if(ext==='txt'&&/^\s*\{\s*(t|title|soc|sov|start_of_\w+|c|comment)\s*[:}]/im.test(t)){bulkPush(f,cproParse(t),'ChordPro'); return true;}
@@ -7894,26 +7898,33 @@ async function bulkAddFiles(fs){
     if(done){bkd(); continue;}
     const it={id:uid(),f,kind:bkKind(f),title:fileTitle(f.name),mode:'',info:'analyse…'}; BULK.items.push(it); bkd();
     try{
-      if(it.kind==='pdf'){const t=await pdfText(f); it.txt=t.ok?t:null; it.mode=t.ok?'text':'sheet'; if(t.ok&&t.title)it.title=(t.artist?t.artist+' - ':'')+t.title; it.info=t.pages+' page(s)'+(t.ok?' · texte reconnu : '+t.what:' · image');}
+      if(it.kind==='pdf'){const t=await pdfText(f); const sp=t.ok&&t.pages>=3?splitPages(t.pageTexts):null; if(sp&&sp.length>=3){bulkSplit(it,sp,'PDF'); continue;} it.txt=t.ok?t:null; it.mode=t.ok?'text':'sheet'; if(t.ok&&t.title)it.title=(t.artist?t.artist+' - ':'')+t.title; it.info=t.pages+' page(s)'+(t.ok?' · texte reconnu : '+t.what:' · image');}
       else if(it.kind==='gp'||it.kind==='xml'){const sc=await gpLoad(f); it.score=sc; it.syl=GP.syl; const t=(sc.title||'').trim(), a=(sc.artist||sc.music||'').trim(); if(t)it.title=a?a+' - '+t:t; it.mode='gp'; it.info=sc.masterBars.length+' mesures · '+sc.tracks.length+' piste(s)';}
-      else if(it.kind==='txt'){const t=await f.text(); it.text=t; it.mode='text'; const ti=/\{\s*(?:t|title)\s*:\s*([^}]+)\}/i.exec(t), ar=/\{\s*(?:st|subtitle|artist)\s*:\s*([^}]+)\}/i.exec(t); if(ti)it.title=(ar?ar[1].trim()+' - ':'')+ti[1].trim(); it.info=t.split('\n').length+' lignes';}
+      else if(it.kind==='txt'){const t=await f.text(); const sp=splitCpro(t); if(sp){bulkSplit(it,sp,'ChordPro'); continue;} it.text=t; it.mode='text'; const ti=/\{\s*(?:t|title)\s*:\s*([^}]+)\}/i.exec(t), ar=/\{\s*(?:st|subtitle|artist)\s*:\s*([^}]+)\}/i.exec(t); if(ti)it.title=(ar?ar[1].trim()+' - ':'')+ti[1].trim(); it.info=t.split('\n').length+' lignes';}
       else if(it.kind==='img'){it.mode='sheet'; it.info='photo';}
       else {it.mode=''; it.info='format inconnu : ignoré'; it.err=1;}
     }catch(e){it.err=1; it.info='illisible : '+(e&&e.message||e);}
     bkd();}
 }
+// un fichier = plusieurs morceaux : une ligne par morceau (titres modifiables), « ne pas découper » pour revenir en arrière
+function bulkSplit(it,parts,fmt){const gid=uid(), at=BULK.items.indexOf(it); BULK.grp=BULK.grp||{}; BULK.grp[gid]={...it};
+  const kids=parts.map((x,j)=>({id:uid(),f:it.f,kind:'txt',fmt:'Recueil',grp:gid,first:j===0,title:x.title||(fileTitle(it.f.name)+' '+(j+1)),text:x.text,mode:'text',info:(j===0?'📚 '+parts.length+' morceaux · ':'')+(x.pages||'morceau '+(j+1))}));
+  BULK.items.splice(at,1,...kids); BULK.qmap=null; bkd();}
 function bulkDraw(){
   const L=BULK.items, opt=it=>it.kind==='pdf'?`<select data-m="${it.id}">${it.txt?`<option value="text"${it.mode==='text'?' selected':''}>Texte (accords)</option>`:''}<option value="sheet"${it.mode==='sheet'?' selected':''}>Partition (image)</option></select>`
     :it.dupId||it.twin?`<select data-m="${it.id}"><option value=""${it.mode?'':' selected'}>${it.twin?'En double : ignorer':'Déjà là : ignorer'}</option><option value="text"${it.mode?' selected':''}>Importer quand même</option></select>`
     :`<span class="lab">${it.fmt||{gp:'Guitar Pro',xml:'MusicXML',txt:'Texte',img:'Partition'}[it.kind]||''}</span>`;
-  $('#bulkList').innerHTML=L.map((it,i)=>`<div class="bkrow${it.err?' err':''}" data-i="${i}"><span class="drag" aria-label="Déplacer">⠿</span><span class="bkn">${i+1}</span><div class="bkt"><input type="text" data-t="${it.id}" value="${esc(it.title)}"${it.err?' disabled':''}><small>${esc(it.f.name)} · ${esc(it.info)}</small></div>${opt(it)}<button class="bkx" data-x="${it.id}" aria-label="Retirer">✕</button></div>`).join('')||'<p class="lab">Ajoute des fichiers.</p>';
+  $('#bulkList').innerHTML=L.map((it,i)=>`<div class="bkrow${it.err?' err':''}" data-i="${i}"><span class="drag" aria-label="Déplacer">⠿</span><span class="bkn">${i+1}</span><div class="bkt"><input type="text" data-t="${it.id}" value="${esc(it.title)}"${it.err?' disabled':''}><small>${esc(it.f.name)} · ${esc(it.info)}${it.first&&it.grp?` · <button class="lnk" data-unsplit="${it.grp}">ne pas découper</button>`:''}</small></div>${opt(it)}<button class="bkx" data-x="${it.id}" aria-label="Retirer">✕</button></div>`).join('')||'<p class="lab">Ajoute des fichiers.</p>';
   const ok=L.filter(x=>!x.err&&x.mode).length; const ns=(BULK.sets||[]).length; $('#bulkN').textContent=L.length?ok+' morceau'+(ok>1?'x':'')+' à importer'+(ns?' · '+ns+' playlist'+(ns>1?'s':''):''):''; $('#bulkGo').disabled=!(ok||ns)||L.some(x=>x.info==='analyse…');
   $('#bulkGo').textContent=ok?'Importer '+ok+' morceau'+(ok>1?'x':''):'Importer';
 }
 dragify($('#bulkList'),'.drag','.bkrow',{onDrop:(el,over,after)=>{const L=BULK.items, a=L[+el.dataset.i], b=L[+over.dataset.i]; if(!a||!b||a===b)return; L.splice(L.indexOf(a),1); let j=L.indexOf(b); if(after)j++; L.splice(j,0,a); bulkDraw();}});
 $('#bulkList').addEventListener('input',e=>{const id=e.target.dataset.t; if(id){const it=BULK.items.find(x=>x.id===id); if(it)it.title=e.target.value;}});
 $('#bulkList').addEventListener('change',e=>{const id=e.target.dataset.m; if(id){const it=BULK.items.find(x=>x.id===id); if(it)it.mode=e.target.value;}});
-$('#bulkList').addEventListener('click',e=>{const b=e.target.closest('[data-x]'); if(!b)return; BULK.items=BULK.items.filter(x=>x.id!==b.dataset.x); bulkDraw();});
+$('#bulkList').addEventListener('click',e=>{const u=e.target.closest('[data-unsplit]'); if(u){const g=u.dataset.unsplit, L=BULK.items, at=L.findIndex(x=>x.grp===g), orig=BULK.grp&&BULK.grp[g]; if(at<0||!orig)return;
+    BULK.items=L.filter(x=>x.grp!==g); const one={...orig,id:uid(),mode:'',info:'analyse…'}; BULK.items.splice(at,0,one); bulkDraw();
+    (async()=>{try{if(one.kind==='pdf'){const t=await pdfText(one.f); one.txt=t.ok?t:null; one.mode=t.ok?'text':'sheet'; one.info=t.pages+' page(s) · un seul morceau';} else {const t=await one.f.text(); one.kind='txt'; one.text=t; one.mode='text'; one.info='un seul morceau';}}catch(err){one.err=1; one.info='illisible';} bulkDraw();})(); return;}
+  const b=e.target.closest('[data-x]'); if(!b)return; BULK.items=BULK.items.filter(x=>x.id!==b.dataset.x); bulkDraw();});
 $('#foreignIn').onclick=()=>{bulkOpen([]); const d=$('#bulkBox .bkhow'); if(d)d.open=true; const f=$('#bulkFile'); f.value=''; f.click();};
 $('#bulkAdd').onclick=()=>{const f=$('#bulkFile'); f.value=''; f.click();};
 $('#bulkFile').onchange=e=>{const fs=[...(e.target.files||[])]; e.target.value=''; if(fs.length)bulkAddFiles(fs);};
@@ -8002,14 +8013,52 @@ $('#gpCreate').onclick=()=>{
   const score=GP.score; if(!score)return; const sel=$('#gpLeadSel'), lead=sel&&+sel.value>=0?GP.tr[+sel.value]:null;
   const tabTr=$$('#gpTracks input[data-ti]:checked').map(c=>GP.tr[+c.dataset.ti]), o=gpBuild(score,lead,tabTr);
   $('#newTitle').value=$('#gpTitle').value.trim()||'Nouveau morceau';
-  const s=newSong(o); modal('#gpBox',false); renderAll(); openViewer([entryOf(s)],0);
+  const s=newSong(o); modal('#gpBox',false); renderAll(); addedSnack(s);
   toast('Importé : '+(o.text?'accords/paroles, ':'')+o.tabs.length+' tablature(s)'+(o.bgrid?', grille basse':''));
 };
+/* ---------- recueils : un gros texte ou un PDF plein de morceaux → un morceau chacun ---------- */
+// ChordPro : {new_song} ou plusieurs {title:}
+function splitCpro(t){t=nlFix(t);
+  let parts=t.split(/^\s*\{\s*(?:new_song|ns)\s*\}\s*$/im).map(x=>x.trim()).filter(Boolean);
+  if(parts.length<2){const L=t.split('\n'), at=[]; L.forEach((l,i)=>{if(/^\s*\{\s*(?:t|title)\s*:/i.test(l))at.push(i);}); if(at.length<2)return null;
+    parts=at.map((a,j)=>L.slice(j?a:0,at[j+1]!=null?at[j+1]:L.length).join('\n').trim());}
+  if(parts.length<2)return null;
+  return parts.map(x=>{const ti=/\{\s*(?:t|title)\s*:\s*([^}]+)\}/i.exec(x), ar=/\{\s*(?:st|subtitle|artist|a)\s*:\s*([^}]+)\}/i.exec(x); return {title:(ar?ar[1].trim()+' - ':'')+(ti?ti[1].trim():''),text:x};});}
+// PDF : une page qui commence par une ligne « titre » ouvre un nouveau morceau, sinon elle continue le précédent
+function splitPages(pages){
+  const junk=l=>/^\s*page\s*\d+(\s*\/\s*\d+)?\s*$|^\s*\d+\s*(\/\s*\d+)?\s*$|ultimate-guitar\.com|tabs\.ultimate/i.test(l);
+  const isTitle=l=>{const t=l.trim(); return !!t&&t.length<=70&&!isChordLine(t)&&!SEC.test(t)&&!/^\[/.test(t)&&!/[,;]$/.test(t)&&!/^(capo|tuning|accordage|intro|tempo)\b/i.test(t)&&!/^[-=_|e]{0,2}[-|]{6,}/.test(t);};
+  const out=[];
+  pages.forEach((pt,pi)=>{const L=String(pt||'').split('\n').filter(l=>!junk(l)); const fi=L.findIndex(l=>l.trim()); if(fi<0)return;
+    let first=L[fi].trim(), rest=L.slice(fi+1), artist='';
+    const ug=/^(.+?)\s+(?:chords|tabs?|bass tabs?|ukulele chords|accords)\s+(?:by|par)\s*(.*)$/i.exec(first); if(ug){first=ug[1].trim(); artist=ug[2].trim();}
+    const last=out[out.length-1], same=last&&first.toLowerCase()===last.t0.toLowerCase();
+    if(last&&(!isTitle(first)||same)){last.lines.push('',...(same?rest:L.slice(fi))); last.p1=pi+1; return;}
+    const ni=rest.findIndex(l=>l.trim()); if(!artist&&ni>=0&&ni<2){const a=rest[ni].trim(); if(a.length<=40&&!isChordLine(a)&&!SEC.test(a)&&!/^\[/.test(a)&&isTitle(a)&&(!rest[ni+1]||!rest[ni+1].trim()||isChordLine(rest[ni+1].trim())||SEC.test(rest[ni+1].trim()))&&/^(par|by|de)\s|^[A-ZÉÈÀÂ]/.test(a)){artist=a.replace(/^(par|by|de)\s+/i,''); rest=rest.slice(ni+1);}}
+    out.push({t0:first,title:(artist?artist+' - ':'')+first,lines:rest,p0:pi+1,p1:pi+1});});
+  return out.map(x=>({title:x.title,text:x.lines.join('\n').replace(/\n{3,}/g,'\n\n').trim(),pages:x.p0===x.p1?'page '+x.p0:'pages '+x.p0+'–'+x.p1})).filter(x=>x.text);}
+// l'ajout reste sur place : un bandeau « ajouté » avec ▶ Scène / ✎ Éditer, et on enchaîne le suivant
+const NEWRUN={n:0,last:null};
+function newDoneShow(list){const d=$('#newDone'); NEWRUN.n+=list.length; NEWRUN.last=list[list.length-1];
+  d.innerHTML=`<b>✓ ${list.length>1?list.length+' morceaux ajoutés':'« '+esc(list[0].q)+' » ajouté'}</b><button class="sm" data-nd="scene">▶ Scène</button><button class="sm" data-nd="ed">✎ Éditer</button><button class="sm" data-nd="fin">✓ Fini</button>${NEWRUN.n>list.length?`<small>${NEWRUN.n} ajoutés depuis l’ouverture</small>`:''}`; d.hidden=false;}
+$('#newDone').onclick=e=>{const b=e.target.closest('[data-nd]'); if(!b)return; const s=NEWRUN.last; if(b.dataset.nd==='fin'){modal('#newBox',false); return;}
+  if(!s)return; modal('#newBox',false); if(b.dataset.nd==='scene'){if(hasBody(s))openViewer([entryOf(s)],0); else toast('Morceau encore vide');} else openEditor(s,null);};
 $('#newPasteOk').onclick=()=>{
   const t=$('#newPasteTxt').value; if(!t.trim()){modal('#newBox',false); const s=newSong(); openEditor(s,null); if(!$('#vtTitre').value)setTimeout(()=>$('#vtTitre').focus(),60); return;}
-  let txt=t; if(!$('#newTitle').value.trim()){const m=/^\s*(.+?)\s+(?:chords|tab|accords)\s+(?:by|par)\s+(.+?)\s*$/im.exec(t); if(m){$('#newTitle').value=m[2].trim()+' - '+m[1].trim(); txt=t.replace(m[0],'').replace(/^\s*\n/,'');}}
-  const s=newSong({text:normText(txt)}); modal('#newBox',false); renderAll(); openViewer([entryOf(s)],0);
+  const parts=splitCpro(t);
+  if(parts){const made=[]; parts.forEach((x,i)=>{$('#newTitle').value=x.title||('Morceau '+(i+1)); made.push(newSong({text:normText(x.text),added:Date.now()+i}));});
+    newDoneShow(made);}
+  else {let txt=t; if(!$('#newTitle').value.trim()){const m=/^\s*(.+?)\s+(?:chords|tab|accords)\s+(?:by|par)\s+(.+?)\s*$/im.exec(t); if(m){$('#newTitle').value=m[2].trim()+' - '+m[1].trim(); txt=t.replace(m[0],'').replace(/^\s*\n/,'');}}
+    if(!$('#newTitle').value.trim()){const f=nlFix(txt).split('\n').map(l=>l.trim()).find(l=>l&&!isChordLine(l)&&!SEC.test(l)&&l.length<=70&&!/^\{/.test(l)); const ti=/\{\s*(?:t|title)\s*:\s*([^}]+)\}/i.exec(txt); if(ti)$('#newTitle').value=ti[1].trim();}
+    newDoneShow([newSong({text:normText(txt)})]);}
+  renderAll(); $('#newPasteTxt').value=''; $('#newTitle').value=''; setTimeout(()=>$('#newTitle').focus(),50);
 };
+// après un import (Guitar Pro, PDF en texte…) : on reste dans la bibliothèque, avec un raccourci
+function addedSnack(s){let el=$('#addedSnack'); if(el)el.remove(); el=document.createElement('div'); el.id='addedSnack';
+  el.innerHTML=`<span>✓ <b>${esc(s.q)}</b> ajouté</span><button class="sm pri" data-a="scene">▶ Scène</button><button class="sm" data-a="ed">✎ Éditer</button><button class="sm" data-a="x" aria-label="Fermer">✕</button>`;
+  document.body.appendChild(el); const t=setTimeout(()=>el.remove(),8000);
+  el.onclick=e=>{const b=e.target.closest('[data-a]'); if(!b)return; clearTimeout(t); el.remove(); if(b.dataset.a==='scene'){if(hasBody(s))openViewer([entryOf(s)],0);} else if(b.dataset.a==='ed')openEditor(s,null);};
+  try{LIBPICK=s.id;}catch(e){}}
 // une page blanche de plus, depuis les annotations
 
 
@@ -8191,7 +8240,7 @@ async function pdfText(f){
     rows.forEach(r=>{r.items.sort((a,b)=>a.x-b.x); let line='';
       r.items.forEach(x=>{const col=Math.max(0,Math.round((x.x-x0)/cw)); if(line.length<col)line=line.padEnd(col); else if(line.length>col&&line&&!/\s$/.test(line)&&!/^\s/.test(x.s))line+=' '; line+=x.s;});
       if(lastY!=null&&lastY-r.y>lastH*2.1)pageOut.push(''); pageOut.push(line.replace(/\s+$/,'')); lastY=r.y; lastH=r.h;});
-    const ind=Math.min(...pageOut.filter(l=>l.trim()).map(l=>l.match(/^ */)[0].length),99); out.push(...pageOut.map(l=>l.slice(Math.min(ind,l.match(/^ */)[0].length))),'');
+    const ind=Math.min(...pageOut.filter(l=>l.trim()).map(l=>l.match(/^ */)[0].length),99), pl=pageOut.map(l=>l.slice(Math.min(ind,l.match(/^ */)[0].length))); out.push(...pl,''); (out.pages=out.pages||[]).push(pl.join('\n'));
   }
   let lines=out.filter(l=>!/^\s*page\s*\d+\s*\/\s*\d+\s*$/i.test(l)&&!/ultimate-guitar\.com|tabs\.ultimate|^\s*\d+\s*\/\s*\d+\s*$/i.test(l));
   // titre « X Chords by » + artiste (en-tête Ultimate Guitar)
@@ -8205,7 +8254,7 @@ async function pdfText(f){
   const text=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
   const p=parseSheet(text), nc=p.lines.filter(x=>x.t==='c').length, nl=p.lines.filter(x=>x.t==='l').length, nx=p.lines.filter(x=>x.t==='x').length;
   const what=[nc>=3?nc+' lignes d\'accords':'',nx>=6?Math.round(nx/6)+' tablature(s)':''].filter(Boolean).join(' et ');
-  return {text,title,artist,ok:text.length>120&&(nc>=3&&nl>=2||nx>=6),nc,nl,nx,what,pages:doc.numPages};
+  return {text,title,artist,ok:text.length>120&&(nc>=3&&nl>=2||nx>=6),nc,nl,nx,what,pages:doc.numPages,pageTexts:out.pages||[]};
 }
 async function pdfToPages(f,onPage,info){
   const L=await loadPdfJs();
