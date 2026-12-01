@@ -1830,7 +1830,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.24.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -8931,7 +8931,7 @@ const VTH={u:[],r:[],last:0};
 function vtHistReset(){VTH.u=[]; VTH.r=[]; VTH.last=0; vtHistUI();}
 function vtHistPush(v,force){const now=Date.now(); if(!force&&now-VTH.last<900&&VTH.u.length)return; VTH.last=force?0:now; if(VTH.u[VTH.u.length-1]===v)return; VTH.u.push(v); if(VTH.u.length>200)VTH.u.shift(); VTH.r=[]; vtHistUI();}
 function vtHistUI(){const u=$('#vtUndo'), r=$('#vtRedo'); if(u){u.disabled=!VTH.u.length; u.classList.toggle('has',!!VTH.u.length); u.textContent='↶'+(VTH.u.length?' '+Math.min(VTH.u.length,99):'');} if(r){r.disabled=!VTH.r.length; r.classList.toggle('has',!!VTH.r.length); r.textContent='↷'+(VTH.r.length?' '+VTH.r.length:'');}}
-function vtHistGo(dir){const ta=$('#vtextArea'), from=dir<0?VTH.u:VTH.r, to=dir<0?VTH.r:VTH.u; if(!from.length){toast(dir<0?'Rien à annuler':'Rien à rétablir'); return;}
+function vtHistGo(dir){if(leOn())leCommit(true); const ta=$('#vtextArea'), from=dir<0?VTH.u:VTH.r, to=dir<0?VTH.r:VTH.u; if(!from.length){toast(dir<0?'Rien à annuler':'Rien à rétablir'); return;}
   to.push(ta.value); const v=from.pop(), top=ta.scrollTop; ta.value=v; ta.scrollTop=top; VTH.last=0; vtAnalyze(); vtHistUI();}
 function vtSetText(t){const ta=$('#vtextArea'), top=ta.scrollTop; if(t!==ta.value)vtHistPush(ta.value,true); ta.value=t; ta.scrollTop=top; vtAnalyze();}
 $('#vtextArea').addEventListener('beforeinput',()=>vtHistPush($('#vtextArea').value,false));
@@ -9397,6 +9397,9 @@ function vtRenderEd(){
   cpDecorate(p,v); if(LE.i>=0&&LE.el)leMount();
 }
 const leOn=()=>LE.i>=0&&!!LE.el;
+function leHold(){const el=LE.el; if(!el||document.activeElement!==el)return; let k=$('#leKeep');
+  if(!k){k=document.createElement('input'); k.id='leKeep'; k.type='text'; k.tabIndex=-1; k.setAttribute('aria-hidden','true'); k.autocomplete='off'; k.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;margin:0'; document.body.appendChild(k);}
+  try{k.focus({preventScroll:true});}catch(e){} setTimeout(()=>{if(document.activeElement===k&&!leOn())k.blur();},400);}
 function leLines(){return $('#vtextArea').value.split('\n');}
 function leKinds(){return analyzeText($('#vtextArea').value).kind;}
 // recale les accords de la ligne d'accords quand la ligne de paroles change entre p et p+del (ins caractères à la place)
@@ -9414,7 +9417,7 @@ function leOpen(i,col){
   el.spellcheck=K[i]==='l'; if(K[i]==='c'){el.setAttribute('autocapitalize','characters'); el.setAttribute('autocorrect','off');}
   el.value=col>core.length&&col<=160&&K[i]==='c'?core.padEnd(col):core; LE.prev=el.value; LE.el=el; leMount();
   el.addEventListener('input',leInput); el.addEventListener('keydown',leKey); el.addEventListener('beforeinput',leBefore);
-  el.addEventListener('blur',()=>setTimeout(()=>{if(LE.el===el&&document.activeElement!==el&&!LE.lp)leCommit();},120));
+  el.addEventListener('blur',()=>setTimeout(()=>{if(LE.el===el&&document.activeElement!==el&&!LE.lp&&!LE.refocus)leCommit();},120));
   // appui long dans la ligne qu'on écrit : la roue s'ouvre sur le mot, puis on reprend l'écriture au même endroit.
   // Au doigt, Android garderait l'appui long pour sa sélection de texte : on gère nous-mêmes le toucher (curseur, défilement, appui long)
   el.addEventListener('contextmenu',e=>e.preventDefault());
@@ -9428,7 +9431,7 @@ function leOpen(i,col){
   el.addEventListener('touchmove',e=>{if(!TT||TT.fired)return; const t=e.touches[0]; if(!TT.moved&&Math.hypot(t.clientX-TT.x,t.clientY-TT.y)>10){TT.moved=true; clearTimeout(TT.t);}
     if(TT.moved){e.preventDefault(); const pv=$('#vtPrev'); pv.scrollTop-=t.clientY-TT.ly; el.scrollLeft-=t.clientX-TT.lx; TT.ly=t.clientY; TT.lx=t.clientX;}},{passive:false});
   el.addEventListener('touchend',e=>{if(!TT)return; clearTimeout(TT.t); const T0=TT; TT=null; if(T0.fired||T0.moved)return; e.preventDefault();
-    const c=leCaretX(el,T0.x); try{el.focus({preventScroll:true}); el.setSelectionRange(c,c);}catch(_){}},{passive:false});
+    const c=leCaretX(el,T0.x); try{if(document.activeElement===el){LE.refocus=true; el.blur(); LE.refocus=false;} el.focus({preventScroll:true}); el.setSelectionRange(c,c);}catch(_){LE.refocus=false;}},{passive:false});
   el.addEventListener('touchcancel',()=>{if(TT){clearTimeout(TT.t); TT=null;}});
   let T=null;  // souris ou stylet : même appui long
   el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return; const x0=e.clientX,y0=e.clientY; clearTimeout(T&&T.t); T={x0,y0,t:setTimeout(()=>{T=null; wheelAt(x0,y0);},450)};});
@@ -9449,17 +9452,22 @@ function leInput(){const el=LE.el; if(!el)return; const o=LE.prev, nv=el.value; 
   L[i]=nv+(LE.mark?' '+LE.mark:'');
   if(LE.kind==='l'&&K[i-1]==='c'){L[i-1]=leShift(L[i-1],p,del,ins); const row=$(`#vtPrev .er[data-i="${i-1}"] .et`); if(row)row.innerHTML=lineHTML({t:'c',s:L[i-1],raw:i-1});}
   LE.prev=nv; leWrite(L);}
-function leCommit(keep){const el=LE.el, i=LE.i; if(!el||i<0)return; LE.el=null; LE.i=-1;
+function leCommit(keep){const el=LE.el, i=LE.i; if(!el||i<0)return; if(keep)leHold(); LE.el=null; LE.i=-1;
   const L=leLines(); if(L[i]!=null){const t=el.value.replace(/\s+$/,''); const nl=t+(LE.mark?' '+LE.mark:''); if(nl!==L[i]){L[i]=nl; leWrite(L);}}
   if(!keep)vtAnalyze(); else vtRenderEd();}
-function leBefore(e){if(e.inputType==='deleteContentBackward'&&LE.el.selectionStart===0&&LE.el.selectionEnd===0){e.preventDefault(); leJoin();}}
+function leBefore(e){const el=LE.el; if(!el)return;
+  if(e.inputType==='deleteContentBackward'&&el.selectionStart===0&&el.selectionEnd===0){e.preventDefault(); leJoin();}
+  else if(e.inputType==='deleteContentForward'&&el.selectionStart===el.value.length&&el.selectionEnd===el.value.length){e.preventDefault(); leJoinNext();}}
+function leJoinNext(){const i=LE.i, L=leLines(), K=leKinds(); if(i<0||i>=L.length-1)return; let j=i+1;
+  if(K[j]==='c'&&K[j+1]==='l'&&LE.kind==='l')j=i+2; leCommit(true); leOpen(j,0); if(leOn())leJoin();}
 function leKey(e){const el=LE.el; if(!el)return;
   if(e.key==='Enter'){e.preventDefault(); leSplit(); return;}
   if(e.key==='Backspace'&&el.selectionStart===0&&el.selectionEnd===0){e.preventDefault(); leJoin(); return;}
+  if(e.key==='Delete'&&el.selectionStart===el.value.length&&el.selectionEnd===el.value.length){e.preventDefault(); leJoinNext(); return;}
   if(e.key==='Escape'){e.preventDefault(); el.blur(); return;}
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault(); const c=el.selectionStart, j=LE.i+(e.key==='ArrowUp'?-1:1); if(j>=0&&j<leLines().length)leOpen(j,c); return;}}
 // ↵ : coupe la ligne au curseur ; les accords d'après le curseur partent avec la fin de la ligne
-function leSplit(){const el=LE.el, i=LE.i, c=el.selectionStart, v=el.value, L=leLines(), K=leKinds(); LE.el=null; LE.i=-1;
+function leSplit(){leHold(); const el=LE.el, i=LE.i, c=el.selectionStart, v=el.value, L=leLines(), K=leKinds(); LE.el=null; LE.i=-1;
   const a=v.slice(0,c).replace(/\s+$/,''), b=v.slice(c).replace(/^\s+/,'').replace(/\s+$/,''), lead=v.slice(c).length-v.slice(c).replace(/^\s+/,'').length;
   let next=i+1;
   if(LE.kind==='l'&&K[i-1]==='c'){const toks=[],re=/\S+/g; let m; while((m=re.exec(L[i-1])))toks.push({s:m[0],c:m.index});
@@ -9469,16 +9477,19 @@ function leSplit(){const el=LE.el, i=LE.i, c=el.selectionStart, v=el.value, L=le
   else {L[i]=a+(LE.mark?' '+LE.mark:''); L.splice(i+1,0,b);}
   leWrite(L); vtAnalyze(); vtRenderEd(); leOpen(next,0);}
 // ⌫ en début de ligne : recolle à la ligne de paroles d'au-dessus (ses accords suivent) ; ligne vide : elle disparaît
-function leJoin(){const el=LE.el, i=LE.i, v=el.value, L=leLines(), K=leKinds(); if(i<=0)return; LE.el=null; LE.i=-1;
+function leJoin(){const el=LE.el, i=LE.i, v=el.value, L=leLines(), K=leKinds(); if(i<=0)return; leHold(); LE.el=null; LE.i=-1;
   const hasC=LE.kind==='l'&&K[i-1]==='c', top=hasC?i-2:i-1; let goto=top, col=0;
-  if(!v.trim()&&!(hasC&&L[i-1].trim())){L.splice(i,1); goto=i-1; col=(L[goto]||'').length;}
+  if(!v.trim()){L.splice(i,1); goto=i-1; col=(L[goto]||'').length;}                                    // ligne vide : elle part (ses accords restent)
+  else if(LE.kind==='c'&&!(L[i-1]||'').trim()){L.splice(i-1,1); goto=i-1; col=0;}                          // accords sous une ligne vide : on remonte
+  else if(LE.kind==='c'){if(K[i-1]!=='c'){LE.el=el; LE.i=i; try{el.focus({preventScroll:true});}catch(e){} return;} const base=L[i-1].replace(/\s+$/,''); L[i-1]=base+' '+v.replace(/^\s+/,''); L.splice(i,1); goto=i-1; col=base.length+1;}
+  else if(hasC&&top>=0&&!(L[top]||'').trim()){L.splice(top,1); goto=i-1; col=0;}                            // ligne vide au-dessus des accords : on la retire
   else if(top>=0&&K[top]==='l'){const base=L[top].replace(/\s+$/,''), sep=base&&v&&!/^\s/.test(v)?' ':'', off=base.length+sep.length;
     let chords=K[top-1]==='c'?L[top-1]:'';
     if(hasC){const re=/\S+/g; let m; while((m=re.exec(L[i-1]))){let x=m.index+off; if(chords.length)x=Math.max(x,chords.length+1); chords=chords.padEnd(x)+m[0];}}
     L[top]=base+sep+v; L.splice(hasC?i-1:i,hasC?2:1); goto=top;
     if(K[top-1]==='c')L[top-1]=chords; else if(chords.trim()){L.splice(top,0,chords); goto=top+1;} col=off;}
   else if(top>=0&&!hasC){const base=L[top].replace(/\s+$/,''); L[top]=base+v; L.splice(i,1); col=base.length;}
-  else {LE.el=el; LE.i=i; return;}
+  else {LE.el=el; LE.i=i; try{el.focus({preventScroll:true});}catch(e){} return;}
   leWrite(L); vtAnalyze(); vtRenderEd(); leOpen(goto,col);}
 // poser un accord au curseur du champ (ligne du bas, roue, accords du morceau)
 function leInsert(n){const el=LE.el, i=LE.i, c=el.selectionStart, K=leKinds(); leCommit(true);
