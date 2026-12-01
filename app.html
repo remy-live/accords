@@ -849,6 +849,7 @@ body.fiche-on main{max-width:none;margin:0 490px 0 0}
 body.inscene #spEmbed{bottom:12px}
 .newbox{width:min(760px,96vw)!important;max-width:none!important}
 #newPaste textarea{width:100%;box-sizing:border-box;font:14px/1.4 ui-monospace,Menlo,monospace}
+.bkcut{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}.bkcutb{background:var(--card,#1c1c21);color:inherit;border-radius:16px;max-width:640px;width:100%;max-height:85vh;display:flex;flex-direction:column;padding:12px;gap:8px}.bkcutl{overflow:auto;display:flex;flex-direction:column}.bkcutl button{display:block;flex:none;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:5px 10px!important;min-height:30px!important;height:auto!important;font:500 14px/1.4 ui-monospace,monospace!important;white-space:pre-wrap;color:inherit;box-shadow:none}.bkcutl button:hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}.bkcutl i{display:block;height:10px}.bkcutl button.cand{font-weight:800!important;color:var(--acc)}
 .lnk{background:none!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}#newDone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#22c55e 14%,transparent);border:1px solid color-mix(in srgb,#22c55e 45%,transparent)}#newDone[hidden]{display:none}#newDone b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#newDone small{width:100%;opacity:.75}
 #addedSnack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2001;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 14px;border-radius:14px;background:#222;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:94vw}#addedSnack b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}#addedSnack button{height:36px}
 #triBox{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#triBox[hidden]{display:none}
@@ -1832,7 +1833,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.25.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.25.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -3462,7 +3463,7 @@ const I18N_EN={"(option, compte Premium)":"(option, Premium account)","(taille e
 Object.assign(I18N_EN,{"👤 Profils": "👤 Profiles", "Qui joue ?": "Who's playing?", "Profils de ce compte": "Profiles on this account", "+ Nouveau profil": "+ New profile", "✓ actuel": "✓ current", "Prénom": "First name", "Code (facultatif)": "Code (optional)", "aucun": "none", "Retirer le code": "Remove the code", "Créer et ouvrir": "Create and open", "Enregistrer": "Save", "Annuler": "Cancel", "Supprimer ce profil": "Delete this profile", "‹ Retour": "‹ Back", "Entrer": "Enter", "Code incorrect": "Wrong code", "Code du profil": "Profile code", "Changer / gérer": "Switch / manage", "+ Ajouter un profil": "+ Add a profile", "Donne un prénom au profil": "Give the profile a name", "Ce prénom existe déjà": "This name already exists", "✓ Profil enregistré": "✓ Profile saved", "Choisis ton profil pour synchroniser.": "Choose your profile to sync.", "Chaque profil a sa bibliothèque, ses playlists et ses réglages. Tous utilisent le même compte cloud.": "Each profile has its own library, playlists and settings. They all use the same cloud account.", "Le nouveau profil démarre avec une bibliothèque vide, sur le même compte cloud. Le code est demandé à chaque ouverture de ce profil.": "The new profile starts with an empty library, on the same cloud account. The code is asked each time this profile is opened.", "Le code est demandé à chaque ouverture de ce profil.": "The code is asked each time this profile is opened."});
 Object.assign(I18N_EN,{"✕ Tout afficher":"✕ Show all","Voir toute la bibliothèque":"Show the whole library"});
 Object.assign(I18N_EN,{"Basse":"Bass","Simplifier":"Simplify"});
-Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","＋ Ajouter":"＋ Add","✓ Fini":"✓ Done","ne pas découper":"don't split","▶ Scène":"▶ Stage","✎ Texte":"✎ Text","Corriger le texte : ouvre l’éditeur sur cette ligne":"Fix the text: opens the editor on this line","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
+Object.assign(I18N_EN,{"✎ Texte brut":"✎ Raw text","＋ Ajouter":"＋ Add","✓ Fini":"✓ Done","ne pas découper":"don't split","↑ recoller au précédent":"↑ join to previous","✂ découper…":"✂ split…","▶ Scène":"▶ Stage","✎ Texte":"✎ Text","Corriger le texte : ouvre l’éditeur sur cette ligne":"Fix the text: opens the editor on this line","✎ Écrire ou modifier les paroles et les accords":"✎ Write or edit lyrics and chords","✎ Paroles":"✎ Lyrics","La grille du bassiste":"The bass player's chart","＋ toucher pour écrire la suite":"＋ tap to write more","Le texte brut, pour coller un morceau entier":"Raw text, to paste a whole song"});
 Object.assign(I18N_EN,{"Accord":"Chord","＋ Insérer ▾":"＋ Insert ▾","＋ Section":"＋ Section","＋ Tablature":"＋ Tab","＋ Batterie":"＋ Drums","Son des accords":"Chord sound","/ basse":"/ bass","toucher = poser":"tap = place","choisis une note":"pick a note","note de basse…":"bass note…","Choisis d’abord une note":"Pick a note first","🔊 Son des accords : touche un accord pour l’entendre":"🔊 Chord sound: tap a chord to hear it","🔇 Son des accords coupé":"🔇 Chord sound off","🔊 Touche encore l’accord pour le changer":"🔊 Tap the chord again to change it","Son des accords : chaque accord touché sonne":"Chord sound: every chord you tap plays"});
 Object.assign(I18N_EN,{"🔄 Venir d'une autre appli":"🔄 Coming from another app","Depuis une autre appli":"From another app","SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip":"SongbookPro, OnSong, OpenSong, OpenLP, ChordPro, zip","PDF, Guitar Pro, ChordPro, images… ou ta bibliothèque SongbookPro, OnSong":"PDF, Guitar Pro, ChordPro, images… or your SongbookPro, OnSong library","PDF, Guitar Pro, MusicXML, texte / ChordPro, photos, et les fichiers d'autres applis. Glisse ⠿ pour changer l'ordre.":"PDF, Guitar Pro, MusicXML, text / ChordPro, photos, and files from other apps. Drag ⠿ to reorder.","Les morceaux déjà dans ta bibliothèque sont repérés et ignorés.":"Songs already in your library are detected and skipped.","Déjà là : ignorer":"Already there: skip","En double : ignorer":"Duplicate: skip","Importer quand même":"Import anyway"});
 Object.assign(I18N_EN,{"🖌 Peindre": "🖌 Paint", "🖌 Peinture : ": "🖌 Painting: ", " · touche les mots ": " · tap the words ", "(un autre accord en bas pour changer)": "(another chord below to switch)", "✕ Fini": "✕ Done"});
@@ -7842,10 +7843,10 @@ function bulkErr(f,msg){BULK.items.push({id:uid(),f,kind:'?',title:fileTitle(f.n
 function bulkPush(f,r,fmt){
   if(!BULK.qmap)BULK.qmap=new Map(S.songs.map(s=>[impKey(s.q),s.id]));
   if(!BULK.seen)BULK.seen=new Map();
-  const title=(r.title||'').trim()||fileTitle(f.name), q=(r.artist&&r.artist.trim()?r.artist.trim()+' - ':'')+title, qk=impKey(q), dup=BULK.qmap.get(qk), twin=!dup&&BULK.seen.get(qk);
+  const title=(r.title||'').trim()||fileTitle(f.name), q=(r.artist&&r.artist.trim()?r.artist.trim()+' - ':'')+title, qk=impKey(q), dup=BULK.qmap.get(qk), tw0=!dup&&BULK.seen.get(qk), sig=impKey(r.text||''), twin=tw0&&tw0.sig===sig?tw0.id:null;
   const it={id:uid(),f,kind:'txt',fmt,title:q,text:r.text||'',mode:dup||twin?'':'text',dupId:dup,twin,meta:{tempo:r.tempo,tags:r.tags,folder:r.folder},
     info:fmt+' · '+(r.text||'').split('\n').filter(x=>x.trim()).length+' lignes'+(dup?' · déjà dans ta bibliothèque':twin?' · en double dans cet import':'')};
-  if(!dup&&!twin)BULK.seen.set(qk,it.id); BULK.items.push(it); return it;
+  if(!dup&&!twin&&!tw0)BULK.seen.set(qk,{id:it.id,sig}); BULK.items.push(it); return it;
 }
 function sbpImport(f,txt){
   const j=JSON.parse(txt.slice(txt.indexOf('{'))), byId={}, fold={};
@@ -7883,6 +7884,7 @@ async function bulkForeign(f){ // true si le fichier vient d'une autre appli et 
   if(f.size>8e6)return false;
   const t=await f.text();
   if(ext==='onsong'){bulkPush(f,onsongParse(t),'OnSong'); return true;}
+  if(ext==='txt'&&!splitCpro(t)){const pl=splitPlain(t); if(pl){const it={id:uid(),f,kind:'txt',title:fileTitle(f.name),mode:'',info:''}; BULK.items.push(it); bulkSplit(it,pl,'Texte'); return true;}}
   const many=splitCpro(t); if(many&&/^(cho|chopro|chordpro|crd|pro|txt|onsong)$/.test(ext)){many.forEach((x,j)=>{const it=bulkPush(f,cproParse(x.text),'ChordPro'); it.info='📚 '+(j+1)+'/'+many.length+' · '+it.info;}); return true;}
   if(/^(cho|chopro|chordpro|crd|pro)$/.test(ext)){bulkPush(f,cproParse(t),'ChordPro'); return true;}
   if((ext==='xml'||!ext)&&/<song[\s>]/.test(t.slice(0,3000))&&!/score-(partwise|timewise)/.test(t.slice(0,3000))){const r=xmlSongParse(t); if(r){bulkPush(f,r,r.fmt); return true;}}
@@ -7906,22 +7908,34 @@ async function bulkAddFiles(fs){
     }catch(e){it.err=1; it.info='illisible : '+(e&&e.message||e);}
     bkd();}
 }
+// ✂ : choisir la ligne où commence le morceau suivant (son titre)
+function bulkCutOpen(id){const L=BULK.items, it=L.find(x=>x.id===id); if(!it)return; let el=$('#bkCut'); if(el)el.remove();
+  el=document.createElement('div'); el.id='bkCut'; el.className='bkcut'; const lines=(it.text||'').split('\n');
+  el.innerHTML=`<div class="bkcutb"><div class="row"><b class="grow">✂ ${esc(it.title)} : touche la ligne qui est le titre du morceau suivant</b><small class="lab" style="width:100%">En orange : les lignes qui ressemblent à un titre.</small><button class="sm" data-cx>✕</button></div><div class="bkcutl">${lines.map((l,k)=>{const x=l.trim(); if(!x)return '<i></i>'; const cand=x.length<=40&&x.split(/\s+/).length<=6&&!isChordLine(x)&&!SEC.test(x)&&!/[.,;:!?…»")]$/.test(x)&&!/^[a-zà-ÿ(\[{]/.test(x)&&!/^capo\b/i.test(x)&&(!(lines[k-1]||'').trim()||!(lines[k+1]||'').trim()); return `<button data-k="${k}"${cand?' class="cand"':''}>${esc(l)}</button>`;}).join('')}</div></div>`;
+  document.body.appendChild(el);
+  el.onclick=e=>{if(e.target===el||e.target.closest('[data-cx]')){el.remove(); return;} const b=e.target.closest('[data-k]'); if(!b)return; const k=+b.dataset.k;
+    const head=lines.slice(0,k).join('\n').trim(), tail=lines.slice(k+1).join('\n').trim(), t=lines[k].trim().replace(/^#\s*/,'');
+    it.text=head; const n0=BULK.items.length, nk=bulkPush(it.f,{title:t,text:tail},'Recueil'); BULK.items.splice(n0,1); nk.grp=it.grp; nk.first=false; L.splice(L.indexOf(it)+1,0,nk);
+    it.info=it.info.replace(/\d+ lignes/,head.split('\n').filter(x=>x.trim()).length+' lignes'); el.remove(); bulkDraw();};}
 // un fichier = plusieurs morceaux : une ligne par morceau (titres modifiables), « ne pas découper » pour revenir en arrière
-function bulkSplit(it,parts,fmt){const gid=uid(), at=BULK.items.indexOf(it); BULK.grp=BULK.grp||{}; BULK.grp[gid]={...it};
-  const kids=parts.map((x,j)=>({id:uid(),f:it.f,kind:'txt',fmt:'Recueil',grp:gid,first:j===0,title:x.title||(fileTitle(it.f.name)+' '+(j+1)),text:x.text,mode:'text',info:(j===0?'📚 '+parts.length+' morceaux · ':'')+(x.pages||'morceau '+(j+1))}));
-  BULK.items.splice(at,1,...kids); BULK.qmap=null; bkd();}
+function bulkSplit(it,parts,fmt){const gid=uid(); BULK.grp=BULK.grp||{}; BULK.grp[gid]={...it}; let at=BULK.items.indexOf(it); if(at>=0)BULK.items.splice(at,1); else at=BULK.items.length;
+  const n0=BULK.items.length; parts.forEach((x,j)=>{const k=bulkPush(it.f,{title:x.title||(fileTitle(it.f.name)+' '+(j+1)),text:x.text},'Recueil'); k.grp=gid; k.first=j===0; k.info=(j===0?'📚 '+parts.length+' morceaux · ':'')+(x.pages?x.pages+' · ':'')+k.info.replace(/^Recueil · /,'');});
+  const kids=BULK.items.splice(n0); BULK.items.splice(at,0,...kids); bkd();}
 function bulkDraw(){
   const L=BULK.items, opt=it=>it.kind==='pdf'?`<select data-m="${it.id}">${it.txt?`<option value="text"${it.mode==='text'?' selected':''}>Texte (accords)</option>`:''}<option value="sheet"${it.mode==='sheet'?' selected':''}>Partition (image)</option></select>`
     :it.dupId||it.twin?`<select data-m="${it.id}"><option value=""${it.mode?'':' selected'}>${it.twin?'En double : ignorer':'Déjà là : ignorer'}</option><option value="text"${it.mode?' selected':''}>Importer quand même</option></select>`
     :`<span class="lab">${it.fmt||{gp:'Guitar Pro',xml:'MusicXML',txt:'Texte',img:'Partition'}[it.kind]||''}</span>`;
-  $('#bulkList').innerHTML=L.map((it,i)=>`<div class="bkrow${it.err?' err':''}" data-i="${i}"><span class="drag" aria-label="Déplacer">⠿</span><span class="bkn">${i+1}</span><div class="bkt"><input type="text" data-t="${it.id}" value="${esc(it.title)}"${it.err?' disabled':''}><small>${esc(it.f.name)} · ${esc(it.info)}${it.first&&it.grp?` · <button class="lnk" data-unsplit="${it.grp}">ne pas découper</button>`:''}</small></div>${opt(it)}<button class="bkx" data-x="${it.id}" aria-label="Retirer">✕</button></div>`).join('')||'<p class="lab">Ajoute des fichiers.</p>';
+  $('#bulkList').innerHTML=L.map((it,i)=>`<div class="bkrow${it.err?' err':''}" data-i="${i}"><span class="drag" aria-label="Déplacer">⠿</span><span class="bkn">${i+1}</span><div class="bkt"><input type="text" data-t="${it.id}" value="${esc(it.title)}"${it.err?' disabled':''}><small>${esc(it.f.name)} · ${esc(it.info)}${it.first&&it.grp?` · <button class="lnk" data-unsplit="${it.grp}">ne pas découper</button>`:''}${it.grp&&!it.first?` · <button class="lnk" data-merge="${it.id}">↑ recoller au précédent</button>`:''}${it.grp&&(it.text||'').split('\n').length>3?` · <button class="lnk" data-cut="${it.id}">✂ découper…</button>`:''}</small></div>${opt(it)}<button class="bkx" data-x="${it.id}" aria-label="Retirer">✕</button></div>`).join('')||'<p class="lab">Ajoute des fichiers.</p>';
   const ok=L.filter(x=>!x.err&&x.mode).length; const ns=(BULK.sets||[]).length; $('#bulkN').textContent=L.length?ok+' morceau'+(ok>1?'x':'')+' à importer'+(ns?' · '+ns+' playlist'+(ns>1?'s':''):''):''; $('#bulkGo').disabled=!(ok||ns)||L.some(x=>x.info==='analyse…');
   $('#bulkGo').textContent=ok?'Importer '+ok+' morceau'+(ok>1?'x':''):'Importer';
 }
 dragify($('#bulkList'),'.drag','.bkrow',{onDrop:(el,over,after)=>{const L=BULK.items, a=L[+el.dataset.i], b=L[+over.dataset.i]; if(!a||!b||a===b)return; L.splice(L.indexOf(a),1); let j=L.indexOf(b); if(after)j++; L.splice(j,0,a); bulkDraw();}});
 $('#bulkList').addEventListener('input',e=>{const id=e.target.dataset.t; if(id){const it=BULK.items.find(x=>x.id===id); if(it)it.title=e.target.value;}});
 $('#bulkList').addEventListener('change',e=>{const id=e.target.dataset.m; if(id){const it=BULK.items.find(x=>x.id===id); if(it)it.mode=e.target.value;}});
-$('#bulkList').addEventListener('click',e=>{const u=e.target.closest('[data-unsplit]'); if(u){const g=u.dataset.unsplit, L=BULK.items, at=L.findIndex(x=>x.grp===g), orig=BULK.grp&&BULK.grp[g]; if(at<0||!orig)return;
+$('#bulkList').addEventListener('click',e=>{const ct=e.target.closest('[data-cut]'); if(ct){bulkCutOpen(ct.dataset.cut); return;}
+  const mg=e.target.closest('[data-merge]'); if(mg){const L=BULK.items, k=L.findIndex(x=>x.id===mg.dataset.merge); const it=L[k], pv=L.slice(0,k).reverse().find(x=>x.grp===it.grp);
+    if(it&&pv){pv.text=(pv.text||'').replace(/\s+$/,'')+'\n'+it.title+'\n\n'+(it.text||''); pv.info=pv.info.replace(/\d+ lignes/,(pv.text.split('\n').filter(x=>x.trim()).length)+' lignes'); if(!pv.mode&&!pv.dupId)pv.mode='text'; L.splice(k,1); bulkDraw();} return;}
+  const u=e.target.closest('[data-unsplit]'); if(u){const g=u.dataset.unsplit, L=BULK.items, at=L.findIndex(x=>x.grp===g), orig=BULK.grp&&BULK.grp[g]; if(at<0||!orig)return;
     BULK.items=L.filter(x=>x.grp!==g); const one={...orig,id:uid(),mode:'',info:'analyse…'}; BULK.items.splice(at,0,one); bulkDraw();
     (async()=>{try{if(one.kind==='pdf'){const t=await pdfText(one.f); one.txt=t.ok?t:null; one.mode=t.ok?'text':'sheet'; one.info=t.pages+' page(s) · un seul morceau';} else {const t=await one.f.text(); one.kind='txt'; one.text=t; one.mode='text'; one.info='un seul morceau';}}catch(err){one.err=1; one.info='illisible';} bulkDraw();})(); return;}
   const b=e.target.closest('[data-x]'); if(!b)return; BULK.items=BULK.items.filter(x=>x.id!==b.dataset.x); bulkDraw();});
@@ -8024,6 +8038,20 @@ function splitCpro(t){t=nlFix(t);
     parts=at.map((a,j)=>L.slice(j?a:0,at[j+1]!=null?at[j+1]:L.length).join('\n').trim());}
   if(parts.length<2)return null;
   return parts.map(x=>{const ti=/\{\s*(?:t|title)\s*:\s*([^}]+)\}/i.exec(x), ar=/\{\s*(?:st|subtitle|artist|a)\s*:\s*([^}]+)\}/i.exec(x); return {title:(ar?ar[1].trim()+' - ':'')+(ti?ti[1].trim():''),text:x};});}
+// texte simple (copie de Word…) : titres numérotés « 12. Titre », ou titre seul sur sa ligne
+function splitPlain(t){
+  const L=nlFix(String(t||'')).split('\n').filter(l=>!/\t\s*\d+\s*$/.test(l)&&!/^\s*(table of contents|table des mati[eè]res|sommaire|index)\s*$/i.test(l));
+  const cut=H=>{const out=[]; H.forEach((h,j)=>{const txt=L.slice(h.i+1,H[j+1]?H[j+1].i:L.length).join('\n').replace(/\n{3,}/g,'\n\n').trim(); if(txt||j<H.length-1)out.push({title:h.t,text:txt});}); return out.length>=3?out:null;};
+  // A. titres numérotés qui se suivent
+  const num=[]; L.forEach((l,i)=>{const m=/^\s*(\d{1,3})[.)]\s+(\S.{0,70}?)\s*$/.exec(l); if(m&&!isChordLine(m[2]))num.push({i,n:+m[1],t:m[2]});});
+  if(num.length>=3&&num.filter((x,j)=>j&&x.n>num[j-1].n).length>=(num.length-1)*.7)return cut(num);
+  // B. une ligne courte, seule entre deux lignes vides, ou suivie d'un capo / d'accords / de deux lignes vides
+  const bl=i=>i<0||i>=L.length||!L[i].trim(), nx=i=>{let j=i+1; while(j<L.length&&!L[j].trim())j++; return j<L.length?L[j].trim():'';};
+  const tl=x=>{x=x.trim().replace(/^#\s*/,''); return x.length>=2&&x.length<=40&&x.split(/\s+/).length<=6&&!isChordLine(x)&&!SEC.test(x)&&!/^[\[{(\/*-]/.test(x)&&!/[.,;:!?…»")]$/.test(x)&&!/^(capo|intro|solo|refrain|couplet|pont|outro|chorus|verse|bridge|riff)\b/i.test(x)&&!/^[a-zà-ÿ]/.test(x)&&!/^https?:|^www\./i.test(x)&&!/^\d+$/.test(x);};
+  const first=L.findIndex(l=>l.trim()), H=[];
+  L.forEach((l,i)=>{if(!tl(l))return; const n=nx(i), capo=/^capo\b/i.test(n);
+    if(i===first||(bl(i-1)&&bl(i+1))||(bl(i+1)&&capo)||/^capo\b/i.test((L[i+1]||'').trim()))H.push({i,t:l.trim().replace(/^#\s*/,'')});});
+  return H.length>=3?cut(H):null;}
 // PDF : une page qui commence par une ligne « titre » ouvre un nouveau morceau, sinon elle continue le précédent
 function splitPages(pages){
   const junk=l=>/^\s*page\s*\d+(\s*\/\s*\d+)?\s*$|^\s*\d+\s*(\/\s*\d+)?\s*$|ultimate-guitar\.com|tabs\.ultimate/i.test(l);
@@ -8045,7 +8073,8 @@ $('#newDone').onclick=e=>{const b=e.target.closest('[data-nd]'); if(!b)return; c
   if(!s)return; modal('#newBox',false); if(b.dataset.nd==='scene'){if(hasBody(s))openViewer([entryOf(s)],0); else toast('Morceau encore vide');} else openEditor(s,null);};
 $('#newPasteOk').onclick=()=>{
   const t=$('#newPasteTxt').value; if(!t.trim()){modal('#newBox',false); const s=newSong(); openEditor(s,null); if(!$('#vtTitre').value)setTimeout(()=>$('#vtTitre').focus(),60); return;}
-  const parts=splitCpro(t);
+  const parts=splitCpro(t), plain=!parts&&t.split('\n').length>60?splitPlain(t):null;
+  if(plain){modal('#newBox',false); bulkOpen([new File([t],($('#newTitle').value.trim()||'Collage')+'.txt',{type:'text/plain'})]); return;}
   if(parts){const made=[]; parts.forEach((x,i)=>{$('#newTitle').value=x.title||('Morceau '+(i+1)); made.push(newSong({text:normText(x.text),added:Date.now()+i}));});
     newDoneShow(made);}
   else {let txt=t; if(!$('#newTitle').value.trim()){const m=/^\s*(.+?)\s+(?:chords|tab|accords)\s+(?:by|par)\s+(.+?)\s*$/im.exec(t); if(m){$('#newTitle').value=m[2].trim()+' - '+m[1].trim(); txt=t.replace(m[0],'').replace(/^\s*\n/,'');}}
