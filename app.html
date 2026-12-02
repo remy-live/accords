@@ -1873,7 +1873,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -11258,6 +11258,12 @@ addEventListener('resize',()=>{if(!$('#lisr').hidden)lisRender(false,true);});
 // en revenant sur l'appli (liseuse rallumée le matin ou le soir) : on récupère tout de suite les changements du cloud
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!Sync.ready||Sync.busy)return; const L=S.syncLast; if(!L||Date.now()-L.at>60000)Sync.run(true);});
 try{if(Sync.remove&&!Sync._rm0)Sync._rm0=Sync.remove;}catch(e){}
+/* profil actif dans le panneau Synchro : un appareil sur le mauvais profil voit 0 morceau */
+function spProfRow(){const all=PROFS.all(); if(all.length<2)return ''; const c=PROFS.cur(), fs=Sync.allFiles||[];
+  const n=id=>{const pre=id?'p_'+id+'__song-':'song-'; return fs.filter(f=>f.name.startsWith(pre)).length;};
+  const mine=n(PROF), oth=all.filter(p=>(p.id||'')!==PROF).map(p=>({p,k:n(p.id||'')})).filter(o=>o.k>0);
+  const hint=fs.length&&!mine&&oth.length?`<br><b style="color:#f59e0b">⚠ Ce profil n’a aucun morceau dans le cloud.</b> ${oth.map(o=>`<button type="button" data-sp="prof" data-id="${esc(o.p.id||'')}">Passer sur ${esc(o.p.emoji||'')} ${esc(o.p.name||'Moi')} (${o.k} morceaux)</button>`).join(' ')}`:'';
+  return `<div class="sprow"><span>Profil</span><div>${esc(c.emoji||'🎸')} <b>${esc(c.name||'Moi')}</b> · ${all.length} profils sur ce compte${hint}</div></div>`;}
 /* ---------- témoin ☁ et panneau Synchro : est-ce enregistré, et où ---------- */
 function syncState(){if(!Sync.ready)return 'off'; if(Sync.busy)return 'busy'; if(Sync.err)return 'err'; if(S.songs.some(x=>x.conf||x.shrink))return 'warn'; if(Sync.pending)return 'pend'; return 'ok';}
 const ago=t=>{if(!t)return 'jamais'; const m=Math.round((Date.now()-t)/60000); return m<1?'à l’instant':m<60?'il y a '+m+' min':new Date(t).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});};
@@ -11273,6 +11279,7 @@ function syncPanelDraw(chk){const L=S.syncLast, st=syncState(), drive=Sync.mode=
   box.innerHTML=`<div class="spst ${st}">${stl}</div>
     ${(()=>{const w=S.songs.filter(x=>x.conf||x.shrink); return w.length?`<div class="spwarn">${w.map(x=>`<button type="button" data-sp="cf" data-id="${x.id}"><b>${esc(x.q||'Sans titre')}</b><small>${x.conf?'modifié sur deux appareils':'texte beaucoup raccourci'}</small><span>Comparer ›</span></button>`).join('')}</div>`:'';})()}
     <div class="sprow"><span>Où</span><div>${where}</div></div>
+    ${spProfRow()}
     ${Sync.ready?`<div class="sprow"><span>Quoi</span><div>Sur cet appareil : <b>${nS}</b> morceau${nS>1?'x':''} · <b>${nL}</b> playlist${nL>1?'s':''}<br>Dans le cloud${L?' (à la dernière synchro)':''} : ${L?`<b>${cS}</b> · <b>${cL}</b> ${same?'✓':'⚠'}`:'pas encore synchronisé'}</div></div>
     <div class="sprow"><span>Quand</span><div>${L?`Dernière synchro <b>${ago(L.at)}</b> depuis ${esc(L.dev||'')}<br>${L.pushed} envoyé${L.pushed>1?'s':''} · ${L.pulled} reçu${L.pulled>1?'s':''} · ${L.fails?'<b style="color:#ef4444">'+L.fails+' erreur(s)</b>':'0 erreur'}`:'jamais'}</div></div>`:''}
     ${chk?`<div class="spchk">${chk}</div>`:''}
@@ -11281,6 +11288,7 @@ function syncPanelDraw(chk){const L=S.syncLast, st=syncState(), drive=Sync.mode=
 $('#syncBtn').onclick=async()=>{modal('#syncPanel',true); syncPanelDraw(); if(Sync.mode==='drive'&&!(S[Sync.prov.id]&&S[Sync.prov.id].email)){await Sync.prov.who(); syncPanelDraw();}};
 $('#syncPanel').addEventListener('click',async e=>{const b=e.target.closest('[data-sp]'); if(!b)return; const a=b.dataset.sp;
   if(a==='run'){await Sync.run(false); syncPanelDraw();}
+  else if(a==='prof'){const pp=PROFS.byId(b.dataset.id||''); if(pp&&pp.pin){modal('#syncPanel',false); profOpen('list');} else profGo(b.dataset.id||'');}
   else if(a==='login'){modal('#syncPanel',false); cloudSwitch(CLOUDS[b.dataset.p]||GD);}
   else if(a==='cf'){modal('#syncPanel',false); const s=songById(b.dataset.id); if(s)hvOpen(s);}
   else if(a==='open'){const u=Sync.prov&&Sync.prov.folderUrl(); if(u)extOpen(u);}
