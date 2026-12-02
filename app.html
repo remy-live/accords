@@ -1870,7 +1870,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.27.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.27.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -10869,14 +10869,15 @@ const GD={tok:null,exp:0,tc:null,ids:{},folder:null,
 $('#gdBtn').onclick=()=>Sync.run(false);
 /* ---------- Dropbox et OneDrive : même principe que Google Drive, un dossier rien qu'à Accords ---------- */
 // identifiants publics des applis (console Dropbox / portail Azure) ; réglage de test : localStorage accords-ccfg
-const CLOUD_IDS={db:'',od:''};
+const CLOUD_IDS={db:'wo1g84bcpaqz2r7',od:''};
 try{const o=JSON.parse(localStorage.getItem('accords-ccfg')||'null'); if(o)Object.assign(CLOUD_IDS,o);}catch(e){}
 const OA={
-  redir(){return APP?'http://127.0.0.1:'+GOOGLE.port:location.origin+location.pathname;},
+  // Microsoft n'accepte une adresse locale que sous le nom « localhost » (port ignoré) ; Dropbox veut l'adresse exacte enregistrée
+  redir(P){return APP?'http://'+(P&&P.id==='od'?'localhost':'127.0.0.1')+':'+GOOGLE.port:location.origin+location.pathname;},
   ver(){const a=new Uint8Array(48); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/[^A-Za-z0-9]/g,'').slice(0,64);},
   form:o=>new URLSearchParams(o).toString(),
   async begin(P){
-    const v=this.ver(), st=uid(), redir=this.redir();
+    const v=this.ver(), st=uid(), redir=this.redir(P);
     const u=P.authUrl+'?'+new URLSearchParams({client_id:P.cid(),redirect_uri:redir,response_type:'code',code_challenge:await SP.challenge(v),code_challenge_method:'S256',state:st,...(P.authExtra||{})});
     if(APP){toast('Connexion à '+P.name+' dans le navigateur…');
       const q=await new Promise(res=>{window.gAuthDone=x=>{window.gAuthDone=null; res(x||'');}; try{window.Android.gAuth(u,GOOGLE.port);}catch(e){res('error='+e.message);}});
