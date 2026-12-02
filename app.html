@@ -1902,7 +1902,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.3</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.4</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -11144,7 +11144,9 @@ const Sync={
       const mdel={songs:{...rdel.songs,...S.del.songs},lists:{...rdel.lists,...S.del.lists}};
       const keep=(kind,o)=>!(mdel[kind][o.id]&&mdel[kind][o.id]>(o.up||0));
       S.songs=S.songs.filter(s=>keep('songs',s)); S.lists=S.lists.filter(l=>keep('lists',l));
-      // morceaux et playlists distants
+      // morceaux et playlists distants : on lit d'avance, 6 à la fois, ceux qu'il faudra ouvrir (premier appareil : 286 morceaux en quelques dizaines de secondes)
+      const pre=new Map(), need=files.filter(f=>{const m=/^(song|list)-(.+)\.json$/.exec(f.name); if(!m)return false; if(f.up==null)return true; const l0=m[1]==='song'?songById(m[2]):listById(m[2]); return !l0||(l0.up||0)!==f.up;});
+      if(need.length>8){let nd=0; await pool(need,6,async f=>{try{pre.set(f.name,await this.read(f.name));}catch(e){} if(++nd%10===0)$('#syncStatus').textContent='Lecture du cloud… '+nd+' / '+need.length;});}
       for(const f of files){
         const m=/^(song|list)-(.+)\.json$/.exec(f.name); if(!m)continue;
         const kind=m[1]==='song'?'songs':'lists', id=m[2];
@@ -11153,7 +11155,7 @@ const Sync={
           const l0=kind==='songs'?songById(id):listById(id);
           if(l0&&(l0.up||0)===f.up){if(kind==='songs'){l0.base=f.up; l0.baseLen=hvLen(l0); delete l0.conf;} continue;}
           if(l0&&(l0.up||0)>f.up&&(kind!=='songs'||l0.base===f.up)){if(kind==='songs'){if(!this.held(l0))await this.pushSong(l0,f.name,put);} else await put(f.name,JSON.stringify(l0)); continue;}}
-        let rem; try{rem=JSON.parse(await this.read(f.name));}catch(e){continue;} if(!keep(kind,{id,up:rem.up})){await this.remove(f.name);continue;}
+        let rem; try{rem=JSON.parse(pre.has(f.name)?pre.get(f.name):await this.read(f.name));}catch(e){continue;} if(!keep(kind,{id,up:rem.up})){await this.remove(f.name);continue;}
         const loc=(kind==='songs'?songById(id):listById(id));
         if(!loc){rem.id=id; if(kind==='songs'){rem.base=rem.up; rem.baseLen=hvLen(rem);} (kind==='songs'?S.songs:S.lists).push(rem); pulled++; changed=true; continue;}
         if(kind==='lists'){if((rem.up||0)>(loc.up||0)){Object.assign(loc,rem,{id}); pulled++; changed=true;} else if((loc.up||0)>(rem.up||0))await put(f.name,JSON.stringify(loc)); continue;}
