@@ -1902,7 +1902,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.3</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -11130,13 +11130,13 @@ const Sync={
       const m=hvMerge(await hvGet(id),rem); if(!m.length&&!names.has(fn)){HV.dirty.delete(id); return;} await hvPut(id,m); if((await this.write(fn,JSON.stringify({up:Date.now(),items:m})))!==false){names.add(fn); HV.dirty.delete(id);}});
     hvSaveDirty();},
   async run(quiet){
-    if(!this.ready)return; if(this.busy&&Date.now()-(this.busyAt||0)<180000)return; this.busy=true; this.busyAt=Date.now(); this.err=null; syncUI(); $('#syncStatus').textContent='Synchronisation…';
-    if(this.mode==='drive'){const P=this.prov, t=await P.token(!quiet); if(!t){$('#syncStatus').textContent=P.name+' : touche « Synchroniser » pour te reconnecter.'; this.busy=false; this.err=P.name+' demande de te reconnecter'; cloudUI(); syncUI(); return;}}
+    if(!this.ready){if(!quiet)toast('Synchro non configurée'); return;} if(this.busy&&Date.now()-(this.busyAt||0)<180000){if(!quiet)toast('Synchro déjà en cours : '+(($('#syncStatus')||{}).textContent||'…')); try{if(!$('#syncPanel').hidden)syncPanelDraw();}catch(e){} return;} this.busy=true; this.busyAt=Date.now(); this.err=null; syncUI(); $('#syncStatus').textContent='Synchronisation…';
+    if(this.mode==='drive'){const P=this.prov; let t=null; try{t=await P.token(!quiet);}catch(e){this.busy=false; this.err=String(e.message||e); syncUI(); if(!quiet)toast('Synchro impossible : '+this.err); return;} if(!t){$('#syncStatus').textContent=P.name+' : touche « Synchroniser » pour te reconnecter.'; this.busy=false; this.err=P.name+' demande de te reconnecter'; cloudUI(); syncUI(); return;}}
     try{
       if(!APP&&this.handle&&(await this.handle.queryPermission({mode:'readwrite'}))!=='granted'){const p=await this.handle.requestPermission({mode:'readwrite'}); if(p!=='granted')throw new Error('refusé');}
       $('#syncStatus').textContent='Lecture du cloud…'; const files=await this.list(), names=new Set(files.map(f=>f.name));
       let wait=false; try{wait=await profSync(this);}catch(e){console.warn('profils',e);}
-      if(wait===true){this.busy=false; $('#syncStatus').textContent='Choisis ton profil pour synchroniser.'; syncUI(); return;}
+      if(wait===true){this.busy=false; $('#syncStatus').textContent='Choisis ton profil pour synchroniser.'; try{modal('#syncPanel',false); modal('#profBox',true);}catch(e){} toast('Choisis d’abord ton profil'); syncUI(); return;}
       let changed=false, pulled=0, pushed=0, fails=0, done=0;
       const put=async(n,t)=>{const ok=(await this.write(n,t))!==false; if(!ok)fails++; else {pushed++; names.add(n);} if(++done%10===0)$('#syncStatus').textContent='Synchronisation… '+done; return ok;}; let conflicts=0; const shrunkIn=[], rmOrig=Sync._rm0||(Sync._rm0=Sync.remove), rm0=rmOrig.bind(this); this.remove=async n=>{names.delete(n); return rm0(n);};
       // suppressions
@@ -11307,7 +11307,7 @@ function syncUI(){const b=$('#syncBtn'); if(!b)return; const st=syncState(), L=S
 setInterval(syncUI,30000);
 function syncPanelDraw(chk){const L=S.syncLast, st=syncState(), drive=Sync.mode==='drive', box=$('#syncPanel .spbody');
   const where=!Sync.ready?'<b>Nulle part ailleurs</b> : seulement sur cet appareil.':drive?`<b>${Sync.prov.name}</b>${S[Sync.prov.id]&&S[Sync.prov.id].email?' de <b>'+esc(S[Sync.prov.id].email)+'</b>':''}<br><span class="sppath">${esc(Sync.prov.where)}</span>`:`<b>Dossier</b> <span class="sppath">${esc(Sync.label||'')}</span>`;
-  const stl={off:'⚪ Pas de synchro',busy:'🔵 Synchronisation en cours…',err:'🔴 Synchro impossible : '+esc(Sync.err||''),pend:'🟠 Des changements attendent d’être envoyés (dans quelques secondes)',warn:'🟠 Des morceaux sont à vérifier avant d’être envoyés',ok:'🟢 Tout est enregistré dans le cloud'}[st];
+  const stl={off:'⚪ Pas de synchro',busy:'🔵 <span class="splive">'+esc(($('#syncStatus')||{}).textContent||'Synchronisation en cours…')+'</span>',err:'🔴 Synchro impossible : '+esc(Sync.err||''),pend:'🟠 Des changements attendent d’être envoyés (dans quelques secondes)',warn:'🟠 Des morceaux sont à vérifier avant d’être envoyés',ok:'🟢 Tout est enregistré dans le cloud'}[st];
   const nS=S.songs.length, nL=S.lists.length, cS=L&&L.songs, cL=L&&L.lists, same=L&&cS===nS&&cL===nL;
   box.innerHTML=`<div class="spst ${st}">${stl}</div>
     ${(()=>{const w=S.songs.filter(x=>x.conf||x.shrink); return w.length?`<div class="spwarn">${w.map(x=>`<button type="button" data-sp="cf" data-id="${x.id}"><b>${esc(x.q||'Sans titre')}</b><small>${x.conf?'modifié sur deux appareils':'texte beaucoup raccourci'}</small><span>Comparer ›</span></button>`).join('')}</div>`:'';})()}
@@ -11319,6 +11319,7 @@ function syncPanelDraw(chk){const L=S.syncLast, st=syncState(), drive=Sync.mode=
     <div class="sprow"><span>Copie du jour</span><div class="lab">${S.lastBackup?`${new Date(S.lastBackup).toLocaleDateString('fr-FR')} · ${esc(S.lastBackupWhere||'')}`:'pas encore'}</div></div>
     <div class="spbtns">${Sync.ready?`<button class="pri" data-sp="run">↻ Synchroniser maintenant</button><button data-sp="check">🔍 Vérifier</button>${drive&&Sync.prov.folderUrl()?'<button data-sp="open">📂 Ouvrir dans '+Sync.prov.name+'</button>':''}`:Object.values(CLOUDS).filter(p=>p.ok()).map((p,i)=>`<button${i?'':' class="pri"'} data-sp="login" data-p="${p.id}">Se connecter : ${p.name}</button>`).join('')}<button data-sp="set">⚙ Réglages</button></div>`;}
 $('#syncBtn').onclick=async()=>{modal('#syncPanel',true); syncPanelDraw(); if(Sync.mode==='drive'&&!(S[Sync.prov.id]&&S[Sync.prov.id].email)){await Sync.prov.who(); syncPanelDraw();}};
+try{new MutationObserver(()=>{const pn=$('#syncPanel'); if(!pn||pn.hidden)return; const l=pn.querySelector('.splive'); if(l&&Sync.busy)l.textContent=$('#syncStatus').textContent; else if(!!l!==!!Sync.busy)syncPanelDraw();}).observe($('#syncStatus'),{childList:true,characterData:true,subtree:true});}catch(e){}
 $('#syncPanel').addEventListener('click',async e=>{const b=e.target.closest('[data-sp]'); if(!b)return; const a=b.dataset.sp;
   if(a==='run'){await Sync.run(false); syncPanelDraw();}
   else if(a==='prof'){const pp=PROFS.byId(b.dataset.id||''); if(pp&&pp.pin){modal('#syncPanel',false); profOpen('list');} else profGo(b.dataset.id||'');}
