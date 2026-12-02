@@ -1902,7 +1902,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.5</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.6</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -11837,7 +11837,8 @@ async function profSync(sy){const has=(sy.allFiles||[]).some(f=>f.name==='profil
   try{await inboxCloudPull(sy);}catch(e){console.warn('reçus',e);}
   profUI();
   // nouvel appareil vide sur un compte qui a plusieurs profils : on demande qui joue
-  try{if(!localStorage.getItem('profChosen')&&PROFS.all().length>1&&!S.songs.length&&!S.lists.length){if($('#profBox').hidden)profOpen('choose'); return true;}}catch(e){}
+  // (on ne bloque plus : on prend le profil actif — le principal sur un appareil neuf — et on le dit ; le bouton profil permet d'en changer)
+  try{if(!localStorage.getItem('profChosen')&&PROFS.all().length>1&&!S.songs.length&&!S.lists.length){localStorage.setItem('profChosen','1'); const c=PROFS.cur(); toast('Profil '+(c.emoji||'')+' '+(c.name||'principal')+' — pour en changer : bouton profil en haut',5000);}}catch(e){}
   return false;}
 function profGo(id){try{localStorage.setItem('profile',id); localStorage.setItem('profChosen','1'); sessionStorage.setItem('pinOk',id);}catch(e){} location.reload();}
 function profUI(){const all=PROFS.all(), c=PROFS.cur(), b=$('#profBtn'); if(!b)return;
