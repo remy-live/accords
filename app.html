@@ -1902,7 +1902,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.6</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.7</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -11866,10 +11866,10 @@ function profDraw(){const box=$('#profBody'), all=PROFS.all(), lock=PV.mode==='l
 $('#profBox').addEventListener('click',async e=>{
   const em=e.target.closest('[data-em]'); if(em){if(PV.mode==='edit')PV.emSet=em.dataset.em; else PV.em=em.dataset.em; $$('#profBody [data-em]').forEach(b=>b.setAttribute('aria-pressed',b===em)); return;}
   const g=e.target.closest('[data-go]'); if(g){const id=g.dataset.go, p=PROFS.byId(id); if(id===PROF&&PV.mode!=='lock'){modal('#profBox',false); return;}
-    if(p&&p.pin&&!(id===PROF&&sessionStorage.getItem('pinOk')===id)){PV.pinFor=id; profDraw(); return;} if(id===PROF){try{sessionStorage.setItem('pinOk',id);}catch(x){} modal('#profBox',false); return;} profGo(id); return;}
+    if(p&&p.pin&&!(id===PROF&&sessionStorage.getItem('pinOk')===id)){PV.pinFor=id; profDraw(); return;} if(id===PROF){try{sessionStorage.setItem('pinOk',id); localStorage.setItem('profChosen','1');}catch(x){} modal('#profBox',false); if(Sync.ready&&!S.songs.length)Sync.run(false); return;} profGo(id); return;}
   const a=e.target.closest('[data-pf]'); if(!a)return; const k=a.dataset.pf;
   if(k==='back'){PV.pinFor=null; if(PV.mode!=='lock'&&PV.mode!=='choose')PV.mode='list'; profDraw();}
-  else if(k==='pinok'){const p=PROFS.byId(PV.pinFor); if(p&&pinHash($('#pfPin').value)===p.pin){if(p.id===PROF){try{sessionStorage.setItem('pinOk',p.id);}catch(x){} modal('#profBox',false);} else profGo(p.id);} else {$('#pfErr').textContent='Code incorrect'; $('#pfPin').value=''; $('#pfPin').focus();}}
+  else if(k==='pinok'){const p=PROFS.byId(PV.pinFor); if(p&&pinHash($('#pfPin').value)===p.pin){if(p.id===PROF){try{sessionStorage.setItem('pinOk',p.id); localStorage.setItem('profChosen','1');}catch(x){} modal('#profBox',false);} else profGo(p.id);} else {$('#pfErr').textContent='Code incorrect'; $('#pfPin').value=''; $('#pfPin').focus();}}
   else if(k==='new'){PV.mode='new'; profDraw();}
   else if(k==='edit'){PV.mode='edit'; PV.emSet=null; profDraw();}
   else if(k==='create'){const n=$('#pfName').value.trim(); if(!n){toast('Donne un prénom au profil'); $('#pfName').focus(); return;}
