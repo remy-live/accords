@@ -2106,7 +2106,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.6</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.7</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5859,10 +5859,10 @@ function renderTab(){
   const cuts=[]; for(let a=0;a<W;){let b=Math.min(W,a+per); if(b<W){let k=b; while(k>a+8&&rows[0][k-1]!=='|')k--; if(k>a+8)b=k;} cuts.push([a,b]); a=b;}
   let html='';
   cuts.forEach(([a,b])=>{
-    const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length, SG=/\d/.test(rows[sel.r][sel.c]||'')?tabNumSpan(sel.r,sel.c):null;
+    const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length, SG0=tabBeat(sel.r,sel.c), SG=SG0.b>SG0.a||/\d/.test(rows[sel.r][sel.c]||'')?SG0:null, WD=[]; for(let q=a;q<b;q++)WD[q]=tabWide(q);
     html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+(hasA?`<div class="tbrow tbannr"><span class="lb"></span>`+[...rows[0].slice(a,b)].map((_,j)=>{const ci=a+j, x=AN[ci]; return x?`<span data-ann="${ci}" class="an"><b>${esc(x.n)}</b>${x.br?`<i>${x.br==='↓'?'brush ↓':x.br==='↑'?'brush ↑':'arpège'}</i>`:''}</span>`:'<span class="ae"></span>';}).join('')+'</div>':'')+
       rows.map((r,ri)=>`<div class="tbrow"><span class="lb">${esc(lb[ri])}</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
-      const dg=/\d/.test(ch), k=ch==='-'?'e':ch==='|'?'bar':dg?'n'+(/\d/.test(r[ci+1]||'')?' nl':'')+(/\d/.test(r[ci-1]||'')?' nr':''):ch==='x'?'n mx':'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
+      const dg=/\d/.test(ch), k=ch==='-'?'e':ch==='|'?'bar':dg?'n'+(/\d/.test(r[ci+1]||'')||(WD[ci]&&!/\d/.test(r[ci-1]||''))?' nl':'')+(/\d/.test(r[ci-1]||'')?' nr':''):ch==='x'?'n mx':'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
       const sg=SG&&ri===sel.r&&ci>=SG.a&&ci<=SG.b, cl=k+(rng?'':(sg?' sel'+(ci===SG.a?' sgl':'')+(ci===SG.b?' sgr':''):ri===sel.r&&ci===sel.c?' sel':(ci===sel.c||(SG&&ci>=SG.a&&ci<=SG.b))?' col':''))+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(AN[ci]&&AN[ci].br&&/\d/.test(ch)?' brc':'')+(tabCtx.playC===ci?' play':'');
       const disp=k==='e'||k==='bar'||k==='t fxsu'||k==='t fxsd'?'':ch==='b'?'⤴':ch==='~'?'∿':ch==='x'?'×':esc(ch);
       return `<span data-r="${ri}" data-c="${ci}" class="${cl}">${disp}</span>`;}).join('')+'</div>').join('')+'</div>';});
@@ -5877,7 +5877,7 @@ $('#tabGrid').onclick=e=>{
   const td=e.target.closest('[data-r]'); if(!td)return; const r=+td.dataset.r, c=+td.dataset.c;
   if(tabCtx.anchor==null&&!e.shiftKey&&tabCtx.rng){tabCtx.rng=null;}
   if(tabCtx.anchor!=null||e.shiftKey){const a=tabCtx.anchor!=null?tabCtx.anchor:tabCtx.sel.c; tabCtx.rng={a:Math.min(a,c),b:Math.max(a,c)}; tabCtx.anchor=null; $('#tabRange').setAttribute('aria-pressed','false');}
-  tabCtx.sel={r,c:/\d/.test(tabCtx.rows[r][c]||'')?tabNumSpan(r,c).a:c}; tabCtx.lastW=null; tabCtx.lastNum=null; renderTab();
+  tabCtx.sel={r,c:tabBeat(r,c).a}; tabCtx.lastW=null; tabCtx.lastNum=null; renderTab();
 };
 const tabState=()=>JSON.stringify({r:tabCtx.rows,c:tabCtx.custom,t:tabCtx.tuning,a:tabCtx.ann});
 function tabRestore(j){const o=JSON.parse(j); tabCtx.rows=o.r; tabCtx.custom=o.c; tabCtx.tuning=o.t; tabCtx.ann=o.a||{}; tabClamp(); tabTuneUI(); renderTab();}
@@ -5887,13 +5887,20 @@ function tabUndo(){const h=tabCtx.hist.pop(); if(!h)return; tabCtx.fut.push(tabS
 function tabRedo(){const f=tabCtx.fut.pop(); if(!f)return; tabCtx.hist.push(tabState()); tabRestore(f);}
 function tabEnsure(w){if(tabCtx.rows[0].length<w+2)tabCtx.rows=tabCtx.rows.map(r=>r.padEnd(w+8,'-'));}
 function tabSet(r,c,ch){tabEnsure(c+1); const row=tabCtx.rows[r]; tabCtx.rows[r]=row.slice(0,c)+ch+row.slice(c+1);}
-function tabMove(dc,dr){const s=tabCtx.sel; const row=tabCtx.rows[s.r]||'';
-  if(dr===0&&dc===1&&/\d/.test(row[s.c]||'')){s.c=tabNumSpan(s.r,s.c).b;}  // sur « 12 », une seule flèche → pour passer au suivant
-  if(dr===0&&dc===-1&&s.c>1&&/\d/.test(row[s.c-1]||'')&&!/\d/.test(row[s.c]||'')){s.c=tabNumSpan(s.r,s.c-1).a+1;}
-  if(dr!==0&&/\d/.test(row[s.c]||''))s.c=tabNumSpan(s.r,s.c).a;  // ↑ ↓ : on part du début du nombre (le 1 de 12)
-  else if(dr!==0){const L=tabCtx.lastNum; if(L&&L.r===s.r&&s.c===L.b+1&&/\d/.test(row[L.a]||''))s.c=L.a;}  // juste après avoir tapé 12 : la corde voisine se cale sous le 1
-  s.c=Math.max(0,s.c+dc); s.r=Math.min(tabCtx.rows.length-1,Math.max(0,s.r+dr));
-  if(dr!==0&&/\d/.test(tabCtx.rows[s.r][s.c]||''))s.c=tabNumSpan(s.r,s.c).a;
+// un « temps » : une colonne où une corde a un nombre à deux chiffres occupe deux cases pour toutes les cordes
+function tabWide(c){return c>=0&&tabCtx.rows.some(r=>/\d/.test(r[c]||'')&&/\d/.test(r[c+1]||'')&&!/\d/.test(r[c-1]||''));}
+function tabBeat(r,c){const row=tabCtx.rows[r]||''; if(/\d/.test(row[c]||'')){const sp=tabNumSpan(r,c); return {a:sp.a,b:Math.max(sp.b,tabWide(sp.a)?sp.a+1:sp.a)};}
+  if(c>0&&tabWide(c-1))return {a:c-1,b:c}; return {a:c,b:tabWide(c)?c+1:c};}
+function tabMove(dc,dr){const s=tabCtx.sel, row=tabCtx.rows[s.r]||'';
+  if(dr===0&&dc===1){s.c=tabBeat(s.r,s.c).b+1;}                      // → passe au temps suivant (12 ou 3 sous un 12 = un seul temps)
+  else if(dr===0&&dc===-1){const bt=tabBeat(s.r,s.c); s.c=Math.max(0,bt.a-1); s.c=tabBeat(s.r,s.c).a;}
+  else if(dr===0){s.c+=dc;}
+  else {
+    if(/\d/.test(row[s.c]||''))s.c=tabNumSpan(s.r,s.c).a;  // ↑ ↓ : on part du début du nombre (le 1 de 12)
+    else {const L=tabCtx.lastNum; if(L&&L.r===s.r&&/\d/.test(row[L.a]||'')&&(s.c===L.b+1||s.c===tabBeat(L.r,L.a).b+1))s.c=L.a;}  // juste après avoir tapé une note : la corde voisine se cale dessous
+    s.r=Math.min(tabCtx.rows.length-1,Math.max(0,s.r+dr)); s.c=tabBeat(s.r,s.c).a;
+  }
+  s.c=Math.max(0,s.c);
   tabEnsure(s.c+1);}
 function tabNextDown(two){const s=tabCtx.sel; if(/\d/.test(tabCtx.rows[s.r][s.c]||''))s.c=tabNumSpan(s.r,s.c).a; if(s.r>=tabCtx.rows.length-1){s.r=0; s.c+=two?3:2; tabEnsure(s.c+1);} else {s.r++; if(/\d/.test(tabCtx.rows[s.r][s.c]||''))s.c=tabNumSpan(s.r,s.c).a;}}
 // pavé type téléphone ; « 10+ » ajoute 10 au chiffre suivant ; deux chiffres rapides font aussi 10 à 24
@@ -5931,8 +5938,9 @@ function tabKey(k){
       const L=tabCtx.lastW, join=L&&L.r===s.r&&L.c===s.c-1&&/^[12]$/.test(tabCtx.rows[s.r].slice(tabNumSpan(s.r,s.c-1).a,s.c));
       if(join){tabSet(s.r,s.c,k); tabSepR(s.r,s.c+1);} else s.c=tabWriteNum(s.r,s.c,k);
       tabCtx.lastW=join?null:{r:s.r,c:s.c}; const ns=tabNumSpan(s.r,s.c); tabCtx.lastNum={r:s.r,a:ns.a,b:ns.b};
-    } else tabSet(s.r,s.c,k);
-    if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);}
+      if(tabCtx.step==='right'&&!join&&/^[12]$/.test(k)){s.c++; tabEnsure(s.c+1);}   // après un 1 ou un 2 : on reste juste à côté pour pouvoir taper 12
+      else if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);
+    } else {tabSet(s.r,s.c,k); if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);}}
   renderTab();
 }
 const rngOrCur=()=>tabCtx.rng||{a:tabCtx.sel.c,b:tabCtx.sel.c};
