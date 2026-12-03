@@ -2007,6 +2007,20 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 @media (max-width:999px),(orientation:portrait){#tabBox .tbmes>.tblab{display:none}#tabBox .tbmesg{grid-template-columns:repeat(6,minmax(0,1fr))}#tabBox .tbmesg button{height:40px;font-size:14px}#tabBox .tbmesg small{font-size:8px}}
 .tbrow span.rpe{background:linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
 .tbrow span.rp{background:radial-gradient(circle,#e4e4e7 0 3px,transparent 3.5px) center/100% 100% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+
+/* panneau : ordre d'usage (flèches avant les mesures), boutons de mesure compacts */
+#tabBox .tbpad>.tbseg{order:0}#tabBox .tbpad>.tbfret,#tabBox .tbpad>.tbnum,#tabBox .tbpad>.tbmove,#tabBox .tbpad>.tbacc{order:1}
+#tabBox .tbpad>.tbnav{order:2}#tabBox .tbpad>.tbjeu{order:3}#tabBox .tbpad>.tbstp{order:4}#tabBox .tbpad>.tbmes{order:5}#tabBox .tbpad>.tbed{order:6}#tabBox .tbpad>.tbtun{order:7}
+#tabBox .tbmesg{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#tabBox .tbmesg button{height:34px;font-size:14px;flex-direction:row;gap:4px}
+#tabBox .tbmesg button small{display:none}
+#tabBox .tbmesg .tbmktog{font-family:Georgia,serif;color:#d8b4fe;font-size:13px}
+#tabBox .tbmesg .tbmktog small{display:inline;font:700 9.5px system-ui;color:#d8b4fe}
+#tabBox .tbmk{grid-template-columns:repeat(6,minmax(0,1fr))}#tabBox .tbmk[hidden]{display:none}
+#tabBox .tbmk button{height:32px;font-size:13px}
+#tabBox .tbnavrow button{height:44px}
+@media (max-width:999px),(orientation:portrait){#tabBox .tbmesg{grid-template-columns:repeat(5,minmax(0,1fr))}#tabBox .tbmk{grid-template-columns:repeat(6,minmax(0,1fr))}#tabBox .tbmesg button{height:32px}}
+#tabBox .tbpad>.tbtunchip{order:8}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2120,7 +2134,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.32.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.32.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2315,11 +2329,11 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
         <button id="tabAccIns" class="tbins"></button></section>
       <section class="tbsec tbjeu"><span class="tblab tbvi">Effets · ou appui long sur un chiffre</span><div class="tbtech" id="tabTech"></div></section>
       <section class="tbsec tbmes"><span class="tblab tbte">Mesures, reprises et repères</span>
-        <div class="tbmesg" id="tabBars"><button data-bar="|" title="Barre de mesure">|<small>mesure</small></button><button data-bar="||" title="Double barre">‖<small>double</small></button><button data-bar="|:" title="Début de reprise">|:<small>début reprise</small></button><button data-bar=":|" title="Fin de reprise">:|<small>fin reprise</small></button></div>
+        <div class="tbmesg" id="tabBars"><button data-bar="|" title="Barre de mesure">|<small>mesure</small></button><button data-bar="||" title="Double barre">‖<small>double</small></button><button data-bar="|:" title="Début de reprise">|:<small>début reprise</small></button><button data-bar=":|" title="Fin de reprise">:|<small>fin reprise</small></button><button id="tabMkTog" class="tbmktog" title="Repères : segno, coda, D.S., D.C., fois…">§⊕<small>▾</small></button></div>
         <div class="tbmesg tbmk" id="tabMarks"><button data-mk="§" title="Segno">§<small>segno</small></button><button data-mk="⊕" title="Coda">⊕<small>coda</small></button><button data-mk="D.S.al⊕" title="Dal segno al coda">D.S.<small>al coda</small></button><button data-mk="D.C." title="Da capo">D.C.<small>da capo</small></button><button data-mk="D.C.alFine" title="Da capo al fine">D.C.<small>al fine</small></button><button data-mk="Fine" title="Fin">Fine<small>fin</small></button><button data-mk="1." title="1re fois">1.<small>1re fois</small></button><button data-mk="2." title="2e fois">2.<small>2e fois</small></button><button data-mk="x2" title="À jouer 2 fois">×2<small>2 fois</small></button><button data-mk="x3" title="À jouer 3 fois">×3<small>3 fois</small></button><button data-mk="x4" title="À jouer 4 fois">×4<small>4 fois</small></button><button data-mk="" title="Retirer le repère de la colonne">✕<small>retirer</small></button></div></section>
       <section class="tbsec tbnav" data-for="manche accords"><span class="tblab">Se déplacer</span><div class="tbnavrow" id="tabNav"></div></section>
       <section class="tbsec tbstp"><span class="tblab">Après une note, le curseur…</span>
-        <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down">↓ corde suivante</button><button data-v="stay">● reste</button></span></section>
+        <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down" title="Corde suivante (accord)">↓ corde</button><button data-v="stay">● reste</button></span></section>
       <section class="tbsec tbed"><span class="tblab">Édition</span>
         <div class="tbtools">
           <button id="tabRange">Sélection</button><button id="tabCopy">Copier</button><button id="tabPaste">Coller</button><button id="tabDupl">Dupliquer</button><button id="tabErase">Effacer</button>
@@ -6179,7 +6193,9 @@ function tabBarIns(kind){const c=tabCtx.sel.c, n=kind.length; tabSnap();
   tabCtx.sel.c=c+n; tabEnsure(c+n+1); renderTab();}
 function tabMarkSet(m){const c=tabCtx.sel.c; tabSnap(); const x=tabCtx.ann[c]||{n:'',br:''};
   if(!m||x.m===m){delete x.m;} else x.m=m; if(!x.n&&!x.m)delete tabCtx.ann[c]; else tabCtx.ann[c]=x; renderTab();}
-$('#tabBars').onclick=e=>{const b=e.target.closest('[data-bar]'); if(b)tabBarIns(b.dataset.bar);};
+$('#tabBars').onclick=e=>{if(e.target.closest('#tabMkTog')){S.tabMkOpen=!S.tabMkOpen; save(); tabMkUI(); return;} const b=e.target.closest('[data-bar]'); if(b)tabBarIns(b.dataset.bar);};
+function tabMkUI(){const o=!!S.tabMkOpen; $('#tabMarks').hidden=!o; $('#tabMkTog small').textContent=o?'▴':'▾'; $('#tabMkTog').setAttribute('aria-pressed',o);}
+tabMkUI();
 $('#tabMarks').onclick=e=>{const b=e.target.closest('[data-mk]'); if(b)tabMarkSet(b.dataset.mk);};
 function tabStepUI(){$$('#tabStep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tabCtx.step));}
 $$('#tabStep button').forEach(b=>b.onclick=()=>{tabCtx.step=b.dataset.v; tabStepUI();});
