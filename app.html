@@ -1993,6 +1993,20 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 .tbrow span.sel.sgl:not(.sgr){border-radius:7px 0 0 7px;box-shadow:inset 2px 0 0 var(--hl,#fb923c),inset 0 2px 0 var(--hl,#fb923c),inset 0 -2px 0 var(--hl,#fb923c)}
 .tbrow span.sel.sgr:not(.sgl){border-radius:0 7px 7px 0;box-shadow:inset -2px 0 0 var(--hl,#fb923c),inset 0 2px 0 var(--hl,#fb923c),inset 0 -2px 0 var(--hl,#fb923c)}
 .tbrow span.sel.sgl.sgr{outline:2px solid var(--hl,#fb923c);outline-offset:-2px;border-radius:7px}
+
+/* mesures, reprises, repères */
+#tabBox .tblab.tbte{color:#2dd4bf}
+#tabBox .tbmesg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tabBox .tbmesg button{height:44px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font:800 16px ui-monospace,monospace;color:#e4e4e7}
+#tabBox .tbmesg small{font:700 9px system-ui;color:#a1a1aa;white-space:nowrap}
+#tabBox .tbmk button{color:#d8b4fe;background:rgba(216,180,254,.08);border-color:rgba(216,180,254,.3);font-family:Georgia,serif;font-size:15px}
+#tabBox .tbmk button small{color:#d8b4fe}
+.tbrow span.rp{background:radial-gradient(circle,#d4d4d8 0 2.6px,transparent 3px) center/100% 100% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbannr span.an em{position:absolute;left:0;bottom:calc(var(--ch)*.42);font:italic 800 calc(var(--ch)*.48) Georgia,serif;color:#d8b4fe;white-space:nowrap}
+.tbannr span.an b+em{left:auto;right:auto;transform:translateX(calc(var(--cw)*1.6))}
+@media (max-width:999px),(orientation:portrait){#tabBox .tbmes>.tblab{display:none}#tabBox .tbmesg{grid-template-columns:repeat(6,minmax(0,1fr))}#tabBox .tbmesg button{height:40px;font-size:14px}#tabBox .tbmesg small{font-size:8px}}
+.tbrow span.rpe{background:linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow span.rp{background:radial-gradient(circle,#e4e4e7 0 3px,transparent 3.5px) center/100% 100% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2106,7 +2120,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.8</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.32.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2300,6 +2314,9 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
         <span class="tblab tbvi">Jouer l’accord</span><div class="tbbrush" id="tabBrush"><button data-b="">▮<small>plaqué</small></button><button data-b="↓">⇣<small>brush ↓</small></button><button data-b="↑">⇡<small>brush ↑</small></button><button data-b="⋰">⋰<small>arpège</small></button></div>
         <button id="tabAccIns" class="tbins"></button></section>
       <section class="tbsec tbjeu"><span class="tblab tbvi">Effets · ou appui long sur un chiffre</span><div class="tbtech" id="tabTech"></div></section>
+      <section class="tbsec tbmes"><span class="tblab tbte">Mesures, reprises et repères</span>
+        <div class="tbmesg" id="tabBars"><button data-bar="|" title="Barre de mesure">|<small>mesure</small></button><button data-bar="||" title="Double barre">‖<small>double</small></button><button data-bar="|:" title="Début de reprise">|:<small>début reprise</small></button><button data-bar=":|" title="Fin de reprise">:|<small>fin reprise</small></button></div>
+        <div class="tbmesg tbmk" id="tabMarks"><button data-mk="§" title="Segno">§<small>segno</small></button><button data-mk="⊕" title="Coda">⊕<small>coda</small></button><button data-mk="D.S.al⊕" title="Dal segno al coda">D.S.<small>al coda</small></button><button data-mk="D.C." title="Da capo">D.C.<small>da capo</small></button><button data-mk="D.C.alFine" title="Da capo al fine">D.C.<small>al fine</small></button><button data-mk="Fine" title="Fin">Fine<small>fin</small></button><button data-mk="1." title="1re fois">1.<small>1re fois</small></button><button data-mk="2." title="2e fois">2.<small>2e fois</small></button><button data-mk="x2" title="À jouer 2 fois">×2<small>2 fois</small></button><button data-mk="x3" title="À jouer 3 fois">×3<small>3 fois</small></button><button data-mk="x4" title="À jouer 4 fois">×4<small>4 fois</small></button><button data-mk="" title="Retirer le repère de la colonne">✕<small>retirer</small></button></div></section>
       <section class="tbsec tbnav" data-for="manche accords"><span class="tblab">Se déplacer</span><div class="tbnavrow" id="tabNav"></div></section>
       <section class="tbsec tbstp"><span class="tblab">Après une note, le curseur…</span>
         <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down">↓ corde suivante</button><button data-v="stay">● reste</button></span></section>
@@ -5810,7 +5827,7 @@ function openTabEditor(song,idx){
   else if(tb) tu=tuneFromLabels(tb.rows.map(r=>(LBL_RE.exec(r)||[])[1]||'?'));
   else tu={tuning:'std',custom:presetTune('std')};
   const rows=tb?tabLoad(tb.rows):Array(6).fill('-'.repeat(32));
-  tabCtx=newCtx({song,idx,mode:'tab',tuning:tu.tuning,custom:tu.custom,rows,ann:tb&&Array.isArray(tb.ann)?Object.fromEntries(tb.ann.map(x=>[x.c,{n:x.n,br:x.br||''}])):{}});
+  tabCtx=newCtx({song,idx,mode:'tab',tuning:tu.tuning,custom:tu.custom,rows,ann:tb&&Array.isArray(tb.ann)?Object.fromEntries(tb.ann.map(x=>[x.c,{n:x.n||'',br:x.br||'',...(x.m?{m:x.m}:{})}])):{}});
   $('#tabName').value=tb?tb.name||'':''; $('#tabName').disabled=false; $('#tabDelete').hidden=idx<0; tabOpen();
 }
 function openTabEditorRaw(song,rawIdx){ // tablature écrite dans le texte du morceau
@@ -5860,11 +5877,11 @@ function renderTab(){
   let html='';
   cuts.forEach(([a,b])=>{
     const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length, SG0=tabBeat(sel.r,sel.c), SG=SG0.b>SG0.a||/\d/.test(rows[sel.r][sel.c]||'')?SG0:null, WD=[]; for(let q=a;q<b;q++)WD[q]=tabWide(q);
-    html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+(hasA?`<div class="tbrow tbannr"><span class="lb"></span>`+[...rows[0].slice(a,b)].map((_,j)=>{const ci=a+j, x=AN[ci]; return x?`<span data-ann="${ci}" class="an"><b>${esc(x.n)}</b>${x.br?`<i>${x.br==='↓'?'brush ↓':x.br==='↑'?'brush ↑':'arpège'}</i>`:''}</span>`:'<span class="ae"></span>';}).join('')+'</div>':'')+
+    html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+(hasA?`<div class="tbrow tbannr"><span class="lb"></span>`+[...rows[0].slice(a,b)].map((_,j)=>{const ci=a+j, x=AN[ci]; return x?`<span data-ann="${ci}" class="an${x.m&&!x.n?' mko':''}">${x.n?`<b>${esc(x.n)}</b>`:''}${x.m?`<em>${esc(MARK_TXT(x.m))}</em>`:''}${x.br?`<i>${x.br==='↓'?'brush ↓':x.br==='↑'?'brush ↑':'arpège'}</i>`:''}</span>`:'<span class="ae"></span>';}).join('')+'</div>':'')+
       rows.map((r,ri)=>`<div class="tbrow"><span class="lb">${esc(lb[ri])}</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
-      const dg=/\d/.test(ch), k=ch==='-'?'e':ch==='|'?'bar':dg?'n'+(/\d/.test(r[ci+1]||'')||(WD[ci]&&!/\d/.test(r[ci-1]||''))?' nl':'')+(/\d/.test(r[ci-1]||'')?' nr':''):ch==='x'?'n mx':'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
+      const dg=/\d/.test(ch), k=ch==='-'?'e':ch==='|'?'bar':dg?'n'+(/\d/.test(r[ci+1]||'')||(WD[ci]&&!/\d/.test(r[ci-1]||''))?' nl':'')+(/\d/.test(r[ci-1]||'')?' nr':''):ch==='x'?'n mx':ch===':'?(ri===Math.floor(rows.length/2)-1||ri===Math.floor(rows.length/2)?'rp':'rpe'):'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
       const sg=SG&&ri===sel.r&&ci>=SG.a&&ci<=SG.b, cl=k+(rng?'':(sg?' sel'+(ci===SG.a?' sgl':'')+(ci===SG.b?' sgr':''):ri===sel.r&&ci===sel.c?' sel':(ci===sel.c||(SG&&ci>=SG.a&&ci<=SG.b))?' col':''))+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(AN[ci]&&AN[ci].br&&/\d/.test(ch)?' brc':'')+(tabCtx.playC===ci?' play':'');
-      const disp=k==='e'||k==='bar'||k==='t fxsu'||k==='t fxsd'?'':ch==='b'?'⤴':ch==='~'?'∿':ch==='x'?'×':esc(ch);
+      const disp=k==='e'||k==='bar'||k==='t fxsu'||k==='t fxsd'||k==='rp'||k==='rpe'?'':ch==='b'?'⤴':ch==='~'?'∿':ch==='x'?'×':esc(ch);
       return `<span data-r="${ri}" data-c="${ci}" class="${cl}">${disp}</span>`;}).join('')+'</div>').join('')+'</div>';});
   g.innerHTML=html;
   $('#tabInfo').textContent=`corde ${lb[sel.r]} · col. ${sel.c+1}/${rows[0].length}`+(rng?` · sélection ${rng.b-rng.a+1} col.`:'')+(tabCtx.clip?` · copie ${tabCtx.clip[0].length} col.`:'')+(tabCtx.anchor!=null?' · touche la fin de la sélection':'');
@@ -5873,7 +5890,7 @@ function renderTab(){
 }
 $('#tabGrid').onclick=e=>{
   if((V.tabNoClick||0)>Date.now())return;
-  const an=e.target.closest('[data-ann]'); if(an){const c=+an.dataset.ann, x=tabCtx.ann[c]; tabCtx.sel.c=c; if(x){tabCtx.accCh=x.n; tabCtx.accBr=x.br||'';} S.tabMode='accords'; save(); tabModeUI(); renderTab(); return;}
+  const an=e.target.closest('[data-ann]'); if(an){const c=+an.dataset.ann, x=tabCtx.ann[c]; tabCtx.sel.c=c; if(x&&!x.n){renderTab(); return;} if(x){tabCtx.accCh=x.n; tabCtx.accBr=x.br||'';} S.tabMode='accords'; save(); tabModeUI(); renderTab(); return;}
   const td=e.target.closest('[data-r]'); if(!td)return; const r=+td.dataset.r, c=+td.dataset.c;
   if(tabCtx.anchor==null&&!e.shiftKey&&tabCtx.rng){tabCtx.rng=null;}
   if(tabCtx.anchor!=null||e.shiftKey){const a=tabCtx.anchor!=null?tabCtx.anchor:tabCtx.sel.c; tabCtx.rng={a:Math.min(a,c),b:Math.max(a,c)}; tabCtx.anchor=null; $('#tabRange').setAttribute('aria-pressed','false');}
@@ -6011,13 +6028,18 @@ const FXI={h:'<path d="M4,16 Q14,0 24,16" stroke="currentColor" stroke-width="2.
  '( )':'<text x="14" y="17" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="800" font-size="15" fill="currentColor">( )</text>','|':'<line x1="14" y1="2" x2="14" y2="20" stroke="currentColor" stroke-width="3"/>'};
 const TAB_FX={h:{c:'#fb923c',l:'hammer',t:'Hammer-on'},p:{c:'#f9a8d4',l:'pull-off',t:'Pull-off'},'/':{c:'#7dd3fc',l:'glisse ↑',t:'Glissé montant'},'\\':{c:'#7dd3fc',l:'glisse ↓',t:'Glissé descendant'},
  b:{c:'#bef264',l:'bend',t:'Tiré (bend)'},'~':{c:'#c4b5fd',l:'vibrato',t:'Vibrato'},x:{c:'#fca5a5',l:'étouffé',t:'Note étouffée'},'<>':{c:'#fde68a',l:'harmonique',t:'Harmonique'},'( )':{c:'#a1a1aa',l:'fantôme',t:'Note fantôme'},'|':{c:'#d4d4d8',l:'mesure',t:'Barre de mesure'}};
-const TAB_FX_K=['h','p','/','\\','b','~','x','<>','( )','|']; TAB_FX_K.forEach(k=>TAB_FX[k].i=`<svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">${FXI[k]}</svg>`);
+const TAB_FX_K=['h','p','/','\\','b','~','x','<>','( )']; TAB_FX_K.forEach(k=>TAB_FX[k].i=`<svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">${FXI[k]}</svg>`);
 const inRows=(g,i)=>g.r1==null||(i>=g.r1&&i<=g.r2);
 function annShift(at,n){const o={}; for(const [k,v] of Object.entries(tabCtx.ann||{})){const c=+k; if(c<at)o[c]=v; else if(n>0)o[c+n]=v; else if(c>=at-n)o[c+n]=v;} tabCtx.ann=o;}
-function annDetect(lines,a){if(a>0){const l=lines[a-1]||''; if(l.trim()&&isChordLine(l.replace(/[↓↑⋰]/g,' ')))return a-1;} return null;}
-function annParse(line,first){const pre=Math.max(0,String(first||'').indexOf('|')+1), o={}; String(line).replace(/\S+/g,(tok,i)=>{const m=/^(.*?)([↓↑⋰]?)$/.exec(tok), c=i-pre; if(c>=0&&m[1])o[c]={n:m[1],br:m[2]||''}; return tok;}); return o;}
+const MARK_RE=/^(§|⊕|D\.S\.(al⊕|alFine)?|D\.C\.(al⊕|alFine)?|Fine|[1-4]\.|x[2-9])$/;
+function annDetect(lines,a){if(a>0){const l=lines[a-1]||''; if(!l.trim())return null; const toks=l.trim().split(/\s+/), mk=toks.filter(x=>MARK_RE.test(x)), rest=toks.filter(x=>!MARK_RE.test(x)).join(' ');
+  if(mk.length&&!rest)return a-1; if(rest&&isChordLine(rest.replace(/[↓↑⋰]/g,' ')))return a-1;} return null;}
+function annParse(line,first){const pre=Math.max(0,String(first||'').indexOf('|')+1), o={}; let lastC=null;
+  String(line).replace(/\S+/g,(tok,i)=>{let c=Math.max(0,i-pre);
+    if(MARK_RE.test(tok)){if(lastC!=null&&o[lastC]&&!o[lastC].m&&o[lastC].n&&i-pre<=lastC+o[lastC].n.length+2)c=lastC; (o[c]=o[c]||{n:'',br:''}).m=tok; lastC=c; return tok;}
+    const m=/^(.*?)([↓↑⋰]?)$/.exec(tok); if(m[1]){const x=o[c]=o[c]||{n:'',br:''}; x.n=m[1]; x.br=m[2]||''; lastC=c;} return tok;}); return o;}
 function tabAnnLine(){const lb=tabLabels(), pre=Math.max(...lb.map(l=>l.length))+2; let s='';
-  Object.keys(tabCtx.ann||{}).map(Number).sort((x,y)=>x-y).forEach(c=>{const a=tabCtx.ann[c], tok=a.n+(a.br||''); let pos=pre+c; if(s.length&&s.length>=pos)pos=s.length+1; s=s.padEnd(pos,' ')+tok;}); return s.trim()?s:null;}
+  Object.keys(tabCtx.ann||{}).map(Number).sort((x,y)=>x-y).forEach(c=>{const a=tabCtx.ann[c]; [a.n?a.n+(a.br||''):'',a.m||''].filter(Boolean).forEach(tok=>{let pos=pre+c; if(s.length&&s.length>=pos)pos=s.length+1; s=s.padEnd(pos,' ')+tok;});}); return s.trim()?s:null;}
 // écrire un nombre sans le coller à un chiffre voisin (sinon « 12 » suivi de « 2 » se lit 122)
 // un nombre à deux chiffres qui commence en c prend aussi la case c+1 : si une autre corde y commence une note, on décale toute la suite d'une colonne
 function tabRoom2(r,c){const R=tabCtx.rows; if(R[r][c+1]&&R[r][c+1]!=='-'&&!(/\d/.test(R[r][c])&&/\d/.test(R[r][c+1]))||R.some((x,i)=>i!==r&&/\d/.test(x[c+1]||'')&&!/\d/.test(x[c]||''))){tabCtx.rows=R.map(x=>x.slice(0,c+1)+'-'+x.slice(c+1)); annShift(c+1,1);}}
@@ -6149,6 +6171,16 @@ $('#tunCapoDn').onclick=()=>{tabCtx.capo=Math.max(0,(tabCtx.capo||0)-1); tabTune
 $('#tunCapoUp').onclick=()=>{tabCtx.capo=Math.min(12,(tabCtx.capo||0)+1); tabTuneUI();};
 $('#tunPlay').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.resume)actx.resume(); const t0=actx.currentTime+.05; tabCtx.custom.slice().reverse().forEach((cu,k)=>{const s=actx.createBufferSource(); s.buffer=pluckBuf(cu.m+(tabCtx.capo||0)); const g=actx.createGain(); g.gain.value=.3; s.connect(g); g.connect(actx.destination); s.start(t0+k*.35);});}catch(x){toast('Audio indisponible');}};
 
+const MARK_TXT=m=>({'D.S.al⊕':'D.S. al ⊕','D.C.al⊕':'D.C. al ⊕','D.C.alFine':'D.C. al Fine','x2':'×2','x3':'×3','x4':'×4'}[m]||m);
+function tabBarIns(kind){const c=tabCtx.sel.c, n=kind.length; tabSnap();
+  for(let j=0;j<n;j++)tabCtx.rows=tabCtx.rows.map(x=>x.slice(0,c)+'-'+x.slice(c)); annShift(c,n);
+  tabCtx.rows.forEach((_,i)=>{for(let j=0;j<n;j++)tabSet(i,c+j,kind[j]);});
+  if(kind===':|'&&!(tabCtx.ann[c+1]&&tabCtx.ann[c+1].m)){(tabCtx.ann[c+1]=tabCtx.ann[c+1]||{n:'',br:''}).m='x2';}
+  tabCtx.sel.c=c+n; tabEnsure(c+n+1); renderTab();}
+function tabMarkSet(m){const c=tabCtx.sel.c; tabSnap(); const x=tabCtx.ann[c]||{n:'',br:''};
+  if(!m||x.m===m){delete x.m;} else x.m=m; if(!x.n&&!x.m)delete tabCtx.ann[c]; else tabCtx.ann[c]=x; renderTab();}
+$('#tabBars').onclick=e=>{const b=e.target.closest('[data-bar]'); if(b)tabBarIns(b.dataset.bar);};
+$('#tabMarks').onclick=e=>{const b=e.target.closest('[data-mk]'); if(b)tabMarkSet(b.dataset.mk);};
 function tabStepUI(){$$('#tabStep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tabCtx.step));}
 $$('#tabStep button').forEach(b=>b.onclick=()=>{tabCtx.step=b.dataset.v; tabStepUI();});
 $('#tabTuning').onchange=e=>{
@@ -6182,7 +6214,7 @@ $('#tabSave').onclick=()=>{
     ta.value=lines.join('\n'); const st=lines.slice(0,tabCtx.a<0?tabCtx.at:tabCtx.a).reduce((x,l)=>x+l.length+1,0); ta.selectionStart=ta.selectionEnd=st; modal('#tabBox',false); vtAnalyze(); vtCaret(); return;}
   beginEdit(song);
   if(tabCtx.mode==='raw'){const lines=song.text.split('\n'); lines.splice(st0,tabCtx.b-st0+1,...out); song.text=lines.join('\n');}
-  else {const old=tabCtx.idx>=0?song.tabs[tabCtx.idx]:{}; const tb={...old,name:$('#tabName').value.trim(),tuning:tabCtx.tuning,rows}; const an=Object.entries(tabCtx.ann).map(([c,v])=>({c:+c,n:v.n,br:v.br||''})); if(an.length)tb.ann=an; else delete tb.ann;
+  else {const old=tabCtx.idx>=0?song.tabs[tabCtx.idx]:{}; const tb={...old,name:$('#tabName').value.trim(),tuning:tabCtx.tuning,rows}; const an=Object.entries(tabCtx.ann).map(([c,v])=>({c:+c,n:v.n,br:v.br||'',...(v.m?{m:v.m}:{})})); if(an.length)tb.ann=an; else delete tb.ann;
     if(tabCtx.tuning==='custom')tb.custom=tabCtx.custom.map(x=>({n:x.n,m:x.m})); else delete tb.custom;
     if(tabCtx.idx>=0)song.tabs[tabCtx.idx]=tb; else song.tabs.push(tb);}
   afterEdit(song); modal('#tabBox',false);
