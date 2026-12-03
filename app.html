@@ -1823,6 +1823,78 @@ html[data-design=accords] .hero::after{content:"♪";position:absolute;right:190
 @media (max-width:700px){html[data-design=accords] .hero::after{right:-10px}}
 html[data-design=accords] h1,html[data-design=accords] h2,html[data-design=accords] h3{letter-spacing:-.015em}
 html[data-design=accords] .hsearch{border-radius:16px!important}
+
+/* ===== éditeur de tablature (refonte) : sombre comme les autres éditeurs, vraie portée, outils à droite ===== */
+#tabBox{padding:0!important}#tabBox .tbx{width:100vw!important;max-width:100vw!important;margin:0!important;border-radius:0!important;--tb0:var(--s0,#0e0e10);--tb1:var(--s1,#121215);--tb3:var(--s3,#1f1f23);--tbl:#26262b;background:var(--tb0)!important;color:#ececf0;padding:0!important;gap:0!important;display:flex!important;flex-direction:column;height:100dvh!important;overflow:hidden!important;border:0!important}
+#tabBox .tbx button,#tabBox .tbx select,#tabBox .tbx input{background:var(--tb3);color:#ececf0;border:1px solid #33333a;border-radius:10px;font-family:system-ui,sans-serif}
+#tabBox .tbx button[aria-pressed=true]{background:var(--hl,#fb923c);color:var(--onhl,#111);border-color:transparent}
+#tabBox .tbhead{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:8px 12px;border-bottom:1px solid var(--tbl);background:var(--tb1)}
+#tabBox .tbhead button{height:38px;min-height:38px;padding:0 12px;font-size:14px;white-space:nowrap}
+#tabBox .tbhead .close{width:38px;min-width:38px;padding:0;font-size:20px}
+#tabBox .tbname{display:flex;flex-direction:column;flex:0 1 380px;min-width:120px}
+#tabBox .tbname span{font:800 11px system-ui;color:#2dd4bf;letter-spacing:.6px}
+#tabBox .tbname input{height:32px;font-size:16px;font-weight:700;background:transparent;border-color:transparent;padding:0 6px;margin-left:-6px}
+#tabBox .tbname input:focus{border-color:#33333a;background:var(--tb3)}
+#tabBox #tabSave{background:var(--hl,#fb923c);color:var(--onhl,#111);border:0;font-weight:800}
+#tabBox .tbbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0}
+#tabBox .tbleft{min-height:0;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+#tabBox .tbpad{border:0;border-left:1px solid var(--tbl);border-radius:0;background:var(--tb1);padding:10px 12px;overflow-y:auto;display:grid;grid-template-columns:auto 1fr;align-content:start;gap:12px 12px}
+#tabBox .tbsec{display:flex;flex-direction:column;gap:6px;min-width:0}
+#tabBox .tbnum{grid-column:1}#tabBox .tbmove{grid-column:2}#tabBox .tbjeu,#tabBox .tbstp,#tabBox .tbed,#tabBox .tbtun{grid-column:1/-1}
+#tabBox .tblab{font:700 11px/1.2 system-ui;letter-spacing:.6px;text-transform:uppercase;color:#a1a1aa}
+#tabBox .tbpadkeys{display:grid;grid-template-columns:repeat(3,50px);gap:6px}
+#tabBox .tbpadkeys button{height:48px;padding:0;font:800 21px ui-monospace,Menlo,monospace;border-radius:10px}
+#tabBox .tbpadkeys button.del{color:#fca5a5}#tabBox .tbpadkeys button.ten{font-size:15px;color:#7dd3fc}
+#tabBox .tbarrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#tabBox .tbarrows button{height:48px;padding:0;font-size:19px;font-weight:700}#tabBox .tbarrows .sp{visibility:hidden}
+#tabBox .tbtech{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tabBox .tbtech button{height:48px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#7dd3fc;background:#16222b;border-color:#2f4656}
+#tabBox .tbtech b{font:800 17px ui-monospace,monospace}#tabBox .tbtech small{font:600 10px system-ui;color:#9fb6c6}
+#tabBox #tabStep{display:flex;border:1px solid #33333a;border-radius:10px;overflow:hidden}
+#tabBox #tabStep button{flex:1;border:0;border-radius:0;height:38px;font-size:13px;background:var(--tb3)}
+#tabBox #tabStep button[aria-pressed=true]{background:var(--hl,#fb923c);color:var(--onhl,#111)}
+#tabBox .tbtools{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+#tabBox .tbtools button{height:36px;font-size:13px;padding:0 10px}#tabBox .tbtools .tbwide{flex:1 1 100%;height:42px;font-weight:700}
+#tabBox .tbtools .danger{color:#fca5a5;background:#2a1414;border-color:#7f1d1d}
+#tabBox .tbtunrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#tabBox #tabTuning{height:36px;flex:1;min-width:120px;padding:0 8px}
+#tabBox .tbstr{display:flex;align-items:center;gap:6px;font-size:13px;color:#a1a1aa}#tabBox .tbstr b{color:#ececf0}#tabBox .tbstr button{width:32px;height:32px;padding:0}
+#tabBox .tune{display:flex!important;gap:4px;flex-wrap:wrap}#tabBox .tune input{width:42px;height:34px;text-align:center;padding:0;font-weight:700}
+#tabBox .tbinfo{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#tabBox .tbinfo .lab{color:#ececf0;font-weight:600}
+#tabBox .tbhint{font-size:12.5px;color:#8a8a94}#tabBox .tbhint b{color:var(--hl,#fb923c)}
+#tabBox #tabRawTxt{background:var(--tb1);color:#ececf0;border:1px solid #33333a;border-radius:10px;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;min-height:200px}
+/* la portée */
+#tabBox .tabgrid{background:var(--tb1);border:1px solid var(--tbl);border-radius:14px;padding:16px 14px 6px;overflow-x:auto;max-height:none;flex:none}
+.tbsys{display:flex;flex-direction:column;margin:0 0 18px;--tln:#5b5b66}
+.tbrow{display:flex;height:var(--ch);align-items:stretch}
+.tbrow .lb{flex:none;width:var(--lw);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:700 calc(var(--ch)*.4) system-ui;color:#2dd4bf}
+.tbrow span[data-c]{flex:none;width:var(--cw);display:flex;align-items:center;justify-content:center;cursor:pointer;font:800 calc(var(--ch)*.56) ui-monospace,Menlo,monospace;color:#f4f4f5;
+  background:linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat;-webkit-user-select:none;user-select:none}
+.tbrow span.n{background:none;text-shadow:0 0 0 #000}
+.tbrow span.t{background:none;color:#7dd3fc;font-size:calc(var(--ch)*.46);font-style:italic}
+.tbrow span.bar{background:linear-gradient(#a1a1aa,#a1a1aa) center/2px 100% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow:first-of-type span.bar{background:linear-gradient(#a1a1aa,#a1a1aa) center bottom/2px 50% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow:last-of-type span.bar{background:linear-gradient(#a1a1aa,#a1a1aa) center top/2px 50% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow span.col{background-color:rgba(var(--hlrgb,251,146,60),.10)}
+.tbrow span.rng{background-color:rgba(var(--hlrgb,251,146,60),.28)}
+.tbrow span.play{background-color:rgba(45,212,191,.35)}
+.tbrow span.sel{outline:2px solid var(--hl,#fb923c);outline-offset:-2px;border-radius:6px;background-color:rgba(var(--hlrgb,251,146,60),.30);color:#fff}
+.tbrow span[data-c]:hover{background-color:rgba(255,255,255,.06)}
+/* tablette portrait / téléphone : la tab en haut, le pavé en bas */
+@media (max-width:999px),(orientation:portrait){
+  #tabBox .tbbody{display:flex;flex-direction:column}
+  #tabBox .tbleft{flex:1 1 auto;padding:8px 10px}
+  #tabBox .tbpad{border-left:0;border-top:1px solid var(--tbl);flex:none;max-height:min(56dvh,calc(100dvh - 330px));min-height:200px;grid-template-columns:minmax(0,1fr) 58px;gap:7px;padding:8px 10px}
+  #tabBox .tbjeu{grid-row:1;grid-column:1/-1}#tabBox .tbstp{grid-row:2;grid-column:1/-1}
+  #tabBox .tbnum{grid-row:3;grid-column:1}#tabBox .tbmove{grid-row:3;grid-column:2}
+  #tabBox .tbed{grid-row:4}#tabBox .tbtun{grid-row:5}
+  #tabBox .tbpadkeys{grid-template-columns:repeat(3,minmax(0,1fr))}#tabBox .tbpadkeys button{height:42px}
+  #tabBox .tbarrows{grid-template-columns:1fr}#tabBox .tbarrows .sp{display:none}#tabBox .tbarrows button{height:42px}
+  #tabBox .tbtech{grid-template-columns:repeat(8,minmax(0,1fr))}#tabBox .tbtech button{height:40px}#tabBox #tabStep button{height:34px}#tabBox .tbtech small{font-size:8.5px}
+  #tabBox .tbnum>.tblab,#tabBox .tbmove>.tblab,#tabBox .tbjeu>.tblab,#tabBox .tbstp>.tblab{display:none}
+  #tabBox .tbhead{flex-wrap:wrap;padding:6px 8px;gap:6px}#tabBox .tbname{flex:1 1 calc(100% - 50px)}
+  #tabBox .tbhead .grow{display:none}#tabBox #tabSave{margin-left:auto}
+  #tabBox .tbhint{display:none}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -1936,7 +2008,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.29.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.30.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2103,39 +2175,39 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 </div></div>
 
 <!-- ===== Éditeur de tablature ===== -->
-<div id="tabBox" class="modal" hidden><div class="box tabbox">
-  <div class="tbhead">
+<div id="tabBox" class="modal" hidden><div class="box tabbox tbx">
+  <header class="tbhead">
     <button class="close" aria-label="Fermer">‹</button>
     <div class="tbname"><span>TABLATURE</span><input type="text" id="tabName" placeholder="Nom : intro, riff, solo…"></div>
-    <label class="lab">Accordage <select id="tabTuning"></select></label>
-    <span class="tbstr"><button class="sm" id="tabStrDn" aria-label="Une corde de moins">−</button><b id="tabStrN"></b> cordes<button class="sm" id="tabStrUp" aria-label="Une corde de plus">+</button></span>
-    <span class="tune" id="tabTune" title="Note de chaque corde, de l'aiguë à la grave"></span>
     <span class="grow"></span>
     <button id="tabUndo" class="tbic" title="Annuler" aria-label="Annuler">↶</button><button id="tabRedo" class="tbic" title="Rétablir" aria-label="Rétablir">↷</button>
     <button id="tabPlay">▶ Écouter</button>
-    <button class="pri" id="tabSave">Enregistrer</button>
-  </div>
+    <span class="zoomc" data-zt="tab"><button type="button" data-z="-" aria-label="Dézoomer" title="Dézoomer (Ctrl + molette)">−</button><button type="button" data-z="0" title="Taille normale">100 %</button><button type="button" data-z="+" aria-label="Zoomer" title="Zoomer (Ctrl + molette)">＋</button></span>
+    <button class="pri" id="tabSave">✓ Enregistrer</button>
+  </header>
   <div class="tbbody">
     <div class="tbleft">
       <div class="tabgrid" id="tabGrid"></div>
       <div class="tbinfo"><span class="lab" id="tabInfo"></span><span class="tbhint">Touche une case, puis tape le chiffre · <b>1</b> puis <b>2</b> rapidement = 12</span></div>
       <textarea id="tabRawTxt" rows="7" hidden spellcheck="false"></textarea>
     </div>
-    <div class="tbpad">
+    <aside class="tbpad">
       <section class="tbsec tbnum"><span class="tblab">Case</span><div class="tbpadkeys" id="tabKeys"></div></section>
-      <section class="tbsec tbmid">
-        <span class="tblab">Jeu</span><div class="tbtech" id="tabTech"></div>
-        <span class="tblab">Après une note, le curseur…</span>
-        <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down">↓ corde suivante (accord)</button></span>
+      <section class="tbsec tbmove"><span class="tblab">Déplacer</span><div class="tbarrows" id="tabArrows"></div></section>
+      <section class="tbsec tbjeu"><span class="tblab">Jeu</span><div class="tbtech" id="tabTech"></div></section>
+      <section class="tbsec tbstp"><span class="tblab">Après une note, le curseur…</span>
+        <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down">↓ corde suivante</button></span></section>
+      <section class="tbsec tbed"><span class="tblab">Édition</span>
         <div class="tbtools">
+          <button id="tabChordPick" class="tbwide">🎸 Accord plaqué…</button>
           <button id="tabRange">Sélection</button><button id="tabCopy">Copier</button><button id="tabPaste">Coller</button><button id="tabDupl">Dupliquer</button><button id="tabErase">Effacer</button>
-          <button id="tabColIns">+ colonne</button><button id="tabColDel">− colonne</button><button id="tabRaw">Texte</button><button id="tabDelete" class="danger">Supprimer la tab</button>
+          <button id="tabColIns">＋ colonne</button><button id="tabColDel">− colonne</button><button id="tabRaw">Texte</button><button id="tabDelete" class="danger">Supprimer la tab</button>
         </div>
-      </section>
-      <section class="tbsec tbmove"><span class="tblab">Déplacer</span><div class="tbarrows" id="tabArrows"></div>
-        <button id="tabChordPick">Accord plaqué…</button><button id="tabBar" hidden></button>
-        <input type="text" id="tabChord" hidden><button id="tabChordIns" hidden></button></section>
-    </div>
+        <button id="tabBar" hidden></button><input type="text" id="tabChord" hidden><button id="tabChordIns" hidden></button></section>
+      <section class="tbsec tbtun"><span class="tblab">Accordage</span>
+        <div class="tbtunrow"><select id="tabTuning" aria-label="Accordage"></select><span class="tbstr"><button class="sm" id="tabStrDn" aria-label="Une corde de moins">−</button><b id="tabStrN"></b> cordes<button class="sm" id="tabStrUp" aria-label="Une corde de plus">+</button></span></div>
+        <span class="tune" id="tabTune" title="Note de chaque corde, de l'aiguë à la grave"></span></section>
+    </aside>
   </div>
 </div></div>
 
@@ -5645,7 +5717,7 @@ function tabTuneUI(){
 function tabOpen(){
   $('#tabTuning').innerHTML=Object.entries(TUNINGS).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')+'<option value="custom">Personnalisé</option>';
   $('#tabKeys').innerHTML=['7','8','9','4','5','6','1','2','3','10+','0','⌫'].map(k=>`<button data-k="${esc(k)}"${k==='⌫'?' class="del" aria-label="Effacer la case"':k==='10+'?' class="ten" aria-label="Ajouter 10 au chiffre suivant" title="Cases 10 à 19 : touche puis le chiffre"':''}>${esc(k)}</button>`).join('');
-  $('#tabTech').innerHTML=['h','p','/','\\','b','~','x','|'].map(k=>`<button data-k="${esc(k)}" title="${{h:'Hammer-on',p:'Pull-off','/':'Glissé montant','\\':'Glissé descendant',b:'Tiré (bend)','~':'Vibrato',x:'Note étouffée','|':'Barre de mesure'}[k]}">${esc(k)}</button>`).join('');
+  $('#tabTech').innerHTML=['h','p','/','\\','b','~','x','|'].map(k=>`<button data-k="${esc(k)}" title="${{h:'Hammer-on',p:'Pull-off','/':'Glissé montant','\\':'Glissé descendant',b:'Tiré (bend)','~':'Vibrato',x:'Note étouffée','|':'Barre de mesure'}[k]}"><b>${esc(k)}</b><small>${{h:'hammer',p:'pull-off','/':'glisse ↑','\\':'glisse ↓',b:'bend','~':'vibrato',x:'étouffé','|':'mesure'}[k]}</small></button>`).join('');
   $('#tabArrows').innerHTML=['','↑','','←','↓','→'].map(k=>k?`<button data-k="${k}" aria-label="${{'←':'Case précédente','→':'Case suivante','↑':'Corde au-dessus','↓':'Corde en dessous'}[k]}">${k}</button>`:'<span class="sp"></span>').join('');
   $$('#tabKeys button,#tabTech button,#tabArrows button').forEach(b=>b.onclick=()=>tabPad(b.dataset.k));
   $('#tabRawTxt').hidden=true; $('#tabGrid').hidden=false; $('#tabKeys').hidden=false; $('#tabRaw').textContent='Texte';
@@ -5660,18 +5732,19 @@ $('#tabStrUp').onclick=()=>{if(tabCtx.rows.length>=9)return; tabSnap(); const la
   tabCtx.custom.push({n:noteName(m,false,false),m}); tabCtx.rows.push('-'.repeat(tabCtx.rows[0].length)); tabCtx.tuning=matchPreset(tabCtx.custom); tabTuneUI(); renderTab();};
 $('#tabStrDn').onclick=()=>{if(tabCtx.rows.length<=3)return; tabSnap(); tabCtx.custom.pop(); tabCtx.rows.pop(); tabCtx.tuning=matchPreset(tabCtx.custom); tabClamp(); tabTuneUI(); renderTab();};
 function renderTab(){
-  const {rows,sel,rng}=tabCtx, lb=tabLabels(), lw=Math.max(...lb.map(l=>l.length)), W=rows[0].length;
+  const {rows,sel,rng}=tabCtx, lb=tabLabels(), W=rows[0].length;
   const g=$('#tabGrid'); g.classList.add('txt');
-  // largeur d'un caractère, pour couper la tab par blocs de mesures sans défilement de côté
-  let cw=13.2; try{const m=document.createElement('span'); m.className='tabtxt'; m.style.cssText='position:absolute;visibility:hidden'; m.textContent='-'.repeat(50); document.body.appendChild(m); cw=m.getBoundingClientRect().width/50||cw; m.remove();}catch(e){}
-  const per=Math.max(12,Math.floor(((g.clientWidth||900)-40)/cw)-lw-3);
+  const z=S.tabZoom||1, narrow=innerWidth<760, cw=Math.round((narrow?15:21)*z), chh=Math.round((narrow?25:33)*z), lw=Math.round(30*z);
+  // coupe la tab en lignes (systèmes), de préférence sur une barre de mesure, sans défilement de côté
+  const per=Math.max(10,Math.floor(((g.clientWidth||900)-28-lw)/cw));
   const cuts=[]; for(let a=0;a<W;){let b=Math.min(W,a+per); if(b<W){let k=b; while(k>a+8&&rows[0][k-1]!=='|')k--; if(k>a+8)b=k;} cuts.push([a,b]); a=b;}
   let html='';
   cuts.forEach(([a,b])=>{
-    html+='<pre class="tabtxt">'+rows.map((r,ri)=>`<span class="lb">${esc(lb[ri].padEnd(lw))} |</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
-      const cl=(ri===sel.r&&ci===sel.c?'sel':ci===sel.c?'col':'')+(rng&&ci>=rng.a&&ci<=rng.b?' rng':'')+(tabCtx.playC===ci?' play':'');
-      return `<span data-r="${ri}" data-c="${ci}"${cl.trim()?` class="${cl.trim()}"`:''}>${esc(ch)}</span>`;}).join('')).join('\n')+'</pre>';});
-  $('#tabGrid').innerHTML=html;
+    html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+rows.map((r,ri)=>`<div class="tbrow"><span class="lb">${esc(lb[ri])}</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
+      const k=ch==='-'?'e':ch==='|'?'bar':/\d/.test(ch)?'n':'t';
+      const cl=k+(ri===sel.r&&ci===sel.c?' sel':ci===sel.c?' col':'')+(rng&&ci>=rng.a&&ci<=rng.b?' rng':'')+(tabCtx.playC===ci?' play':'');
+      return `<span data-r="${ri}" data-c="${ci}" class="${cl}">${k==='e'||k==='bar'?'':esc(ch)}</span>`;}).join('')+'</div>').join('')+'</div>';});
+  g.innerHTML=html;
   $('#tabInfo').textContent=`corde ${lb[sel.r]} · col. ${sel.c+1}/${rows[0].length}`+(rng?` · sélection ${rng.b-rng.a+1} col.`:'')+(tabCtx.clip?` · copie ${tabCtx.clip[0].length} col.`:'')+(tabCtx.anchor!=null?' · touche la fin de la sélection':'');
   const c=$('#tabGrid .sel'); try{c&&c.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
 }
@@ -9044,12 +9117,12 @@ const vtNarrow=()=>matchMedia('(max-width:760px)').matches, vtFullOn=()=>vtNarro
 /* zoom de l'édition : boutons − 100 % ＋ et Ctrl/⌘ + molette (ou pincer sur le pavé tactile) */
 const ZOOM={min:.6,max:2.2};
 function zoomShow(){const e=S.edZoom||1, g=S.bgZoom||1; try{$('#vtext').style.setProperty('--edz',e);}catch(x){}
-  document.querySelectorAll('.zoomc').forEach(z=>{const v=z.dataset.zt==='bg'?g:e; z.querySelector('[data-z="0"]').textContent=Math.round(v*100)+' %';});}
-function zoomSet(which,v){v=Math.round(Math.max(ZOOM.min,Math.min(ZOOM.max,v))*100)/100; if(which==='bg'){S.bgZoom=v; save(); try{bgDraw();}catch(x){}} else {S.edZoom=v; save();} zoomShow();}
-const zoomCur=w=>w==='bg'?(S.bgZoom||1):(S.edZoom||1);
+  document.querySelectorAll('.zoomc').forEach(z=>{const v=z.dataset.zt==='tab'?(S.tabZoom||1):z.dataset.zt==='bg'?g:e; z.querySelector('[data-z="0"]').textContent=Math.round(v*100)+' %';});}
+function zoomSet(which,v){v=Math.round(Math.max(ZOOM.min,Math.min(ZOOM.max,v))*100)/100; if(which==='tab'){S.tabZoom=v; save(); try{renderTab();}catch(x){}} else if(which==='bg'){S.bgZoom=v; save(); try{bgDraw();}catch(x){}} else {S.edZoom=v; save();} zoomShow();}
+const zoomCur=w=>w==='tab'?(S.tabZoom||1):w==='bg'?(S.bgZoom||1):(S.edZoom||1);
 document.addEventListener('click',e=>{const b=e.target.closest('.zoomc [data-z]'); if(!b)return; const w=b.closest('.zoomc').dataset.zt, d=b.dataset.z;
   zoomSet(w,d==='0'?1:zoomCur(w)*(d==='+'?1.1:1/1.1));});
-document.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return; const w=e.target.closest&&(e.target.closest('#bgMain')?'bg':e.target.closest('#vtPrev,#vtextArea')?'ed':null); if(!w)return;
+document.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return; const w=e.target.closest&&(e.target.closest('#tabGrid')?'tab':e.target.closest('#bgMain')?'bg':e.target.closest('#vtPrev,#vtextArea')?'ed':null); if(!w)return;
   e.preventDefault(); zoomSet(w,zoomCur(w)*Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode===1?20:1)))*.0018));},{passive:false});
 setTimeout(zoomShow,0);
 $('#vtFull').onclick=()=>{const f=!vtFullOn(); if(vtNarrow())S.vtFullPh=f; else S.vtFull=f; save(); $('#vtext').classList.toggle('full',f); $('#vtFull').setAttribute('aria-pressed',f); if(vtNarrow())return;
