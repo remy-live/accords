@@ -2106,7 +2106,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.3</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5877,7 +5877,7 @@ $('#tabGrid').onclick=e=>{
   const td=e.target.closest('[data-r]'); if(!td)return; const r=+td.dataset.r, c=+td.dataset.c;
   if(tabCtx.anchor==null&&!e.shiftKey&&tabCtx.rng){tabCtx.rng=null;}
   if(tabCtx.anchor!=null||e.shiftKey){const a=tabCtx.anchor!=null?tabCtx.anchor:tabCtx.sel.c; tabCtx.rng={a:Math.min(a,c),b:Math.max(a,c)}; tabCtx.anchor=null; $('#tabRange').setAttribute('aria-pressed','false');}
-  tabCtx.sel={r,c}; renderTab();
+  tabCtx.sel={r,c}; tabCtx.lastW=null; renderTab();
 };
 const tabState=()=>JSON.stringify({r:tabCtx.rows,c:tabCtx.custom,t:tabCtx.tuning,a:tabCtx.ann});
 function tabRestore(j){const o=JSON.parse(j); tabCtx.rows=o.r; tabCtx.custom=o.c; tabCtx.tuning=o.t; tabCtx.ann=o.a||{}; tabClamp(); tabTuneUI(); renderTab();}
@@ -5894,31 +5894,38 @@ function tabPad(k){
   if(k==='10+'){tabCtx.oct=!tabCtx.oct; $('#tabKeys [data-k="10+"]').setAttribute('aria-pressed',!!tabCtx.oct); return;}
   if(/^\d+$/.test(k)){let n=+k; if(tabCtx.oct){n+=10; tabCtx.oct=false; $('#tabKeys [data-k="10+"]').setAttribute('aria-pressed','false');}
     if(n<10)return tabKey(String(n));
-    const s=tabCtx.sel, t=String(n); tabSnap(); if(/\d/.test(tabCtx.rows[s.r][s.c])){const sp=tabNumSpan(s.r,s.c); for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;} if(/[^-]/.test(tabCtx.rows[s.r][s.c+1]||'-'))tabInsCol(s.c+1); tabSet(s.r,s.c,t[0]); tabSet(s.r,s.c+1,t[1]); if(tabCtx.step==='right')tabMove(2,0); else if(tabCtx.step==='down')tabNextDown(true); renderTab(); return;}
+    const s=tabCtx.sel, t=String(n); tabSnap(); if(/\d/.test(tabCtx.rows[s.r][s.c])){const sp=tabNumSpan(s.r,s.c); for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;} if(/[^-]/.test(tabCtx.rows[s.r][s.c+1]||'-'))tabInsCol(s.c+1); s.c=tabWriteNum(s.r,s.c,t); tabCtx.lastW=null; if(tabCtx.step==='right')tabMove(2,0); else if(tabCtx.step==='down')tabNextDown(true); renderTab(); return;}
   tabKey(k);
 }
 function tabKey(k){
   const s=tabCtx.sel;
+  if(/^[←→↑↓]$/.test(k))tabCtx.lastW=null;
   if(k==='←')tabMove(-1,0); else if(k==='→')tabMove(1,0); else if(k==='↑')tabMove(0,-1); else if(k==='↓')tabMove(0,1);
   else if(k==='⌫'){tabSnap(); tabSet(s.r,s.c,'-'); if(tabCtx.step==='right'&&s.c>0)tabMove(-1,0);}
   else if(k==='|'){tabSnap(); tabCtx.rows.forEach((_,i)=>tabSet(i,s.c,'|')); tabMove(1,0);}
   else if(/^[0-9]$/.test(k)&&tabCtx.step==='down'){
     // mode accord : on écrit de haut en bas ; deux chiffres rapides = case 10 à 24
     const p=tabCtx.pend; if(p)clearTimeout(p.t);
-    if(p&&p.r===s.r&&p.c===s.c&&Date.now()-p.when<900){tabSet(s.r,s.c+1,k); tabCtx.pend=null; tabNextDown(true);}
-    else {tabSnap(); tabSet(s.r,s.c,k); const pr={r:s.r,c:s.c,when:Date.now()}; pr.t=setTimeout(()=>{if(tabCtx&&tabCtx.pend===pr){tabCtx.pend=null; tabNextDown(false); renderTab();}},900); tabCtx.pend=pr;}
+    if(p&&p.r===s.r&&p.c===s.c&&Date.now()-p.when<900){if(/[^-]/.test(tabCtx.rows[s.r][s.c+1]||'-'))tabInsCol(s.c+1); tabSet(s.r,s.c+1,k); tabSepR(s.r,s.c+2); tabCtx.pend=null; tabNextDown(true);}
+    else {tabSnap(); if(/\d/.test(tabCtx.rows[s.r][s.c])){const sp=tabNumSpan(s.r,s.c); for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;} s.c=tabWriteNum(s.r,s.c,k); const pr={r:s.r,c:s.c,when:Date.now()}; pr.t=setTimeout(()=>{if(tabCtx&&tabCtx.pend===pr){tabCtx.pend=null; tabNextDown(false); renderTab();}},900); tabCtx.pend=pr;}
   }
   else if(/^[0-9]$/.test(k)&&tabCtx.step==='stay'){
     // reste sur place : sur un 1 ou un 2, un chiffre de plus fait 10…29 ; sinon le chiffre remplace le nombre entier
     tabSnap(); const row=tabCtx.rows[s.r];
     if(/\d/.test(row[s.c])){const sp=tabNumSpan(s.r,s.c), cur=row.slice(sp.a,sp.b+1);
-      if(!tabCtx._repl&&(cur==='1'||cur==='2')){if(row[sp.b+1]&&row[sp.b+1]!=='-')tabInsCol(sp.b+1); tabEnsure(sp.b+2); tabSet(s.r,sp.b+1,k);}
-      else {for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); tabSet(s.r,sp.a,k);} s.c=sp.a;}
-    else tabSet(s.r,s.c,k);
+      if(!tabCtx._repl&&(cur==='1'||cur==='2')){if(row[sp.b+1]&&row[sp.b+1]!=='-')tabInsCol(sp.b+1); tabEnsure(sp.b+2); tabSet(s.r,sp.b+1,k); tabSepR(s.r,sp.b+2); s.c=sp.a;}
+      else {for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=tabWriteNum(s.r,sp.a,k);}}
+    else s.c=tabWriteNum(s.r,s.c,k);
   }
   else {tabSnap(); const row=tabCtx.rows[s.r];
-    if(/^[0-9]$/.test(k)&&/\d/.test(row[s.c])){const sp=tabNumSpan(s.r,s.c); if(sp.b>sp.a){for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;}}  // un chiffre tapé sur 23 remplace tout le nombre
-    tabSet(s.r,s.c,k); if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);}
+    if(/^[0-9]$/.test(k)){
+      if(/\d/.test(row[s.c])){const sp=tabNumSpan(s.r,s.c); for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;}  // un chiffre tapé sur 23 remplace tout le nombre
+      // juste après un 1 ou un 2 tapé à gauche : 1 puis 2 = 12 ; sinon les nombres voisins restent séparés
+      const L=tabCtx.lastW, join=L&&L.r===s.r&&L.c===s.c-1&&/^[12]$/.test(tabCtx.rows[s.r].slice(tabNumSpan(s.r,s.c-1).a,s.c));
+      if(join){tabSet(s.r,s.c,k); tabSepR(s.r,s.c+1);} else s.c=tabWriteNum(s.r,s.c,k);
+      tabCtx.lastW=join?null:{r:s.r,c:s.c};
+    } else tabSet(s.r,s.c,k);
+    if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);}
   renderTab();
 }
 const rngOrCur=()=>tabCtx.rng||{a:tabCtx.sel.c,b:tabCtx.sel.c};
@@ -5996,6 +6003,10 @@ function annDetect(lines,a){if(a>0){const l=lines[a-1]||''; if(l.trim()&&isChord
 function annParse(line,first){const pre=Math.max(0,String(first||'').indexOf('|')+1), o={}; String(line).replace(/\S+/g,(tok,i)=>{const m=/^(.*?)([↓↑⋰]?)$/.exec(tok), c=i-pre; if(c>=0&&m[1])o[c]={n:m[1],br:m[2]||''}; return tok;}); return o;}
 function tabAnnLine(){const lb=tabLabels(), pre=Math.max(...lb.map(l=>l.length))+2; let s='';
   Object.keys(tabCtx.ann||{}).map(Number).sort((x,y)=>x-y).forEach(c=>{const a=tabCtx.ann[c], tok=a.n+(a.br||''); let pos=pre+c; if(s.length&&s.length>=pos)pos=s.length+1; s=s.padEnd(pos,' ')+tok;}); return s.trim()?s:null;}
+// écrire un nombre sans le coller à un chiffre voisin (sinon « 12 » suivi de « 2 » se lit 122)
+function tabSepR(r,c){if(/\d/.test(tabCtx.rows[r][c]||''))tabInsCol(c);}
+function tabWriteNum(r,c,str){tabEnsure(c+str.length+1); for(let j=0;j<str.length;j++)tabSet(r,c+j,str[j]); tabSepR(r,c+str.length);
+  if(c>0&&/\d/.test(tabCtx.rows[r][c-1])){tabInsCol(c); c++;} return c;}
 function tabNumSpan(r,c){const row=tabCtx.rows[r]; let a=c,b=c; while(a>0&&/\d/.test(row[a-1]))a--; while(b<row.length-1&&/\d/.test(row[b+1]))b++; return {a,b};}
 function tabInsCol(at){tabCtx.rows=tabCtx.rows.map(x=>x.slice(0,at)+'-'+x.slice(at)); annShift(at,1);}
 function tabEffect(k,r,c){
