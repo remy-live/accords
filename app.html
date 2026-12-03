@@ -1988,6 +1988,11 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 @media (max-width:760px){.tbselbar{max-width:calc(100% - 12px);overflow-x:auto;scrollbar-width:none}.tbselbar .tbsbn{display:none}}
 .tbrow span.nl{justify-content:flex-end;padding-right:1px}.tbrow span.nr{justify-content:flex-start;padding-left:1px}
 #tabBox #tabStep button{padding:0 4px}
+/* curseur sur un nombre à deux chiffres : un seul cadre autour du nombre */
+.tbrow span.sel.sgl:not(.sgr),.tbrow span.sel.sgr:not(.sgl),.tbrow span.sel:not(.sgl):not(.sgr).nl,.tbrow span.sel:not(.sgl):not(.sgr).nr{outline:0}
+.tbrow span.sel.sgl:not(.sgr){border-radius:7px 0 0 7px;box-shadow:inset 2px 0 0 var(--hl,#fb923c),inset 0 2px 0 var(--hl,#fb923c),inset 0 -2px 0 var(--hl,#fb923c)}
+.tbrow span.sel.sgr:not(.sgl){border-radius:0 7px 7px 0;box-shadow:inset -2px 0 0 var(--hl,#fb923c),inset 0 2px 0 var(--hl,#fb923c),inset 0 -2px 0 var(--hl,#fb923c)}
+.tbrow span.sel.sgl.sgr{outline:2px solid var(--hl,#fb923c);outline-offset:-2px;border-radius:7px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2101,7 +2106,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2281,7 +2286,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
   <div class="tbbody">
     <div class="tbleft">
       <div class="tabgrid" id="tabGrid"></div>
-      <div class="tbinfo"><span class="lab" id="tabInfo"></span><span class="tbhint">Touche une case, puis tape le chiffre · <b>1</b> puis <b>2</b> rapidement = 12</span></div>
+      <div class="tbinfo"><span class="lab" id="tabInfo"></span><span class="tbhint">Touche une case, puis tape le chiffre · sur un <b>1</b> ou un <b>2</b>, un chiffre de plus fait <b>10 à 29</b> · glisser = cadre · appui long = effets</span></div>
       <textarea id="tabRawTxt" rows="7" hidden spellcheck="false"></textarea>
     </div>
     <aside class="tbpad" data-mode="manche">
@@ -5854,11 +5859,11 @@ function renderTab(){
   const cuts=[]; for(let a=0;a<W;){let b=Math.min(W,a+per); if(b<W){let k=b; while(k>a+8&&rows[0][k-1]!=='|')k--; if(k>a+8)b=k;} cuts.push([a,b]); a=b;}
   let html='';
   cuts.forEach(([a,b])=>{
-    const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length;
+    const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length, SG=/\d/.test(rows[sel.r][sel.c]||'')?tabNumSpan(sel.r,sel.c):null;
     html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+(hasA?`<div class="tbrow tbannr"><span class="lb"></span>`+[...rows[0].slice(a,b)].map((_,j)=>{const ci=a+j, x=AN[ci]; return x?`<span data-ann="${ci}" class="an"><b>${esc(x.n)}</b>${x.br?`<i>${x.br==='↓'?'brush ↓':x.br==='↑'?'brush ↑':'arpège'}</i>`:''}</span>`:'<span class="ae"></span>';}).join('')+'</div>':'')+
       rows.map((r,ri)=>`<div class="tbrow"><span class="lb">${esc(lb[ri])}</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
       const dg=/\d/.test(ch), k=ch==='-'?'e':ch==='|'?'bar':dg?'n'+(/\d/.test(r[ci+1]||'')?' nl':'')+(/\d/.test(r[ci-1]||'')?' nr':''):ch==='x'?'n mx':'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
-      const cl=k+(rng?'':(ri===sel.r&&ci===sel.c?' sel':ci===sel.c?' col':''))+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(AN[ci]&&AN[ci].br&&/\d/.test(ch)?' brc':'')+(tabCtx.playC===ci?' play':'');
+      const sg=SG&&ri===sel.r&&ci>=SG.a&&ci<=SG.b, cl=k+(rng?'':(sg?' sel'+(ci===SG.a?' sgl':'')+(ci===SG.b?' sgr':''):ri===sel.r&&ci===sel.c?' sel':(ci===sel.c||(SG&&ci>=SG.a&&ci<=SG.b))?' col':''))+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(AN[ci]&&AN[ci].br&&/\d/.test(ch)?' brc':'')+(tabCtx.playC===ci?' play':'');
       const disp=k==='e'||k==='bar'||k==='t fxsu'||k==='t fxsd'?'':ch==='b'?'⤴':ch==='~'?'∿':ch==='x'?'×':esc(ch);
       return `<span data-r="${ri}" data-c="${ci}" class="${cl}">${disp}</span>`;}).join('')+'</div>').join('')+'</div>';});
   g.innerHTML=html;
@@ -5889,7 +5894,7 @@ function tabPad(k){
   if(k==='10+'){tabCtx.oct=!tabCtx.oct; $('#tabKeys [data-k="10+"]').setAttribute('aria-pressed',!!tabCtx.oct); return;}
   if(/^\d+$/.test(k)){let n=+k; if(tabCtx.oct){n+=10; tabCtx.oct=false; $('#tabKeys [data-k="10+"]').setAttribute('aria-pressed','false');}
     if(n<10)return tabKey(String(n));
-    const s=tabCtx.sel, t=String(n); tabSnap(); tabSet(s.r,s.c,t[0]); tabSet(s.r,s.c+1,t[1]); if(tabCtx.step==='right')tabMove(2,0); else if(tabCtx.step==='down')tabNextDown(true); renderTab(); return;}
+    const s=tabCtx.sel, t=String(n); tabSnap(); if(/\d/.test(tabCtx.rows[s.r][s.c])){const sp=tabNumSpan(s.r,s.c); for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;} if(/[^-]/.test(tabCtx.rows[s.r][s.c+1]||'-'))tabInsCol(s.c+1); tabSet(s.r,s.c,t[0]); tabSet(s.r,s.c+1,t[1]); if(tabCtx.step==='right')tabMove(2,0); else if(tabCtx.step==='down')tabNextDown(true); renderTab(); return;}
   tabKey(k);
 }
 function tabKey(k){
@@ -5904,11 +5909,16 @@ function tabKey(k){
     else {tabSnap(); tabSet(s.r,s.c,k); const pr={r:s.r,c:s.c,when:Date.now()}; pr.t=setTimeout(()=>{if(tabCtx&&tabCtx.pend===pr){tabCtx.pend=null; tabNextDown(false); renderTab();}},900); tabCtx.pend=pr;}
   }
   else if(/^[0-9]$/.test(k)&&tabCtx.step==='stay'){
-    // reste sur place : 1 puis 2 rapidement = 12 (écrit sur deux cases)
-    const p=tabCtx.pend; if(p&&p.r===s.r&&p.c===s.c&&Date.now()-p.when<900&&/^\d$/.test(tabCtx.rows[s.r][s.c])&&!/\d/.test(tabCtx.rows[s.r][s.c+1]||'')){if(tabCtx.rows[s.r][s.c+1]&&tabCtx.rows[s.r][s.c+1]!=='-')tabInsCol(s.c+1); tabSet(s.r,s.c+1,k); tabCtx.pend=null;}
-    else {tabSnap(); tabSet(s.r,s.c,k); if(/\d/.test(tabCtx.rows[s.r][s.c+1]||''))tabSet(s.r,s.c+1,'-'); tabCtx.pend={r:s.r,c:s.c,when:Date.now()};}
+    // reste sur place : sur un 1 ou un 2, un chiffre de plus fait 10…29 ; sinon le chiffre remplace le nombre entier
+    tabSnap(); const row=tabCtx.rows[s.r];
+    if(/\d/.test(row[s.c])){const sp=tabNumSpan(s.r,s.c), cur=row.slice(sp.a,sp.b+1);
+      if(!tabCtx._repl&&(cur==='1'||cur==='2')){if(row[sp.b+1]&&row[sp.b+1]!=='-')tabInsCol(sp.b+1); tabEnsure(sp.b+2); tabSet(s.r,sp.b+1,k);}
+      else {for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); tabSet(s.r,sp.a,k);} s.c=sp.a;}
+    else tabSet(s.r,s.c,k);
   }
-  else {tabSnap(); tabSet(s.r,s.c,k); if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);}
+  else {tabSnap(); const row=tabCtx.rows[s.r];
+    if(/^[0-9]$/.test(k)&&/\d/.test(row[s.c])){const sp=tabNumSpan(s.r,s.c); if(sp.b>sp.a){for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;}}  // un chiffre tapé sur 23 remplace tout le nombre
+    tabSet(s.r,s.c,k); if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);}
   renderTab();
 }
 const rngOrCur=()=>tabCtx.rng||{a:tabCtx.sel.c,b:tabCtx.sel.c};
@@ -6080,7 +6090,7 @@ function tabFretDraw(){
 }
 $('#tabFret').addEventListener('click',e=>{const r=e.target.closest('[data-ff]'); if(!r||!tabCtx)return; const i=+r.dataset.fi, f=+r.dataset.ff; tabCtx.sel.r=i;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const sN=actx.createBufferSource(); sN.buffer=pluckBuf(tabCtx.custom[i].m+f+(tabCtx.capo||0)); const gN=actx.createGain(); gN.gain.value=.3; sN.connect(gN); gN.connect(actx.destination); sN.start();}catch(x){}
-  tabPad(String(f));});
+  tabCtx._repl=true; try{tabPad(String(f));}finally{tabCtx._repl=false;}});
 $('#tabStrSel').addEventListener('click',e=>{const b=e.target.closest('[data-si]'); if(!b)return; tabCtx.sel.r=+b.dataset.si; renderTab();});
 $('#tabHi').onclick=()=>{tabCtx.hi=!tabCtx.hi; tabFretDraw();};
 function tabAccUI(){
