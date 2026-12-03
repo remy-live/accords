@@ -1929,7 +1929,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #tabBox .tbtunchip span{font:800 10.5px system-ui;letter-spacing:.1em;color:#a1a1aa}#tabBox .tbtunchip b{font-size:14px}
 #tabBox .tbtunchip i{font:700 12.5px ui-monospace,monospace;color:#2dd4bf;font-style:normal;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tabBox .tbtunchip em{font-style:normal;color:#a1a1aa}
 /* la tab : effets dessinés, ligne d'accords, cadre */
-.tbsys{touch-action:none}
+.tbsys,.tbasc{touch-action:none}
 .tbrow span.t{position:relative;background:linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
 .tbrow span.fxh,.tbrow span.fxp{color:#fb923c;font-size:calc(var(--ch)*.32);align-items:flex-start;font-style:normal;padding-top:0}
 .tbrow span.fxp{color:#f9a8d4}
@@ -2021,6 +2021,13 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #tabBox .tbnavrow button{height:44px}
 @media (max-width:999px),(orientation:portrait){#tabBox .tbmesg{grid-template-columns:repeat(5,minmax(0,1fr))}#tabBox .tbmk{grid-template-columns:repeat(6,minmax(0,1fr))}#tabBox .tbmesg button{height:32px}}
 #tabBox .tbpad>.tbtunchip{order:8}
+
+/* vue ASCII */
+#tabBox .tbasc{color:#d4d4d8;line-height:1.45;margin:0 0 14px;font-family:Menlo,Consolas,'DejaVu Sans Mono',monospace;touch-action:none;white-space:pre}
+#tabBox .tbasc .lb{color:#2dd4bf}#tabBox .tbasc .an{color:#fff;font-weight:800}
+#tabBox .tbasc .col{background:rgba(var(--hlrgb,251,146,60),.18)}#tabBox .tbasc .rng{background:rgba(var(--hlrgb,251,146,60),.35)}
+#tabBox .tbasc .sel{background:var(--hl,#fb923c);color:#111;border-radius:3px}#tabBox .tbasc .play{background:rgba(45,212,191,.4)}
+#tabBox #tabAscii{font:800 12px ui-monospace,monospace;letter-spacing:.05em}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2134,7 +2141,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.32.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.32.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2307,6 +2314,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
     <div class="tbname"><span>TABLATURE</span><input type="text" id="tabName" placeholder="Nom : intro, riff, solo…"></div>
     <span class="grow"></span>
     <button id="tabUndo" class="tbic" title="Annuler" aria-label="Annuler">↶</button><button id="tabRedo" class="tbic" title="Rétablir" aria-label="Rétablir">↷</button>
+    <button id="tabAscii" title="Afficher la tablature en texte ASCII (telle qu’elle est enregistrée)" aria-pressed="false">ASCII</button>
     <button id="tabPlay">▶ Écouter</button>
     <span class="zoomc" data-zt="tab"><button type="button" data-z="-" aria-label="Dézoomer" title="Dézoomer (Ctrl + molette)">−</button><button type="button" data-z="0" title="Taille normale">100 %</button><button type="button" data-z="+" aria-label="Zoomer" title="Zoomer (Ctrl + molette)">＋</button></span>
     <button class="pri" id="tabSave">✓ Enregistrer</button>
@@ -3960,7 +3968,7 @@ function parseSheet(raw){
     if(/^\s*(intro|outro|couplet|refrain|pont|bridge|chorus|verse|solo|instrumental|interlude|riff|repeat|reprise|bis)\b.{21,}$/i.test(s)
        ||/^\s*\([^)]*\)\s*$/.test(s)||/^\s*(x\d+|\d+x|bis)\s*$/i.test(s)){lines.push({t:'m',s,i});return;}
     if(/^\s*\[[^\]]+\]\s*:?\s*$/.test(s)||SEC.test(s)){lines.push({t:'s',s:s.trim().replace(/^[\[{(]\s*/,'').replace(/\s*[\]})]?\s*:?\s*$/,''),i});return;}
-    if(/--/.test(s)&&/^\s*[eBGDAEbgdae]?\s*[|:]?[-0-9hpbr\/\\|~x ]{8,}$/.test(s)){lines.push({t:'x',s,i});return;}
+    if(/--/.test(s)&&/^\s*([A-Ga-g][#b]?)?\s*[|:]?[-0-9hpbr\/\\|~x:<>()* ]{8,}$/.test(s)){lines.push({t:'x',s,i});return;}
     s=s.replace(/[A-Za-zÀ-ÿ?�]+/g,w=>/[?�](?=[A-Za-zÀ-ÿ])/.test(w)?w.replace(/[?�]/g,'é'):w.replace(/�/g,'é'));
     lines.push({t:'l',s,i});
   });
@@ -5871,7 +5879,7 @@ function tabOpen(){
   $('#tabArrows').innerHTML=['','↑','','←','↓','→'].map(k=>k?`<button data-k="${k}" aria-label="${{'←':'Case précédente','→':'Case suivante','↑':'Corde au-dessus','↓':'Corde en dessous'}[k]}">${k}</button>`:'<span class="sp"></span>').join('');
   $$('#tabKeys button,#tabArrows button,#tabNav button').forEach(b=>b.onclick=()=>tabPad(b.dataset.k)); $$('#tabTech button').forEach(b=>b.onclick=()=>tabFxBtn(b.dataset.k));
   $('#tabRawTxt').hidden=true; $('#tabGrid').hidden=false; $('#tabKeys').hidden=false; $('#tabRaw').textContent='Texte';
-  $('#tabRange').setAttribute('aria-pressed','false'); tabTuneUI(); tabStepUI(); modal('#tabBox',true); tabModeUI(); renderTab();
+  $('#tabRange').setAttribute('aria-pressed','false'); $('#tabAscii').setAttribute('aria-pressed',!!S.tabAscii); tabTuneUI(); tabStepUI(); modal('#tabBox',true); tabModeUI(); renderTab();
 }
 $('#tabTune').onchange=e=>{
   const i=+e.target.dataset.s; if(isNaN(i))return; const v=e.target.value.trim(), pc=PCS[v.toLowerCase()];
@@ -5889,6 +5897,15 @@ function renderTab(){
   const per=Math.max(10,Math.floor(((g.clientWidth||900)-28-lw)/cw));
   const cuts=[]; for(let a=0;a<W;){let b=Math.min(W,a+per); if(b<W){let k=b; while(k>a+8&&rows[0][k-1]!=='|')k--; if(k>a+8)b=k;} cuts.push([a,b]); a=b;}
   let html='';
+  if(S.tabAscii){const lw2=Math.max(...lb.map(l=>l.length)), al=tabAnnLine();
+    cuts.forEach(([a,b])=>{
+      let annTxt=''; if(al){const pre=lw2+2; annTxt=`<span class="lb">${' '.repeat(pre)}</span>`+[...Array(b-a)].map((_,j)=>`<span>${esc(al[pre+a+j]||' ')}</span>`).join('')+'\n';}
+      html+=`<pre class="tabtxt tbasc" style="font-size:${Math.round((innerWidth<760?15:20)*z)}px">`+annTxt+rows.map((r,ri)=>`<span class="lb">${esc(lb[ri].padEnd(lw2))} |</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
+        const cl=(rng?'':(ri===sel.r&&ci===sel.c?'sel':ci===sel.c?'col':''))+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(tabCtx.playC===ci?' play':'')+(/\d/.test(ch)?' an':'');
+        return `<span data-r="${ri}" data-c="${ci}"${cl.trim()?` class="${cl.trim()}"`:''}>${esc(ch)}</span>`;}).join('')).join('\n')+'</pre>';});
+    g.innerHTML=html;
+    $('#tabInfo').textContent=`corde ${lb[sel.r]} · col. ${sel.c+1}/${rows[0].length}`+(rng?` · sélection ${rng.b-rng.a+1} col.`:'');
+    try{tabSideUI();}catch(e){} return;}
   cuts.forEach(([a,b])=>{
     const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length, SG0=tabBeat(sel.r,sel.c), SG=SG0.b>SG0.a||/\d/.test(rows[sel.r][sel.c]||'')?SG0:null, WD=[]; for(let q=a;q<b;q++)WD[q]=tabWide(q);
     html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+(hasA?`<div class="tbrow tbannr"><span class="lb"></span>`+[...rows[0].slice(a,b)].map((_,j)=>{const ci=a+j, x=AN[ci]; return x?`<span data-ann="${ci}" class="an${x.m&&!x.n?' mko':''}">${x.n?`<b>${esc(x.n)}</b>`:''}${x.m?`<em>${esc(MARK_TXT(x.m))}</em>`:''}${x.br?`<i>${x.br==='↓'?'brush ↓':x.br==='↑'?'brush ↑':'arpège'}</i>`:''}</span>`:'<span class="ae"></span>';}).join('')+'</div>':'')+
@@ -6099,10 +6116,10 @@ function tabSelBarUI(){
   bar.hidden=false;
   const r2=g.r2!=null?g.r2:tabCtx.rows.length-1, r1=g.r1!=null?g.r1:0, first=$(`#tabGrid [data-r="${r1}"][data-c="${g.a}"]`), last=$(`#tabGrid [data-r="${r2}"][data-c="${g.b}"]`), host=$('#tabBox .tbleft');
   if(!fr){fr=document.createElement('div'); fr.id='tabFrame'; fr.className='tbframe'; fr.innerHTML='<i></i><i></i><i></i><i></i>'; host.appendChild(fr);}
-  if(first&&last&&host){const a=first.getBoundingClientRect(), z=last.getBoundingClientRect(), h=host.getBoundingClientRect(), sy=first.closest('.tbsys').getBoundingClientRect();
-    const sameSys=first.closest('.tbsys')===last.closest('.tbsys');
+  if(first&&last&&host){const a=first.getBoundingClientRect(), z=last.getBoundingClientRect(), h=host.getBoundingClientRect(), sy=first.closest('.tbsys,.tbasc').getBoundingClientRect();
+    const sameSys=first.closest('.tbsys,.tbasc')===last.closest('.tbsys,.tbasc');
     fr.hidden=!sameSys; if(sameSys){fr.style.left=(a.left-h.left+host.scrollLeft-3)+'px'; fr.style.top=(a.top-h.top+host.scrollTop-3)+'px'; fr.style.width=(z.right-a.left+6)+'px'; fr.style.height=(z.bottom-a.top+6)+'px';}
-    const ls=last.closest('.tbsys').getBoundingClientRect(); let x=(a.left+z.right)/2-h.left+host.scrollLeft-bar.offsetWidth/2; x=Math.max(6,Math.min(x,host.clientWidth-bar.offsetWidth-6));
+    const ls=last.closest('.tbsys,.tbasc').getBoundingClientRect(); let x=(a.left+z.right)/2-h.left+host.scrollLeft-bar.offsetWidth/2; x=Math.max(6,Math.min(x,host.clientWidth-bar.offsetWidth-6));
     let y=ls.bottom-h.top+host.scrollTop-6; if(y+bar.offsetHeight>host.scrollTop+host.clientHeight)y=Math.max(host.scrollTop+4,a.top-h.top+host.scrollTop-bar.offsetHeight-8);
     bar.style.left=x+'px'; bar.style.top=y+'px';}
 }
@@ -6138,6 +6155,7 @@ function tabWheelUp(){if(!TW)return; if(TW.hot){const k=TW.hot, s=TW; tabWheelCl
 function tabWheelClose(){const w=$('#tabWheel'); if(w)w.remove(); TW=null;}
 // panneau : Manche | Pavé | Accords
 function tabModeUI(){const m=S.tabMode||'manche', pad=$('#tabBox .tbpad'); if(!pad)return; pad.dataset.mode=m; $$('#tabMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m)); tabSideUI();}
+$('#tabAscii').onclick=()=>{S.tabAscii=!S.tabAscii; save(); $('#tabAscii').setAttribute('aria-pressed',!!S.tabAscii); renderTab();};
 $('#tabMode').onclick=e=>{const b=e.target.closest('[data-m]'); if(!b)return; S.tabMode=b.dataset.m; save(); tabModeUI();};
 function tabSideUI(){if(!tabCtx)return; const m=S.tabMode||'manche'; if(m==='manche')tabFretDraw(); else if(m==='accords')tabAccUI(); tabSelBarUI();}
 function tabColNotes(c){return tabCtx.rows.map(r=>{if(!/\d/.test(r[c]||''))return null; let a=c; while(a>0&&/\d/.test(r[a-1]))a--; const m=/^\d{1,2}/.exec(r.slice(a)); return m?+m[0]:null;});}
