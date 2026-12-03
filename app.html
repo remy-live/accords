@@ -2106,7 +2106,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.7</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.8</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5920,14 +5920,14 @@ function tabKey(k){
   else if(/^[0-9]$/.test(k)&&tabCtx.step==='down'){
     // mode accord : on écrit de haut en bas ; deux chiffres rapides = case 10 à 24
     const p=tabCtx.pend; if(p)clearTimeout(p.t);
-    if(p&&p.r===s.r&&p.c===s.c&&Date.now()-p.when<900){if(/[^-]/.test(tabCtx.rows[s.r][s.c+1]||'-'))tabInsCol(s.c+1); tabSet(s.r,s.c+1,k); tabSepR(s.r,s.c+2); tabCtx.pend=null; tabNextDown(true);}
+    if(p&&p.r===s.r&&p.c===s.c&&Date.now()-p.when<900){tabRoom2(s.r,s.c); tabSet(s.r,s.c+1,k); tabSepR(s.r,s.c+2); tabCtx.pend=null; tabNextDown(true);}
     else {tabSnap(); if(/\d/.test(tabCtx.rows[s.r][s.c])){const sp=tabNumSpan(s.r,s.c); for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;} s.c=tabWriteNum(s.r,s.c,k); const pr={r:s.r,c:s.c,when:Date.now()}; pr.t=setTimeout(()=>{if(tabCtx&&tabCtx.pend===pr){tabCtx.pend=null; tabNextDown(false); renderTab();}},900); tabCtx.pend=pr;}
   }
   else if(/^[0-9]$/.test(k)&&tabCtx.step==='stay'){
     // reste sur place : sur un 1 ou un 2, un chiffre de plus fait 10…29 ; sinon le chiffre remplace le nombre entier
     tabSnap(); const row=tabCtx.rows[s.r];
     if(/\d/.test(row[s.c])){const sp=tabNumSpan(s.r,s.c), cur=row.slice(sp.a,sp.b+1);
-      if(!tabCtx._repl&&(cur==='1'||cur==='2')){if(row[sp.b+1]&&row[sp.b+1]!=='-')tabInsCol(sp.b+1); tabEnsure(sp.b+2); tabSet(s.r,sp.b+1,k); tabSepR(s.r,sp.b+2); s.c=sp.a;}
+      if(!tabCtx._repl&&(cur==='1'||cur==='2')){tabRoom2(s.r,sp.a); tabEnsure(sp.b+2); tabSet(s.r,sp.b+1,k); tabSepR(s.r,sp.b+2); s.c=sp.a;}
       else {for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=tabWriteNum(s.r,sp.a,k);}}
     else s.c=tabWriteNum(s.r,s.c,k);
   }
@@ -5936,7 +5936,7 @@ function tabKey(k){
       if(/\d/.test(row[s.c])){const sp=tabNumSpan(s.r,s.c); for(let j=sp.a;j<=sp.b;j++)tabSet(s.r,j,'-'); s.c=sp.a;}  // un chiffre tapé sur 23 remplace tout le nombre
       // juste après un 1 ou un 2 tapé à gauche : 1 puis 2 = 12 ; sinon les nombres voisins restent séparés
       const L=tabCtx.lastW, join=L&&L.r===s.r&&L.c===s.c-1&&/^[12]$/.test(tabCtx.rows[s.r].slice(tabNumSpan(s.r,s.c-1).a,s.c));
-      if(join){tabSet(s.r,s.c,k); tabSepR(s.r,s.c+1);} else s.c=tabWriteNum(s.r,s.c,k);
+      if(join){tabRoom2(s.r,s.c-1); tabSet(s.r,s.c,k); tabSepR(s.r,s.c+1);} else s.c=tabWriteNum(s.r,s.c,k);
       tabCtx.lastW=join?null:{r:s.r,c:s.c}; const ns=tabNumSpan(s.r,s.c); tabCtx.lastNum={r:s.r,a:ns.a,b:ns.b};
       if(tabCtx.step==='right'&&!join&&/^[12]$/.test(k)){s.c++; tabEnsure(s.c+1);}   // après un 1 ou un 2 : on reste juste à côté pour pouvoir taper 12
       else if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);
@@ -6019,12 +6019,17 @@ function annParse(line,first){const pre=Math.max(0,String(first||'').indexOf('|'
 function tabAnnLine(){const lb=tabLabels(), pre=Math.max(...lb.map(l=>l.length))+2; let s='';
   Object.keys(tabCtx.ann||{}).map(Number).sort((x,y)=>x-y).forEach(c=>{const a=tabCtx.ann[c], tok=a.n+(a.br||''); let pos=pre+c; if(s.length&&s.length>=pos)pos=s.length+1; s=s.padEnd(pos,' ')+tok;}); return s.trim()?s:null;}
 // écrire un nombre sans le coller à un chiffre voisin (sinon « 12 » suivi de « 2 » se lit 122)
+// un nombre à deux chiffres qui commence en c prend aussi la case c+1 : si une autre corde y commence une note, on décale toute la suite d'une colonne
+function tabRoom2(r,c){const R=tabCtx.rows; if(R[r][c+1]&&R[r][c+1]!=='-'&&!(/\d/.test(R[r][c])&&/\d/.test(R[r][c+1]))||R.some((x,i)=>i!==r&&/\d/.test(x[c+1]||'')&&!/\d/.test(x[c]||''))){tabCtx.rows=R.map(x=>x.slice(0,c+1)+'-'+x.slice(c+1)); annShift(c+1,1);}}
 function tabSepR(r,c){if(/\d/.test(tabCtx.rows[r][c]||''))tabInsCol(c,r);}
-function tabWriteNum(r,c,str){tabEnsure(c+str.length+1); for(let j=0;j<str.length;j++)tabSet(r,c+j,str[j]); tabSepR(r,c+str.length);
+function tabWriteNum(r,c,str){if(str.length>1)tabRoom2(r,c); tabEnsure(c+str.length+1); for(let j=0;j<str.length;j++)tabSet(r,c+j,str[j]); tabSepR(r,c+str.length);
   if(c>0&&/\d/.test(tabCtx.rows[r][c-1])){tabInsCol(c,r); c++;} return c;}
 function tabNumSpan(r,c){const row=tabCtx.rows[r]; let a=c,b=c; while(a>0&&/\d/.test(row[a-1]))a--; while(b<row.length-1&&/\d/.test(row[b+1]))b++; return {a,b};}
 // insère une colonne sans couper un nombre à deux chiffres d'une autre corde (« 12 » ne devient jamais « 1-2 »)
-function tabInsCol(at,me){tabCtx.rows=tabCtx.rows.map((x,i)=>{let k=at; if(i!==me)while(k>0&&k<x.length&&/\d/.test(x[k-1])&&/\d/.test(x[k]))k++; return x.slice(0,k)+'-'+x.slice(k);}); annShift(at,1);}
+function tabInsCol(at,me){
+  // toutes les autres cordes reçoivent la colonne au même endroit (alignement gardé), à la première frontière qui ne coupe aucun nombre
+  const W=Math.max(...tabCtx.rows.map(x=>x.length)); let k=at; while(k<W&&tabCtx.rows.some((x,i)=>i!==me&&/\d/.test(x[k-1]||'')&&/\d/.test(x[k]||'')))k++;
+  tabCtx.rows=tabCtx.rows.map((x,i)=>{const q=i===me?at:k; return x.slice(0,q)+'-'+x.slice(q);}); annShift(k,1);}
 function tabEffect(k,r,c){
   let {a,b}=tabNumSpan(r,c); tabSnap(); tabEnsure(b+3);
   if(k==='x'){for(let j=a;j<=b;j++)tabSet(r,j,j===a?'x':'-'); renderTab(); return;}
