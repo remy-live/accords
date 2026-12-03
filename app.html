@@ -1895,6 +1895,97 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
   #tabBox .tbhead .grow{display:none}#tabBox #tabSave{margin-left:auto}
   #tabBox .tbhint{display:none}
 }
+
+/* ===== tablature v2 : panneau Manche | Pavé | Accords, effets dessinés, cadre, roue, accordage ===== */
+#tabBox .tbpad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+#tabBox .tbpad>*{grid-column:1/-1}#tabBox .tbpad>.tbnum{grid-column:1}#tabBox .tbpad>.tbmove{grid-column:2}
+#tabBox .tbpad [data-for]{display:none}
+#tabBox .tbpad[data-mode=manche] [data-for~=manche],#tabBox .tbpad[data-mode=pave] [data-for~=pave],#tabBox .tbpad[data-mode=accords] [data-for~=accords]{display:flex}
+#tabBox .tbseg{display:flex;padding:3px;border-radius:12px;background:var(--tb0);border:1px solid #33333a;gap:2px}
+#tabBox .tbseg button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;color:#a1a1aa;font-weight:700;font-size:13px}
+#tabBox .tbseg button[aria-pressed=true]{background:var(--hl,#fb923c);color:var(--onhl,#111)}
+#tabBox .tblab{display:flex;align-items:center;gap:8px}#tabBox .tblab:after{content:'';flex:1;height:1px;background:#26262b}
+#tabBox .tblab.tbor{color:var(--hl,#fb923c)}#tabBox .tblab.tbvi{color:#c4b5fd}
+#tabFret{width:100%}#tabFret svg{display:block;cursor:pointer}
+#tabBox .tbfretbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#tabBox .tbstrs{display:flex;gap:4px}#tabBox .tbstrs button{width:30px;height:30px;min-width:0;padding:0;border-radius:15px;font-weight:800;color:#2dd4bf}
+#tabBox .tbstrs button[aria-pressed=true]{background:var(--hl,#fb923c);color:#111}
+#tabBox #tabHi{margin-left:auto;height:30px;font-size:12px;padding:0 10px}
+#tabBox .tbtech{grid-template-columns:repeat(5,minmax(0,1fr))}
+#tabBox .tbtech button{height:48px;color:var(--fx);background:color-mix(in srgb,var(--fx) 11%,transparent);border-color:color-mix(in srgb,var(--fx) 35%,transparent);gap:1px}
+#tabBox .tbtech small{font:700 9.5px system-ui;color:var(--fx)}
+#tabBox .tbnavrow{display:flex;gap:6px}#tabBox .tbnavrow button{flex:1;height:40px;font-size:17px;font-weight:700;padding:0}
+#tabBox .tbchips{display:flex;flex-wrap:wrap;gap:6px}
+#tabBox .tbchips button{height:32px;padding:0 12px;border-radius:16px;font-weight:700;font-size:13px}
+#tabBox .tbdiags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tabBox .tbdiags button{height:auto;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:0;border-radius:12px}
+#tabBox .tbdiags button b{font-size:13px}#tabBox .tbdiags svg{width:100%;max-width:70px;height:auto}.tbselbar[hidden]{display:none!important}
+#tabBox .tbdiags button[aria-pressed=true]{background:rgba(251,146,60,.16);color:#fb923c;border-color:#fb923c}
+#tabBox .tbbrush{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tabBox .tbbrush button{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;color:#fdba74;background:rgba(253,186,116,.08);border-color:rgba(253,186,116,.3);padding:0}
+#tabBox .tbbrush small{font:700 10px system-ui}#tabBox .tbbrush button[aria-pressed=true]{background:rgba(253,186,116,.25);border-color:#fdba74;color:#fdba74;box-shadow:0 0 0 1px #fdba74}
+#tabBox .tbins{height:46px;background:var(--hl,#fb923c)!important;color:var(--onhl,#111)!important;border:0!important;font-weight:800;font-size:14px;margin-top:4px}
+#tabBox .tbtunchip{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;text-align:left;margin-top:4px}
+#tabBox .tbtunchip span{font:800 10.5px system-ui;letter-spacing:.1em;color:#a1a1aa}#tabBox .tbtunchip b{font-size:14px}
+#tabBox .tbtunchip i{font:700 12.5px ui-monospace,monospace;color:#2dd4bf;font-style:normal;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tabBox .tbtunchip em{font-style:normal;color:#a1a1aa}
+/* la tab : effets dessinés, ligne d'accords, cadre */
+.tbsys{touch-action:none}
+.tbrow span.t{position:relative;background:linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow span.fxh,.tbrow span.fxp{color:#fb923c;font-size:calc(var(--ch)*.32);align-items:flex-start;font-style:normal;padding-top:0}
+.tbrow span.fxp{color:#f9a8d4}
+.tbrow span.fxh:before,.tbrow span.fxp:before{content:'';position:absolute;left:-62%;right:-62%;top:22%;height:30%;border:2px solid currentColor;border-bottom:0;border-radius:50% 50% 0 0;pointer-events:none}
+.tbrow span.fxp:before{border-style:dashed}
+.tbrow span.fxsu{background:linear-gradient(to top right,transparent 42%,#7dd3fc 42%,#7dd3fc 56%,transparent 56%) center/100% 55% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow span.fxsd{background:linear-gradient(to bottom right,transparent 42%,#7dd3fc 42%,#7dd3fc 56%,transparent 56%) center/100% 55% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow span.fxb{color:#bef264;font-style:normal;background:none}.tbrow span.fxv{color:#c4b5fd;font-style:normal;background:none}
+.tbrow span.fxhm{color:#fde68a;font-style:normal;background:none}.tbrow span.fxgh{color:#a1a1aa;font-style:normal;background:none}
+.tbrow span.mx{color:#fca5a5}
+.tbrow span.brc{box-shadow:inset 3px 0 0 #fdba74}
+.tbannr{height:calc(var(--ch)*1.2)!important}
+.tbannr span.ae{flex:none;width:var(--cw)}
+.tbannr span.an{flex:none;width:var(--cw);position:relative;cursor:pointer;overflow:visible}
+.tbannr span.an b{position:absolute;left:0;bottom:calc(var(--ch)*.42);font:800 calc(var(--ch)*.5) system-ui;color:var(--hl,#fb923c);white-space:nowrap}
+.tbannr span.an i{position:absolute;left:0;bottom:2px;font:800 calc(var(--ch)*.3) system-ui;color:#fdba74;white-space:nowrap;font-style:normal}
+#tabBox .tbleft{position:relative}
+.tbselbar{position:absolute;z-index:5;display:flex;align-items:center;gap:6px;padding:6px;border-radius:14px;background:#26262b;border:1px solid #3f3f46;box-shadow:0 14px 30px rgba(0,0,0,.5);white-space:nowrap}
+.tbselbar button{height:36px!important;padding:0 10px!important;font-size:13px!important;font-weight:700}.tbselbar .danger{color:#fca5a5!important}
+.tbsbn{font:700 11px system-ui;color:var(--hl,#fb923c);padding:0 4px}
+/* roue d'effets */
+.tbwheel{position:fixed;inset:0;z-index:9999}
+.tbwbg{position:fixed;transform:translate(-50%,-50%);border-radius:50%;background:rgba(14,14,16,.88);box-shadow:0 0 0 1px #3f3f46,0 20px 50px rgba(0,0,0,.6)}
+.tbwc{position:fixed;transform:translate(-50%,-50%);min-width:56px;height:48px;padding:0 8px;border-radius:14px;background:var(--hl,#fb923c);color:#111;display:flex;align-items:center;justify-content:center;font:800 24px ui-monospace,monospace;box-shadow:0 0 0 6px rgba(251,146,60,.25)}
+.tbwheel button{position:fixed;transform:translate(-50%,-50%);width:70px;height:58px;border-radius:18px;background:#1c1c21;border:1px solid #3f3f46;color:var(--fx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 8px 20px rgba(0,0,0,.45);padding:0;transition:transform .08s}
+.tbwheel button small{font:700 10px system-ui;color:var(--fx)}
+.tbwheel button.hot{transform:translate(-50%,-50%) scale(1.15);background:color-mix(in srgb,var(--fx) 25%,#1c1c21);border:2px solid var(--fx)}
+/* fenêtre d'accordage */
+#tunBox .tunbox{background:var(--s1,#121215)!important;color:#ececf0;border:1px solid #33333a;border-radius:20px!important;max-width:620px;width:calc(100vw - 24px);padding:18px!important;display:flex;flex-direction:column;gap:8px}
+#tunBox button,#tunBox input{background:var(--s3,#1f1f23);color:#ececf0;border:1px solid #33333a;border-radius:10px}
+#tunBox .tunhd{display:flex;align-items:center;justify-content:space-between}#tunBox .tunhd b{font-size:19px}
+#tunBox #tunOk{background:var(--hl,#fb923c);color:#111;border:0;font-weight:800;height:40px;padding:0 20px}
+#tunBox .tblab{font:700 11px/1.2 system-ui;letter-spacing:.6px;text-transform:uppercase;color:#a1a1aa;margin-top:8px;display:block}#tunBox .tblab.tbor{color:var(--hl,#fb923c)}
+#tunBox .tbchips{display:flex;flex-wrap:wrap;gap:6px}#tunBox .tbchips button{height:32px;padding:0 12px;border-radius:16px;font-weight:700;font-size:13px}
+#tunBox .tbchips i{font:600 11px ui-monospace,monospace;font-style:normal;opacity:.65;margin-left:4px}
+#tunBox .tbchips button[aria-pressed=true]{background:var(--hl,#fb923c);color:#111;border-color:transparent}
+#tunBox .tuncols{display:flex;gap:24px;flex-wrap:wrap}#tunBox .tuncols>div:first-child{flex:1;min-width:230px}#tunBox .tunside{width:200px;display:flex;flex-direction:column;gap:6px}
+#tunBox .tunrow{display:flex;align-items:center;gap:6px;height:42px}#tunBox .tunrow span{width:18px;color:#a1a1aa;font-weight:800;font-size:13px}
+#tunBox .tunrow button{width:38px;height:34px;padding:0}#tunBox .tunrow input{width:58px;height:34px;text-align:center;font:800 17px ui-monospace,monospace;color:#2dd4bf}
+#tunBox .tunrow em{font-size:12px;color:#a1a1aa;font-style:normal}
+#tunBox .tunstep{display:flex;align-items:center;gap:8px}#tunBox .tunstep b{font-size:22px;width:34px;text-align:center}#tunBox .tunstep button,#tunBox .tbstr button{width:38px;height:34px;padding:0}
+#tunBox .tunnote{font-size:12px;color:#a1a1aa;margin:0}#tunBox .tbstr{display:flex;align-items:center;gap:8px}#tunBox #tunPlay{height:38px}
+@media (max-width:999px),(orientation:portrait){
+  #tabBox .tbpad{grid-template-columns:minmax(0,1fr) 58px;gap:7px}
+  #tabBox .tbpad>*{grid-row:auto!important}#tabBox .tbpad>.tbnum{grid-column:1}#tabBox .tbpad>.tbmove{grid-column:2}
+  #tabBox .tbtech{grid-template-columns:repeat(5,minmax(0,1fr))}#tabBox .tbtech button{height:40px}#tabBox .tbtech small{font-size:8.5px}
+  #tabBox .tbjeu>.tblab,#tabBox .tbnav>.tblab,#tabBox .tbfret>.tblab{display:none}
+  #tabBox .tbdiags{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tbselbar{gap:4px;padding:4px}.tbselbar button{padding:0 8px!important;font-size:12px!important}
+}
+.tbframe{position:absolute;z-index:3;pointer-events:none;border:2px dashed var(--hl,#fb923c);border-radius:10px;background:rgba(var(--hlrgb,251,146,60),.12)}
+.tbframe[hidden]{display:none}.tbframe i{position:absolute;width:11px;height:11px;border-radius:6px;background:var(--hl,#fb923c);box-shadow:0 0 0 2px #121215}
+.tbframe i:nth-child(1){left:-7px;top:-7px}.tbframe i:nth-child(2){right:-7px;top:-7px}.tbframe i:nth-child(3){left:-7px;bottom:-7px}.tbframe i:nth-child(4){right:-7px;bottom:-7px}
+.tbrow span.rng{background-color:transparent}
+#tunBox #tabTune{display:block!important}
+@media (max-width:760px){.tbselbar{max-width:calc(100% - 12px);overflow-x:auto;scrollbar-width:none}.tbselbar .tbsbn{display:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2008,7 +2099,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.30.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2191,24 +2282,39 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <div class="tbinfo"><span class="lab" id="tabInfo"></span><span class="tbhint">Touche une case, puis tape le chiffre · <b>1</b> puis <b>2</b> rapidement = 12</span></div>
       <textarea id="tabRawTxt" rows="7" hidden spellcheck="false"></textarea>
     </div>
-    <aside class="tbpad">
-      <section class="tbsec tbnum"><span class="tblab">Case</span><div class="tbpadkeys" id="tabKeys"></div></section>
-      <section class="tbsec tbmove"><span class="tblab">Déplacer</span><div class="tbarrows" id="tabArrows"></div></section>
-      <section class="tbsec tbjeu"><span class="tblab">Jeu</span><div class="tbtech" id="tabTech"></div></section>
+    <aside class="tbpad" data-mode="manche">
+      <div class="tbseg" id="tabMode"><button data-m="manche">🎸 Manche</button><button data-m="pave">🔢 Pavé</button><button data-m="accords">▦ Accords</button></div>
+      <section class="tbsec tbfret" data-for="manche"><span class="tblab tbor">Touche une case sur le manche</span><div id="tabFret"></div>
+        <div class="tbfretbar"><span class="tbstrs" id="tabStrSel"></span><button id="tabHi" class="sm">cases 12 → 24</button></div></section>
+      <section class="tbsec tbnum" data-for="pave"><span class="tblab">Case</span><div class="tbpadkeys" id="tabKeys"></div></section>
+      <section class="tbsec tbmove" data-for="pave"><span class="tblab">Déplacer</span><div class="tbarrows" id="tabArrows"></div></section>
+      <section class="tbsec tbacc" data-for="accords"><span class="tblab tbor">Accords du morceau</span><div class="tbchips" id="tabAccChips"></div>
+        <span class="tblab">Forme</span><div class="tbdiags" id="tabAccDiag"></div>
+        <span class="tblab tbvi">Jouer l’accord</span><div class="tbbrush" id="tabBrush"><button data-b="">▮<small>plaqué</small></button><button data-b="↓">⇣<small>brush ↓</small></button><button data-b="↑">⇡<small>brush ↑</small></button><button data-b="⋰">⋰<small>arpège</small></button></div>
+        <button id="tabAccIns" class="tbins"></button></section>
+      <section class="tbsec tbjeu"><span class="tblab tbvi">Effets · ou appui long sur un chiffre</span><div class="tbtech" id="tabTech"></div></section>
+      <section class="tbsec tbnav" data-for="manche accords"><span class="tblab">Se déplacer</span><div class="tbnavrow" id="tabNav"></div></section>
       <section class="tbsec tbstp"><span class="tblab">Après une note, le curseur…</span>
         <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down">↓ corde suivante</button></span></section>
       <section class="tbsec tbed"><span class="tblab">Édition</span>
         <div class="tbtools">
-          <button id="tabChordPick" class="tbwide">🎸 Accord plaqué…</button>
           <button id="tabRange">Sélection</button><button id="tabCopy">Copier</button><button id="tabPaste">Coller</button><button id="tabDupl">Dupliquer</button><button id="tabErase">Effacer</button>
           <button id="tabColIns">＋ colonne</button><button id="tabColDel">− colonne</button><button id="tabRaw">Texte</button><button id="tabDelete" class="danger">Supprimer la tab</button>
         </div>
-        <button id="tabBar" hidden></button><input type="text" id="tabChord" hidden><button id="tabChordIns" hidden></button></section>
-      <section class="tbsec tbtun"><span class="tblab">Accordage</span>
-        <div class="tbtunrow"><select id="tabTuning" aria-label="Accordage"></select><span class="tbstr"><button class="sm" id="tabStrDn" aria-label="Une corde de moins">−</button><b id="tabStrN"></b> cordes<button class="sm" id="tabStrUp" aria-label="Une corde de plus">+</button></span></div>
-        <span class="tune" id="tabTune" title="Note de chaque corde, de l'aiguë à la grave"></span></section>
+        <button id="tabChordPick" hidden></button><button id="tabBar" hidden></button><input type="text" id="tabChord" hidden><button id="tabChordIns" hidden></button></section>
+      <button id="tabTunBtn" class="tbtunchip" type="button"><span>ACCORDAGE</span><b id="tabTunName"></b><i id="tabTunNotes"></i><em>✎</em></button>
     </aside>
   </div>
+</div></div>
+
+<div id="tunBox" class="modal" hidden><div class="box tunbox">
+  <div class="tunhd"><b>Accordage de la tablature</b><button class="pri" id="tunOk">OK</button></div>
+  <span class="tblab tbor">Préréglages</span><div class="tbchips" id="tunPresets"></div><select id="tabTuning" hidden></select>
+  <div class="tuncols"><div><span class="tblab">Corde par corde</span><div id="tabTune"></div></div>
+  <div class="tunside"><span class="tblab">Capo</span><div class="tunstep"><button class="sm" id="tunCapoDn">−</button><b id="tunCapo">0</b><button class="sm" id="tunCapoUp">＋</button></div>
+    <p class="tunnote">Les chiffres restent ceux de la tab ; le son suit le capo.</p>
+    <span class="tblab">Cordes</span><span class="tbstr"><button class="sm" id="tabStrDn" aria-label="Une corde de moins">−</button><b id="tabStrN"></b> cordes<button class="sm" id="tabStrUp" aria-label="Une corde de plus">＋</button></span>
+    <span class="tblab">Écouter</span><button id="tunPlay">🔊 Cordes à vide</button></div></div>
 </div></div>
 
 <!-- ===== Éditeur de batterie ===== -->
@@ -3729,7 +3835,7 @@ function parseChord(tok){
 }
 function tokChord(tok){
   let c=parseChord(tok); if(c) return {pre:'',c,post:''};
-  const m=/^([(\[{]*)(.*?)([)\]},]*)$/.exec(tok); c=parseChord(m[2]);
+  const m=/^([(\[{]*)(.*?)([)\]},↓↑⋰]*)$/.exec(tok); c=parseChord(m[2]);
   return c?{pre:m[1],c,post:m[3]}:null;
 }
 const noteName=(i,flats,fr)=>{let n=(flats?FL:SH)[((i%12)+12)%12];return fr?FR[n[0]]+n.slice(1):n;};
@@ -5688,7 +5794,7 @@ function tabLoad(rows){
   const w=Math.max(24,...rs.map(r=>r.length));
   return rs.map(r=>r.padEnd(w,'-'));
 }
-function newCtx(o){return Object.assign({sel:{r:0,c:0},anchor:null,rng:null,step:'right',hist:[],fut:[],pend:null,clip:(tabCtx&&tabCtx.clip)||null,playing:false,srcs:[]},o);}
+function newCtx(o){const c=Object.assign({sel:{r:0,c:0},anchor:null,rng:null,step:'right',hist:[],fut:[],pend:null,clip:(tabCtx&&tabCtx.clip)||null,playing:false,srcs:[],ann:{},annAt:null,hi:false,accBr:''},o); if(c.capo==null){const s=c.song; c.capo=s?(s.capo!=null?+s.capo:((s._r||{}).capo||0)):0;} c.capo0=c.capo; return c;}
 function openTabEditor(song,idx){
   if(idx>=0&&song.tabs[idx]&&song.tabs[idx].kind==='drum')return openDrumEditor(song,idx);
   const tb=idx>=0?song.tabs[idx]:null; let tu;
@@ -5697,7 +5803,7 @@ function openTabEditor(song,idx){
   else if(tb) tu=tuneFromLabels(tb.rows.map(r=>(LBL_RE.exec(r)||[])[1]||'?'));
   else tu={tuning:'std',custom:presetTune('std')};
   const rows=tb?tabLoad(tb.rows):Array(6).fill('-'.repeat(32));
-  tabCtx=newCtx({song,idx,mode:'tab',tuning:tu.tuning,custom:tu.custom,rows});
+  tabCtx=newCtx({song,idx,mode:'tab',tuning:tu.tuning,custom:tu.custom,rows,ann:tb&&Array.isArray(tb.ann)?Object.fromEntries(tb.ann.map(x=>[x.c,{n:x.n,br:x.br||''}])):{}});
   $('#tabName').value=tb?tb.name||'':''; $('#tabName').disabled=false; $('#tabDelete').hidden=idx<0; tabOpen();
 }
 function openTabEditorRaw(song,rawIdx){ // tablature écrite dans le texte du morceau
@@ -5705,23 +5811,29 @@ function openTabEditorRaw(song,rawIdx){ // tablature écrite dans le texte du mo
   const isX=i=>p.lines.some(L=>L.i===i&&L.t==='x'); if(!isX(rawIdx))return;
   let a=rawIdx,b=rawIdx; while(a>0&&isX(a-1))a--; while(b<lines.length-1&&isX(b+1))b++;
   if(isDrumBlock(lines.slice(a,b+1).filter(r=>r.trim())))return openDrumEditor(song,-1,{mode:'raw',a,b,rows:lines.slice(a,b+1)});
-  const rows=lines.slice(a,b+1), tu=tuneFromLabels(rows.map(r=>(LBL_RE.exec(r)||[])[1]||'?'));
-  tabCtx=newCtx({song,mode:'raw',a,b,tuning:tu.tuning,custom:tu.custom,rows:tabLoad(rows)});
+  const rows=lines.slice(a,b+1), tu=tuneFromLabels(rows.map(r=>(LBL_RE.exec(r)||[])[1]||'?')), ai=annDetect(lines,a);
+  tabCtx=newCtx({song,mode:'raw',a,b,tuning:tu.tuning,custom:tu.custom,rows:tabLoad(rows),annAt:ai,ann:ai!=null?annParse(lines[ai],lines[a]):{}});
   $('#tabName').value='Tablature du texte'; $('#tabName').disabled=true; $('#tabDelete').hidden=true; tabOpen();
 }
 const tabLabels=()=>tabCtx.custom.map(x=>x.n);
 function tabTuneUI(){
   $('#tabTuning').value=tabCtx.tuning; $('#tabStrN').textContent=tabCtx.rows.length;
-  $('#tabTune').innerHTML=tabCtx.custom.map((x,i)=>`<input type="text" data-s="${i}" value="${esc(x.n)}" maxlength="3" autocomplete="off">`).join('');
+  $('#tabTune').innerHTML=tabCtx.custom.map((x,i)=>`<div class="tunrow"><span>${i+1}</span><button class="sm" data-sd="${i}" aria-label="Plus grave">−</button><input type="text" data-s="${i}" value="${esc(x.n)}" maxlength="3" autocomplete="off"><button class="sm" data-su="${i}" aria-label="Plus aigu">＋</button><em>${i===0?'aiguë':i===tabCtx.custom.length-1?'grave':''}</em></div>`).join('');
+  $('#tunPresets').innerHTML=Object.entries(TUNINGS).filter(([k,u])=>u.s.length===tabCtx.rows.length).map(([k,u])=>`<button data-tp="${k}" aria-pressed="${k===tabCtx.tuning}">${esc(u.n)} <i>${esc(u.s.slice().reverse().join(' '))}</i></button>`).join('');
+  $('#tunCapo').textContent=tabCtx.capo||0;
+  $('#tabTunName').textContent=tabCtx.tuning==='custom'?'Personnalisé':TUNINGS[tabCtx.tuning].n;
+  $('#tabTunNotes').textContent=tabCtx.custom.map(x=>x.n).reverse().join(' ')+(tabCtx.capo?' · capo '+tabCtx.capo:'');
 }
+
 function tabOpen(){
   $('#tabTuning').innerHTML=Object.entries(TUNINGS).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')+'<option value="custom">Personnalisé</option>';
   $('#tabKeys').innerHTML=['7','8','9','4','5','6','1','2','3','10+','0','⌫'].map(k=>`<button data-k="${esc(k)}"${k==='⌫'?' class="del" aria-label="Effacer la case"':k==='10+'?' class="ten" aria-label="Ajouter 10 au chiffre suivant" title="Cases 10 à 19 : touche puis le chiffre"':''}>${esc(k)}</button>`).join('');
-  $('#tabTech').innerHTML=['h','p','/','\\','b','~','x','|'].map(k=>`<button data-k="${esc(k)}" title="${{h:'Hammer-on',p:'Pull-off','/':'Glissé montant','\\':'Glissé descendant',b:'Tiré (bend)','~':'Vibrato',x:'Note étouffée','|':'Barre de mesure'}[k]}"><b>${esc(k)}</b><small>${{h:'hammer',p:'pull-off','/':'glisse ↑','\\':'glisse ↓',b:'bend','~':'vibrato',x:'étouffé','|':'mesure'}[k]}</small></button>`).join('');
+  $('#tabTech').innerHTML=TAB_FX_K.map(k=>`<button data-k="${esc(k)}" title="${esc(TAB_FX[k].t)}" style="--fx:${TAB_FX[k].c}">${TAB_FX[k].i}<small>${esc(TAB_FX[k].l)}</small></button>`).join('');
+  $('#tabNav').innerHTML=['⌫','←','↑','↓','→'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
   $('#tabArrows').innerHTML=['','↑','','←','↓','→'].map(k=>k?`<button data-k="${k}" aria-label="${{'←':'Case précédente','→':'Case suivante','↑':'Corde au-dessus','↓':'Corde en dessous'}[k]}">${k}</button>`:'<span class="sp"></span>').join('');
-  $$('#tabKeys button,#tabTech button,#tabArrows button').forEach(b=>b.onclick=()=>tabPad(b.dataset.k));
+  $$('#tabKeys button,#tabArrows button,#tabNav button').forEach(b=>b.onclick=()=>tabPad(b.dataset.k)); $$('#tabTech button').forEach(b=>b.onclick=()=>tabFxBtn(b.dataset.k));
   $('#tabRawTxt').hidden=true; $('#tabGrid').hidden=false; $('#tabKeys').hidden=false; $('#tabRaw').textContent='Texte';
-  $('#tabRange').setAttribute('aria-pressed','false'); tabTuneUI(); tabStepUI(); modal('#tabBox',true); renderTab();
+  $('#tabRange').setAttribute('aria-pressed','false'); tabTuneUI(); tabStepUI(); modal('#tabBox',true); tabModeUI(); renderTab();
 }
 $('#tabTune').onchange=e=>{
   const i=+e.target.dataset.s; if(isNaN(i))return; const v=e.target.value.trim(), pc=PCS[v.toLowerCase()];
@@ -5740,21 +5852,28 @@ function renderTab(){
   const cuts=[]; for(let a=0;a<W;){let b=Math.min(W,a+per); if(b<W){let k=b; while(k>a+8&&rows[0][k-1]!=='|')k--; if(k>a+8)b=k;} cuts.push([a,b]); a=b;}
   let html='';
   cuts.forEach(([a,b])=>{
-    html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+rows.map((r,ri)=>`<div class="tbrow"><span class="lb">${esc(lb[ri])}</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
-      const k=ch==='-'?'e':ch==='|'?'bar':/\d/.test(ch)?'n':'t';
-      const cl=k+(ri===sel.r&&ci===sel.c?' sel':ci===sel.c?' col':'')+(rng&&ci>=rng.a&&ci<=rng.b?' rng':'')+(tabCtx.playC===ci?' play':'');
-      return `<span data-r="${ri}" data-c="${ci}" class="${cl}">${k==='e'||k==='bar'?'':esc(ch)}</span>`;}).join('')+'</div>').join('')+'</div>';});
+    const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length;
+    html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+(hasA?`<div class="tbrow tbannr"><span class="lb"></span>`+[...rows[0].slice(a,b)].map((_,j)=>{const ci=a+j, x=AN[ci]; return x?`<span data-ann="${ci}" class="an"><b>${esc(x.n)}</b>${x.br?`<i>${x.br==='↓'?'brush ↓':x.br==='↑'?'brush ↑':'arpège'}</i>`:''}</span>`:'<span class="ae"></span>';}).join('')+'</div>':'')+
+      rows.map((r,ri)=>`<div class="tbrow"><span class="lb">${esc(lb[ri])}</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
+      const k=ch==='-'?'e':ch==='|'?'bar':/\d/.test(ch)?'n':ch==='x'?'n mx':'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
+      const cl=k+(ri===sel.r&&ci===sel.c?' sel':ci===sel.c?' col':'')+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(AN[ci]&&AN[ci].br&&/\d/.test(ch)?' brc':'')+(tabCtx.playC===ci?' play':'');
+      const disp=k==='e'||k==='bar'||k==='t fxsu'||k==='t fxsd'?'':ch==='b'?'⤴':ch==='~'?'∿':ch==='x'?'×':esc(ch);
+      return `<span data-r="${ri}" data-c="${ci}" class="${cl}">${disp}</span>`;}).join('')+'</div>').join('')+'</div>';});
   g.innerHTML=html;
   $('#tabInfo').textContent=`corde ${lb[sel.r]} · col. ${sel.c+1}/${rows[0].length}`+(rng?` · sélection ${rng.b-rng.a+1} col.`:'')+(tabCtx.clip?` · copie ${tabCtx.clip[0].length} col.`:'')+(tabCtx.anchor!=null?' · touche la fin de la sélection':'');
   const c=$('#tabGrid .sel'); try{c&&c.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
+  try{tabSideUI();}catch(e){}
 }
 $('#tabGrid').onclick=e=>{
+  if((V.tabNoClick||0)>Date.now())return;
+  const an=e.target.closest('[data-ann]'); if(an){const c=+an.dataset.ann, x=tabCtx.ann[c]; tabCtx.sel.c=c; if(x){tabCtx.accCh=x.n; tabCtx.accBr=x.br||'';} S.tabMode='accords'; save(); tabModeUI(); renderTab(); return;}
   const td=e.target.closest('[data-r]'); if(!td)return; const r=+td.dataset.r, c=+td.dataset.c;
+  if(tabCtx.anchor==null&&!e.shiftKey&&tabCtx.rng){tabCtx.rng=null;}
   if(tabCtx.anchor!=null||e.shiftKey){const a=tabCtx.anchor!=null?tabCtx.anchor:tabCtx.sel.c; tabCtx.rng={a:Math.min(a,c),b:Math.max(a,c)}; tabCtx.anchor=null; $('#tabRange').setAttribute('aria-pressed','false');}
   tabCtx.sel={r,c}; renderTab();
 };
-const tabState=()=>JSON.stringify({r:tabCtx.rows,c:tabCtx.custom,t:tabCtx.tuning});
-function tabRestore(j){const o=JSON.parse(j); tabCtx.rows=o.r; tabCtx.custom=o.c; tabCtx.tuning=o.t; tabClamp(); tabTuneUI(); renderTab();}
+const tabState=()=>JSON.stringify({r:tabCtx.rows,c:tabCtx.custom,t:tabCtx.tuning,a:tabCtx.ann});
+function tabRestore(j){const o=JSON.parse(j); tabCtx.rows=o.r; tabCtx.custom=o.c; tabCtx.tuning=o.t; tabCtx.ann=o.a||{}; tabClamp(); tabTuneUI(); renderTab();}
 function tabSnap(){tabCtx.hist.push(tabState()); if(tabCtx.hist.length>200)tabCtx.hist.shift(); tabCtx.fut=[];}
 function tabClamp(){const w=tabCtx.rows[0].length; tabCtx.sel.c=Math.min(tabCtx.sel.c,w-1); tabCtx.sel.r=Math.min(tabCtx.sel.r,tabCtx.rows.length-1); if(tabCtx.rng&&tabCtx.rng.b>=w)tabCtx.rng=null;}
 function tabUndo(){const h=tabCtx.hist.pop(); if(!h)return; tabCtx.fut.push(tabState()); tabRestore(h);}
@@ -5786,24 +5905,24 @@ function tabKey(k){
   renderTab();
 }
 const rngOrCur=()=>tabCtx.rng||{a:tabCtx.sel.c,b:tabCtx.sel.c};
-function tabColIns(){tabSnap(); const c=tabCtx.sel.c; tabCtx.rows=tabCtx.rows.map(r=>r.slice(0,c)+'-'+r.slice(c)); renderTab();}
-function tabColDel(){tabSnap(); const {a,b}=rngOrCur(); tabCtx.rows=tabCtx.rows.map(r=>r.slice(0,a)+r.slice(b+1)); tabCtx.rng=null; tabEnsure(1); tabClamp(); renderTab();}
-function tabCopy(){const {a,b}=rngOrCur(); tabCtx.clip=tabCtx.rows.map(r=>r.slice(a,b+1)); toast('Copié : '+(b-a+1)+' colonne(s)'); renderTab();}
+function tabColIns(){tabSnap(); const c=tabCtx.sel.c; tabCtx.rows=tabCtx.rows.map(r=>r.slice(0,c)+'-'+r.slice(c)); annShift(c,1); renderTab();}
+function tabColDel(){tabSnap(); const {a,b}=rngOrCur(); tabCtx.rows=tabCtx.rows.map(r=>r.slice(0,a)+r.slice(b+1)); annShift(a,-(b-a+1)); tabCtx.rng=null; tabEnsure(1); tabClamp(); renderTab();}
+function tabCopy(){const g=rngOrCur(), {a,b}=g; tabCtx.clip=tabCtx.rows.map((r,i)=>inRows(g,i)?r.slice(a,b+1):'-'.repeat(b-a+1)); toast('Copié : '+(b-a+1)+' colonne(s)'); renderTab();}
 function tabPaste(at){
   if(!tabCtx.clip){toast('Rien à coller : sélectionne puis « Copier »');return;}
   tabSnap(); const c=at??tabCtx.sel.c, n=tabCtx.clip[0].length;
-  tabCtx.rows=tabCtx.rows.map((r,i)=>r.slice(0,c)+(tabCtx.clip[i]||'-'.repeat(n))+r.slice(c));
+  tabCtx.rows=tabCtx.rows.map((r,i)=>r.slice(0,c)+(tabCtx.clip[i]||'-'.repeat(n))+r.slice(c)); annShift(c,n);
   tabCtx.sel.c=Math.min(c+n,tabCtx.rows[0].length-1); tabEnsure(c+n+1); renderTab();
 }
 function tabDupl(){const {a,b}=rngOrCur(); const keep=tabCtx.clip; tabCtx.clip=tabCtx.rows.map(r=>r.slice(a,b+1)); tabPaste(b+1); tabCtx.clip=keep||tabCtx.clip; tabCtx.rng={a:b+1,b:b+1+(b-a)}; renderTab();}
-function tabErase(){tabSnap(); const {a,b}=rngOrCur(); tabCtx.rows=tabCtx.rows.map(r=>r.slice(0,a)+'-'.repeat(b-a+1)+r.slice(b+1)); renderTab();}
+function tabErase(){tabSnap(); const g=rngOrCur(), {a,b}=g; tabCtx.rows=tabCtx.rows.map((r,i)=>inRows(g,i)?r.slice(0,a)+'-'.repeat(b-a+1)+r.slice(b+1):r); if(g.r1==null||(g.r1===0&&g.r2===tabCtx.rows.length-1))for(let c=a;c<=b;c++)delete tabCtx.ann[c]; renderTab();}
 function tabChordIns(){
   const name=$('#tabChord').value.trim(), sh=chordShape(name); if(!sh){toast('Accord inconnu : '+name);return;}
   if(tabCtx.rows.length!==6){toast('Accords : seulement pour 6 cordes');return;}
   const fr=sh.frets.includes(',')?sh.frets.split(','):[...sh.frets];   // grave -> aigu
   const w=fr.some(f=>f!=='x'&&+f>=10)?2:1, c=tabCtx.sel.c; tabSnap(); tabEnsure(c+w+2);
   for(let i=0;i<6;i++){const f=fr[5-i], str=f==='x'?'-'.repeat(w):String(f).padEnd(w,'-'); for(let j=0;j<w;j++)tabSet(i,c+j,str[j]);}
-  tabCtx.sel.c=c+w+1; tabEnsure(tabCtx.sel.c+1); renderTab();
+  tabCtx.ann[c]={n:name,br:tabCtx.accBr||''}; tabCtx.sel.c=c+w+1; tabEnsure(tabCtx.sel.c+1); renderTab();
 }
 function tabRows(){
   const rows=tabCtx.rows, lb=tabLabels(); let end=rows[0].length-1;
@@ -5833,7 +5952,8 @@ function tabPlay(){
   let end=rg.b; while(end>rg.a&&rows.every(r=>r[end]==='-'))end--;
   const t0=actx.currentTime+.1, cols=[]; let ti=0; tabCtx.srcs=[];
   for(let c=rg.a;c<=end;c++){
-    tabNotesAt(c).forEach(m=>{const s=actx.createBufferSource(); s.buffer=pluckBuf(m); const g=actx.createGain(); g.gain.value=.3; s.connect(g); g.connect(actx.destination); s.start(t0+ti*step); tabCtx.srcs.push(s);});
+    const ns=tabNotesAt(c), an=tabCtx.ann[c], br=an&&an.br, ord=br==='↑'?ns:br?ns.slice().reverse():ns, gap=br==='⋰'?.11:br?.024:0, cap=tabCtx.capo||0;
+    ord.forEach((m,k)=>{const s=actx.createBufferSource(); s.buffer=pluckBuf(m+cap); const g=actx.createGain(); g.gain.value=.3; s.connect(g); g.connect(actx.destination); s.start(t0+ti*step+k*gap); tabCtx.srcs.push(s);});
     cols.push({c,t:ti*step}); ti++;
   }
   tabCtx.playing=true; $('#tabPlay').textContent='■ Stop';
@@ -5843,6 +5963,143 @@ function tabPlay(){
   ctx.raf=requestAnimationFrame(tick);
 }
 function tabStop(){if(!tabCtx)return; tabCtx.playing=false; cancelAnimationFrame(tabCtx.raf); (tabCtx.srcs||[]).forEach(s=>{try{s.stop();}catch(e){}}); tabCtx.srcs=[]; tabCtx.playC=null; $('#tabPlay').textContent='▶ Écouter'; renderTab();}
+
+/* ===== tablature : effets, cadre, roue, manche, accords, accordage ===== */
+const FXI={h:'<path d="M4,16 Q14,0 24,16" stroke="currentColor" stroke-width="2.4" fill="none"/>',p:'<path d="M4,16 Q14,0 24,16" stroke="currentColor" stroke-width="2.4" fill="none" stroke-dasharray="3 3"/>',
+ '/':'<line x1="4" y1="18" x2="24" y2="4" stroke="currentColor" stroke-width="2.6"/>','\\':'<line x1="4" y1="4" x2="24" y2="18" stroke="currentColor" stroke-width="2.6"/>',
+ b:'<path d="M3,18 Q16,18 17,5" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M12,8 L17,1 L22,8" fill="currentColor"/>','~':'<path d="M2,11 q3,-6 6,0 q3,6 6,0 q3,-6 6,0 q3,6 6,0" stroke="currentColor" stroke-width="2.2" fill="none"/>',
+ x:'<path d="M7,4 L21,18 M21,4 L7,18" stroke="currentColor" stroke-width="2.6"/>','<>':'<path d="M14,2 L24,11 L14,20 L4,11 Z" stroke="currentColor" stroke-width="2.2" fill="none"/>',
+ '( )':'<text x="14" y="17" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="800" font-size="15" fill="currentColor">( )</text>','|':'<line x1="14" y1="2" x2="14" y2="20" stroke="currentColor" stroke-width="3"/>'};
+const TAB_FX={h:{c:'#fb923c',l:'hammer',t:'Hammer-on'},p:{c:'#f9a8d4',l:'pull-off',t:'Pull-off'},'/':{c:'#7dd3fc',l:'glisse ↑',t:'Glissé montant'},'\\':{c:'#7dd3fc',l:'glisse ↓',t:'Glissé descendant'},
+ b:{c:'#bef264',l:'bend',t:'Tiré (bend)'},'~':{c:'#c4b5fd',l:'vibrato',t:'Vibrato'},x:{c:'#fca5a5',l:'étouffé',t:'Note étouffée'},'<>':{c:'#fde68a',l:'harmonique',t:'Harmonique'},'( )':{c:'#a1a1aa',l:'fantôme',t:'Note fantôme'},'|':{c:'#d4d4d8',l:'mesure',t:'Barre de mesure'}};
+const TAB_FX_K=['h','p','/','\\','b','~','x','<>','( )','|']; TAB_FX_K.forEach(k=>TAB_FX[k].i=`<svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">${FXI[k]}</svg>`);
+const inRows=(g,i)=>g.r1==null||(i>=g.r1&&i<=g.r2);
+function annShift(at,n){const o={}; for(const [k,v] of Object.entries(tabCtx.ann||{})){const c=+k; if(c<at)o[c]=v; else if(n>0)o[c+n]=v; else if(c>=at-n)o[c+n]=v;} tabCtx.ann=o;}
+function annDetect(lines,a){if(a>0){const l=lines[a-1]||''; if(l.trim()&&isChordLine(l.replace(/[↓↑⋰]/g,' ')))return a-1;} return null;}
+function annParse(line,first){const pre=Math.max(0,String(first||'').indexOf('|')+1), o={}; String(line).replace(/\S+/g,(tok,i)=>{const m=/^(.*?)([↓↑⋰]?)$/.exec(tok), c=i-pre; if(c>=0&&m[1])o[c]={n:m[1],br:m[2]||''}; return tok;}); return o;}
+function tabAnnLine(){const lb=tabLabels(), pre=Math.max(...lb.map(l=>l.length))+2; let s='';
+  Object.keys(tabCtx.ann||{}).map(Number).sort((x,y)=>x-y).forEach(c=>{const a=tabCtx.ann[c], tok=a.n+(a.br||''); let pos=pre+c; if(s.length&&s.length>=pos)pos=s.length+1; s=s.padEnd(pos,' ')+tok;}); return s.trim()?s:null;}
+function tabNumSpan(r,c){const row=tabCtx.rows[r]; let a=c,b=c; while(a>0&&/\d/.test(row[a-1]))a--; while(b<row.length-1&&/\d/.test(row[b+1]))b++; return {a,b};}
+function tabInsCol(at){tabCtx.rows=tabCtx.rows.map(x=>x.slice(0,at)+'-'+x.slice(at)); annShift(at,1);}
+function tabEffect(k,r,c){
+  let {a,b}=tabNumSpan(r,c); tabSnap(); tabEnsure(b+3);
+  if(k==='x'){for(let j=a;j<=b;j++)tabSet(r,j,j===a?'x':'-'); renderTab(); return;}
+  if(k==='|'){tabCtx.rows.forEach((_,i)=>{if(tabCtx.rows[i][b+1]!=='-')tabInsCol(b+1);}); tabCtx.rows.forEach((_,i)=>tabSet(i,b+1,'|')); tabCtx.sel={r,c:b+2}; renderTab(); return;}
+  if(k==='<>'||k==='( )'){if(a===0||tabCtx.rows[r][a-1]!=='-'){tabInsCol(a); a++; b++;} if(tabCtx.rows[r][b+1]!=='-')tabInsCol(b+1);
+    tabSet(r,a-1,k[0]); tabSet(r,b+1,k[k.length-1]); tabCtx.sel={r,c:b+2}; tabEnsure(b+3); renderTab(); return;}
+  if(tabCtx.rows[r][b+1]!=='-')tabInsCol(b+1);
+  tabSet(r,b+1,k); tabCtx.sel={r,c:b+2}; tabCtx.step='right'; tabStepUI(); tabEnsure(b+3);
+  if('hp/\\'.includes(k))toast(k==='h'||k==='p'?'Tape la note d’arrivée':'Tape la case d’arrivée du glissé',1800);
+  renderTab();
+}
+function tabFxBtn(k){const s=tabCtx.sel, row=tabCtx.rows[s.r]||'';
+  if(/\d/.test(row[s.c]))return tabEffect(k,s.r,s.c);
+  if(s.c>0&&/\d/.test(row[s.c-1]))return tabEffect(k,s.r,s.c-1);
+  if(k==='|')return tabKey('|');
+  if(k.length===1)return tabKey(k);
+  toast('Touche d’abord un chiffre');}
+function tabTransp(d){const g=rngOrCur(); tabSnap();
+  const segs=tabCtx.rows.map((r,i)=>{const s=r.slice(g.a,g.b+1); return inRows(g,i)?s.replace(/\d+/g,m=>String(Math.max(0,Math.min(24,+m+d)))):s;});
+  const L=Math.max(...segs.map(s=>s.length)), w=g.b-g.a+1; tabCtx.rows=tabCtx.rows.map((r,i)=>r.slice(0,g.a)+segs[i].padEnd(L,'-')+r.slice(g.b+1));
+  if(L>w){annShift(g.b+1,L-w); if(tabCtx.rng)tabCtx.rng.b=g.a+L-1;} renderTab();}
+// barre d'actions du cadre
+function tabSelBarUI(){
+  let bar=$('#tabSelBar'); const g=tabCtx&&tabCtx.rng;
+  let fr=$('#tabFrame'); if(!g){if(bar)bar.hidden=true; if(fr)fr.hidden=true; return;}
+  if(!bar){bar=document.createElement('div'); bar.id='tabSelBar'; bar.className='tbselbar'; $('#tabBox .tbleft').appendChild(bar);
+    bar.onclick=e=>{const b=e.target.closest('[data-sa]'); if(!b)return; const a=b.dataset.sa;
+      if(a==='copy')tabCopy(); else if(a==='dup')tabDupl(); else if(a==='dn')tabTransp(-1); else if(a==='up')tabTransp(1); else if(a==='del')tabErase(); else if(a==='play')tabPlay(); else if(a==='x'){tabCtx.rng=null; renderTab();}};}
+  const nR=g.r1==null?tabCtx.rows.length:g.r2-g.r1+1;
+  bar.innerHTML=`<span class="tbsbn">${nR} corde${nR>1?'s':''} × ${g.b-g.a+1} col.</span><button data-sa="copy">⧉ Copier</button><button data-sa="dup">⊕ Dupliquer</button><button data-sa="dn" title="Un demi-ton plus bas">− ½ ton</button><button data-sa="up" title="Un demi-ton plus haut">＋ ½ ton</button><button data-sa="play">▶</button><button data-sa="del" class="danger">⌫</button><button data-sa="x" aria-label="Fermer">✕</button>`;
+  bar.hidden=false;
+  const r2=g.r2!=null?g.r2:tabCtx.rows.length-1, r1=g.r1!=null?g.r1:0, first=$(`#tabGrid [data-r="${r1}"][data-c="${g.a}"]`), last=$(`#tabGrid [data-r="${r2}"][data-c="${g.b}"]`), host=$('#tabBox .tbleft');
+  if(!fr){fr=document.createElement('div'); fr.id='tabFrame'; fr.className='tbframe'; fr.innerHTML='<i></i><i></i><i></i><i></i>'; host.appendChild(fr);}
+  if(first&&last&&host){const a=first.getBoundingClientRect(), z=last.getBoundingClientRect(), h=host.getBoundingClientRect(), sy=first.closest('.tbsys').getBoundingClientRect();
+    const sameSys=first.closest('.tbsys')===last.closest('.tbsys');
+    fr.hidden=!sameSys; if(sameSys){fr.style.left=(a.left-h.left+host.scrollLeft-3)+'px'; fr.style.top=(a.top-h.top+host.scrollTop-3)+'px'; fr.style.width=(z.right-a.left+6)+'px'; fr.style.height=(z.bottom-a.top+6)+'px';}
+    const ls=last.closest('.tbsys').getBoundingClientRect(); let x=(a.left+z.right)/2-h.left+host.scrollLeft-bar.offsetWidth/2; x=Math.max(6,Math.min(x,host.clientWidth-bar.offsetWidth-6));
+    let y=ls.bottom-h.top+host.scrollTop-6; if(y+bar.offsetHeight>host.scrollTop+host.clientHeight)y=Math.max(host.scrollTop+4,a.top-h.top+host.scrollTop-bar.offsetHeight-8);
+    bar.style.left=x+'px'; bar.style.top=y+'px';}
+}
+// glisser = cadre ; appui long sur un chiffre = roue d'effets
+(function(){const g=$('#tabGrid'); let st=null;
+  const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y); return el&&el.closest?el.closest('#tabGrid [data-r]'):null;};
+  g.addEventListener('pointerdown',e=>{const td=e.target.closest('[data-r]'); if(!td||(e.button||0)>0||!tabCtx)return;
+    st={r:+td.dataset.r,c:+td.dataset.c,x:e.clientX,y:e.clientY,drag:false};
+    if(td.classList.contains('n'))st.lp=setTimeout(()=>{if(st&&!st.drag){st.wheel=true; V.tabNoClick=Date.now()+600; tabCtx.sel={r:st.r,c:st.c}; renderTab(); tabWheelOpen(st.r,st.c); try{navigator.vibrate&&navigator.vibrate(12);}catch(x){}}},480);});
+  document.addEventListener('pointermove',e=>{if(!st)return; if(st.wheel){tabWheelHover(e.clientX,e.clientY); return;}
+    if(!st.drag&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>9){st.drag=true; clearTimeout(st.lp); try{g.setPointerCapture(e.pointerId);}catch(x){}}
+    if(st.drag){e.preventDefault(); const td=cellAt(e.clientX,e.clientY); if(!td)return; const r=+td.dataset.r,c=+td.dataset.c;
+      const n={a:Math.min(st.c,c),b:Math.max(st.c,c),r1:Math.min(st.r,r),r2:Math.max(st.r,r)}, o=tabCtx.rng;
+      if(!o||o.a!==n.a||o.b!==n.b||o.r1!==n.r1||o.r2!==n.r2){tabCtx.rng=n; tabCtx.sel={r:st.r,c:st.c}; renderTab();}}});
+  const end=()=>{if(!st)return; clearTimeout(st.lp); const s=st; st=null; if(s.wheel){V.tabNoClick=Date.now()+400; tabWheelUp(); return;} if(s.drag){V.tabNoClick=Date.now()+350; tabSelBarUI();}};
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',()=>{if(st){clearTimeout(st.lp); const w=st.wheel; st=null; if(!w)tabWheelClose();}});
+  g.addEventListener('contextmenu',e=>{if(e.target.closest('[data-r]'))e.preventDefault();});
+})();
+let TW=null;
+function tabWheelOpen(r,c){
+  tabWheelClose(); const cell=$(`#tabGrid [data-r="${r}"][data-c="${c}"]`); if(!cell)return; const rc=cell.getBoundingClientRect();
+  const keys=['h','p','/','\\','b','~','x','<>','( )'], R0=innerWidth<500?84:96, cx=Math.max(R0+40,Math.min(innerWidth-R0-40,rc.left+rc.width/2)), cy=Math.max(R0+40,Math.min(innerHeight-R0-40,rc.top+rc.height/2));
+  const w=document.createElement('div'); w.id='tabWheel'; w.className='tbwheel';
+  w.innerHTML=`<div class="tbwbg" style="left:${cx}px;top:${cy}px;width:${R0*2+86}px;height:${R0*2+86}px"></div><div class="tbwc" style="left:${cx}px;top:${cy}px">${esc(tabCtx.rows[r].slice(tabNumSpan(r,c).a,tabNumSpan(r,c).b+1))}</div>`+
+    keys.map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/keys.length; return `<button data-wk="${esc(k)}" style="left:${cx+R0*Math.cos(a)}px;top:${cy+R0*Math.sin(a)}px;--fx:${TAB_FX[k].c}">${TAB_FX[k].i}<small>${esc(TAB_FX[k].l)}</small></button>`;}).join('');
+  document.body.appendChild(w); TW={r,c,cx,cy,keys,R0,hot:null};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-wk]'); if(b){const k=b.dataset.wk, s=TW; tabWheelClose(); tabEffect(k,s.r,s.c);} else if(!e.target.closest('.tbwc'))tabWheelClose();});
+}
+function tabWheelHover(x,y){if(!TW)return; const dx=x-TW.cx, dy=y-TW.cy, d=Math.hypot(dx,dy); let k=null;
+  if(d>34){let a=Math.atan2(dy,dx)+Math.PI/2; if(a<0)a+=2*Math.PI; k=TW.keys[Math.round(a/(2*Math.PI/TW.keys.length))%TW.keys.length];}
+  if(k!==TW.hot){TW.hot=k; $$('#tabWheel [data-wk]').forEach(b=>b.classList.toggle('hot',b.dataset.wk===k));}}
+function tabWheelUp(){if(!TW)return; if(TW.hot){const k=TW.hot, s=TW; tabWheelClose(); tabEffect(k,s.r,s.c);}}
+function tabWheelClose(){const w=$('#tabWheel'); if(w)w.remove(); TW=null;}
+// panneau : Manche | Pavé | Accords
+function tabModeUI(){const m=S.tabMode||'manche', pad=$('#tabBox .tbpad'); if(!pad)return; pad.dataset.mode=m; $$('#tabMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m)); tabSideUI();}
+$('#tabMode').onclick=e=>{const b=e.target.closest('[data-m]'); if(!b)return; S.tabMode=b.dataset.m; save(); tabModeUI();};
+function tabSideUI(){if(!tabCtx)return; const m=S.tabMode||'manche'; if(m==='manche')tabFretDraw(); else if(m==='accords')tabAccUI(); tabSelBarUI();}
+function tabColNotes(c){return tabCtx.rows.map(r=>{if(!/\d/.test(r[c]||''))return null; let a=c; while(a>0&&/\d/.test(r[a-1]))a--; const m=/^\d{1,2}/.exec(r.slice(a)); return m?+m[0]:null;});}
+function tabFretDraw(){
+  const box=$('#tabFret'); if(!box||!tabCtx)return; const n=tabCtx.rows.length, lo=tabCtx.hi?12:0, W=Math.max(220,Math.round(box.clientWidth||300)), lw=20, sl=13, sw=(W-lw-2)/sl, sh=innerWidth<760?18:21, top=8, H=top+n*sh+16, lb=tabLabels(), cur=tabColNotes(tabCtx.sel.c);
+  let s=`<svg width="${W}" height="${H}" class="tbfsvg"><rect x="${lw}" y="${top-4}" width="${W-lw-2}" height="${n*sh+2}" rx="6" fill="#2a1f17"/>`;
+  for(let k=1;k<=sl;k++){const x=lw+k*sw; s+=`<line x1="${x}" y1="${top-4}" x2="${x}" y2="${top+n*sh-2}" stroke="${k===1&&!lo?'#e7e5e4':'#8d7b6a'}" stroke-width="${k===1&&!lo?4:1.4}"/>`;}
+  [3,5,7,9,15,17,19,21].forEach(f=>{const k=f-lo; if(k>=1&&k<sl)s+=`<circle cx="${lw+(k+.5)*sw}" cy="${top+n*sh/2-3}" r="3.5" fill="#5b4a3c"/>`;});
+  [12,24].forEach(f=>{const k=f-lo; if(k>=0&&k<sl)s+=`<circle cx="${lw+(k+.5)*sw}" cy="${top+n*sh*.28}" r="3.5" fill="#5b4a3c"/><circle cx="${lw+(k+.5)*sw}" cy="${top+n*sh*.72-4}" r="3.5" fill="#5b4a3c"/>`;});
+  for(let i=0;i<n;i++){const y=top+i*sh+sh/2-3, act=i===tabCtx.sel.r;
+    s+=`<line x1="${lw}" y1="${y}" x2="${W-2}" y2="${y}" stroke="${act?'#fb923c':'#d6d3d1'}" stroke-width="${(act?1.6:.9)+i*.3}"/><text x="${lw-5}" y="${y+4}" text-anchor="end" font-size="11" font-weight="800" fill="${act?'#fb923c':'#2dd4bf'}" font-family="system-ui">${esc(lb[i])}</text>`;
+    const f=cur[i]; if(f!=null&&f-lo>=0&&f-lo<sl){const x=lw+(f-lo+.5)*sw; s+=`<circle cx="${x}" cy="${y}" r="8.5" fill="#fb923c"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#111" font-family="ui-monospace,monospace">${f}</text>`;}
+    for(let k=0;k<sl;k++)s+=`<rect data-fi="${i}" data-ff="${k+lo}" x="${lw+k*sw}" y="${top+i*sh-3}" width="${sw}" height="${sh}" fill="transparent"/>`;}
+  for(let k=0;k<sl;k+=3)s+=`<text x="${lw+(k+.5)*sw}" y="${H-2}" text-anchor="middle" font-size="9" fill="#a1a1aa" font-family="system-ui">${k+lo}</text>`;
+  box.innerHTML=s+'</svg>';
+  $('#tabStrSel').innerHTML=lb.map((l,i)=>`<button data-si="${i}" aria-pressed="${i===tabCtx.sel.r}">${esc(l)}</button>`).join('');
+  $('#tabHi').textContent=tabCtx.hi?'cases 0 → 12':'cases 12 → 24';
+}
+$('#tabFret').addEventListener('click',e=>{const r=e.target.closest('[data-ff]'); if(!r||!tabCtx)return; const i=+r.dataset.fi, f=+r.dataset.ff; tabCtx.sel.r=i;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const sN=actx.createBufferSource(); sN.buffer=pluckBuf(tabCtx.custom[i].m+f+(tabCtx.capo||0)); const gN=actx.createGain(); gN.gain.value=.3; sN.connect(gN); gN.connect(actx.destination); sN.start();}catch(x){}
+  tabPad(String(f));});
+$('#tabStrSel').addEventListener('click',e=>{const b=e.target.closest('[data-si]'); if(!b)return; tabCtx.sel.r=+b.dataset.si; renderTab();});
+$('#tabHi').onclick=()=>{tabCtx.hi=!tabCtx.hi; tabFretDraw();};
+function tabAccUI(){
+  const song=tabCtx.song; let ch=[]; try{ch=analyzeText(tabCtx.mode==='ta'?$('#vtextArea').value:(song&&song.text)||'').chords||[];}catch(e){}
+  ch=[...new Set(ch)].filter(c=>chordShape(c)).slice(0,14); if(!tabCtx.accCh)tabCtx.accCh=ch[0]||'C';
+  const list=[...new Set([tabCtx.accCh,...ch])].slice(0,8);
+  $('#tabAccChips').innerHTML=ch.map(c=>`<button data-ac="${esc(c)}" aria-pressed="${c===tabCtx.accCh}">${esc(c)}</button>`).join('')+'<button data-ac="?">⌕ autre accord…</button>';
+  $('#tabAccDiag').innerHTML=list.map(c=>`<button data-ac="${esc(c)}" aria-pressed="${c===tabCtx.accCh}"><b>${esc(c)}</b>${diagramSVG(c)}</button>`).join('');
+  $$('#tabBrush button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===(tabCtx.accBr||'')));
+  $('#tabAccIns').textContent=`＋ Insérer ${tabCtx.accCh} à la colonne ${tabCtx.sel.c+1}`;
+}
+$('#tabBox .tbacc').addEventListener('click',e=>{const a=e.target.closest('[data-ac]'), br=e.target.closest('[data-b]');
+  if(a){if(a.dataset.ac==='?'){chordDialog({mode:'pick',r:tabCtx.song?(tabCtx.song._r||compute(tabCtx.song)):null,cb:n=>{tabCtx.accCh=n; tabAccUI();}}); return;} tabCtx.accCh=a.dataset.ac; tabAccUI(); try{chordPlay(tabCtx.accCh);}catch(x){} return;}
+  if(br){tabCtx.accBr=br.dataset.b; const c=tabCtx.sel.c; if(tabCtx.ann[c]){tabSnap(); tabCtx.ann[c].br=tabCtx.accBr; renderTab();} else tabAccUI(); return;}});
+$('#tabAccIns').onclick=()=>{$('#tabChord').value=tabCtx.accCh; tabChordIns();};
+// fenêtre d'accordage
+$('#tabTunBtn').onclick=()=>{tabTuneUI(); modal('#tunBox',true);};
+$('#tunOk').onclick=()=>modal('#tunBox',false);
+$('#tunPresets').onclick=e=>{const b=e.target.closest('[data-tp]'); if(!b)return; $('#tabTuning').innerHTML=Object.entries(TUNINGS).map(([k,u])=>`<option value="${k}">${u.n}</option>`).join('')+'<option value="custom">Personnalisé</option>'; $('#tabTuning').value=b.dataset.tp; $('#tabTuning').onchange({target:{value:b.dataset.tp}}); tabTuneUI();};
+$('#tabTune').addEventListener('click',e=>{const b=e.target.closest('[data-su],[data-sd]'); if(!b)return; const i=+(b.dataset.su??b.dataset.sd), d=b.dataset.su!=null?1:-1, cu=tabCtx.custom[i]; tabSnap();
+  cu.m+=d; let nn=noteName(cu.m,false,false); if(i===0&&nn==='E'&&tabCtx.custom.length>=6)nn='e'; cu.n=nn; tabCtx.tuning=matchPreset(tabCtx.custom); tabTuneUI(); renderTab();
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const s=actx.createBufferSource(); s.buffer=pluckBuf(cu.m+(tabCtx.capo||0)); s.connect(actx.destination); s.start();}catch(x){}});
+$('#tunCapoDn').onclick=()=>{tabCtx.capo=Math.max(0,(tabCtx.capo||0)-1); tabTuneUI();};
+$('#tunCapoUp').onclick=()=>{tabCtx.capo=Math.min(12,(tabCtx.capo||0)+1); tabTuneUI();};
+$('#tunPlay').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.resume)actx.resume(); const t0=actx.currentTime+.05; tabCtx.custom.slice().reverse().forEach((cu,k)=>{const s=actx.createBufferSource(); s.buffer=pluckBuf(cu.m+(tabCtx.capo||0)); const g=actx.createGain(); g.gain.value=.3; s.connect(g); g.connect(actx.destination); s.start(t0+k*.35);});}catch(x){toast('Audio indisponible');}};
+
 function tabStepUI(){$$('#tabStep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tabCtx.step));}
 $$('#tabStep button').forEach(b=>b.onclick=()=>{tabCtx.step=b.dataset.v; tabStepUI();});
 $('#tabTuning').onchange=e=>{
@@ -5870,18 +6127,20 @@ $('#tabSave').onclick=()=>{
   if(!$('#tabRawTxt').hidden)$('#tabRaw').onclick();
   tabStop(); const {song}=tabCtx, rows=tabRows();
   if(tabCtx.mode==='stamp'){modal('#tabBox',false); tabCtx.cb&&tabCtx.cb(rows); return;}
-  if(tabCtx.mode==='ta'){const ta=$('#vtextArea'), lines=ta.value.split('\n'); if(tabCtx.a<0)lines.splice(tabCtx.at,0,...rows); else lines.splice(tabCtx.a,tabCtx.b-tabCtx.a+1,...rows);
+  const al=tabAnnLine(), out=al?[al,...rows]:rows, st0=tabCtx.annAt!=null?tabCtx.annAt:tabCtx.a;
+  if(tabCtx.song&&tabCtx.capo!==tabCtx.capo0){const sg=tabCtx.song; sg.capo=tabCtx.capo; if(sg.target==null&&sg._r)sg.target=sg._r.target;}
+  if(tabCtx.mode==='ta'){const ta=$('#vtextArea'), lines=ta.value.split('\n'); if(tabCtx.a<0)lines.splice(tabCtx.at,0,...out); else lines.splice(st0,tabCtx.b-st0+1,...out);
     ta.value=lines.join('\n'); const st=lines.slice(0,tabCtx.a<0?tabCtx.at:tabCtx.a).reduce((x,l)=>x+l.length+1,0); ta.selectionStart=ta.selectionEnd=st; modal('#tabBox',false); vtAnalyze(); vtCaret(); return;}
   beginEdit(song);
-  if(tabCtx.mode==='raw'){const lines=song.text.split('\n'); lines.splice(tabCtx.a,tabCtx.b-tabCtx.a+1,...rows); song.text=lines.join('\n');}
-  else {const old=tabCtx.idx>=0?song.tabs[tabCtx.idx]:{}; const tb={...old,name:$('#tabName').value.trim(),tuning:tabCtx.tuning,rows};
+  if(tabCtx.mode==='raw'){const lines=song.text.split('\n'); lines.splice(st0,tabCtx.b-st0+1,...out); song.text=lines.join('\n');}
+  else {const old=tabCtx.idx>=0?song.tabs[tabCtx.idx]:{}; const tb={...old,name:$('#tabName').value.trim(),tuning:tabCtx.tuning,rows}; const an=Object.entries(tabCtx.ann).map(([c,v])=>({c:+c,n:v.n,br:v.br||''})); if(an.length)tb.ann=an; else delete tb.ann;
     if(tabCtx.tuning==='custom')tb.custom=tabCtx.custom.map(x=>({n:x.n,m:x.m})); else delete tb.custom;
     if(tabCtx.idx>=0)song.tabs[tabCtx.idx]=tb; else song.tabs.push(tb);}
   afterEdit(song); modal('#tabBox',false);
 };
 $('#tabDelete').onclick=async()=>{if(tabCtx.mode==='ta'){if(!await confirmBox('Supprimer cette tablature ?',{ok:'Supprimer',danger:1}))return; tabStop(); const ta=$('#vtextArea'), lines=ta.value.split('\n'); lines.splice(tabCtx.a,tabCtx.b-tabCtx.a+1); ta.value=lines.join('\n'); modal('#tabBox',false); vtAnalyze(); vtCaret(); return;}
   const {song,idx}=tabCtx; if(idx>=0&&await confirmBox('Supprimer cette tablature ?',{ok:'Supprimer',danger:1})){tabStop(); beginEdit(song); song.tabs.splice(idx,1); afterEdit(song);} modal('#tabBox',false);};
-$('#tabBox .close').addEventListener('click',()=>tabStop());
+$('#tabBox .close').addEventListener('click',()=>{tabStop(); tabWheelClose();});
 document.addEventListener('keydown',e=>{
   if($('#tabBox').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const k=e.key, mod=e.ctrlKey||e.metaKey;
@@ -9168,7 +9427,8 @@ function vtCaret(){const t=vtTabAt(); ['#vtTabEd','#vtTabUp','#vtTabDn'].forEach
 function vtTabPad(a,b,at){
   const ta=$('#vtextArea'), lines=ta.value.split('\n'), rows=a>=0?lines.slice(a,b+1):['e','B','G','D','A','E'].map(x=>x+' |'+'-'.repeat(32)+'|');
   const tu=tuneFromLabels(rows.map(r=>(LBL_RE.exec(r)||[])[1]||'?'));
-  tabCtx=newCtx({song:ED&&ED.s,mode:'ta',a,b,at,tuning:tu.tuning,custom:tu.custom,rows:tabLoad(rows)});
+  const ai=a>=0?annDetect(lines,a):null;
+  tabCtx=newCtx({song:ED&&ED.s,mode:'ta',a,b,at,tuning:tu.tuning,custom:tu.custom,rows:tabLoad(rows),annAt:ai,ann:ai!=null?annParse(lines[ai],lines[a]):{}});
   $('#tabName').value='Tablature'; $('#tabName').disabled=true; $('#tabDelete').hidden=a<0; tabOpen();
 }
 $('#vtTab').onclick=()=>{const ta=$('#vtextArea'), v=ta.value, L=v.slice(0,ta.selectionStart).split('\n').length-1, k=analyzeText(v).kind;
