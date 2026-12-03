@@ -1935,8 +1935,8 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 .tbrow span.fxp{color:#f9a8d4}
 .tbrow span.fxh:before,.tbrow span.fxp:before{content:'';position:absolute;left:-62%;right:-62%;top:22%;height:30%;border:2px solid currentColor;border-bottom:0;border-radius:50% 50% 0 0;pointer-events:none}
 .tbrow span.fxp:before{border-style:dashed}
-.tbrow span.fxsu{background:linear-gradient(to top right,transparent 42%,#7dd3fc 42%,#7dd3fc 56%,transparent 56%) center/100% 55% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
-.tbrow span.fxsd{background:linear-gradient(to bottom right,transparent 42%,#7dd3fc 42%,#7dd3fc 56%,transparent 56%) center/100% 55% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow span.fxsu{background:linear-gradient(to bottom right,transparent 42%,#7dd3fc 42%,#7dd3fc 56%,transparent 56%) center/100% 55% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
+.tbrow span.fxsd{background:linear-gradient(to top right,transparent 42%,#7dd3fc 42%,#7dd3fc 56%,transparent 56%) center/100% 55% no-repeat,linear-gradient(var(--tln),var(--tln)) center/100% 1.5px no-repeat}
 .tbrow span.fxb{color:#bef264;font-style:normal;background:none}.tbrow span.fxv{color:#c4b5fd;font-style:normal;background:none}
 .tbrow span.fxhm{color:#fde68a;font-style:normal;background:none}.tbrow span.fxgh{color:#a1a1aa;font-style:normal;background:none}
 .tbrow span.mx{color:#fca5a5}
@@ -1986,6 +1986,8 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 .tbrow span.rng{background-color:transparent}
 #tunBox #tabTune{display:block!important}
 @media (max-width:760px){.tbselbar{max-width:calc(100% - 12px);overflow-x:auto;scrollbar-width:none}.tbselbar .tbsbn{display:none}}
+.tbrow span.nl{justify-content:flex-end;padding-right:1px}.tbrow span.nr{justify-content:flex-start;padding-left:1px}
+#tabBox #tabStep button{padding:0 4px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2099,7 +2101,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2295,7 +2297,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <section class="tbsec tbjeu"><span class="tblab tbvi">Effets · ou appui long sur un chiffre</span><div class="tbtech" id="tabTech"></div></section>
       <section class="tbsec tbnav" data-for="manche accords"><span class="tblab">Se déplacer</span><div class="tbnavrow" id="tabNav"></div></section>
       <section class="tbsec tbstp"><span class="tblab">Après une note, le curseur…</span>
-        <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down">↓ corde suivante</button></span></section>
+        <span class="seg" id="tabStep"><button data-v="right">→ avance</button><button data-v="down">↓ corde suivante</button><button data-v="stay">● reste</button></span></section>
       <section class="tbsec tbed"><span class="tblab">Édition</span>
         <div class="tbtools">
           <button id="tabRange">Sélection</button><button id="tabCopy">Copier</button><button id="tabPaste">Coller</button><button id="tabDupl">Dupliquer</button><button id="tabErase">Effacer</button>
@@ -5855,8 +5857,8 @@ function renderTab(){
     const AN=tabCtx.ann||{}, hasA=Object.keys(AN).length;
     html+=`<div class="tbsys" style="--cw:${cw}px;--ch:${chh}px;--lw:${lw}px">`+(hasA?`<div class="tbrow tbannr"><span class="lb"></span>`+[...rows[0].slice(a,b)].map((_,j)=>{const ci=a+j, x=AN[ci]; return x?`<span data-ann="${ci}" class="an"><b>${esc(x.n)}</b>${x.br?`<i>${x.br==='↓'?'brush ↓':x.br==='↑'?'brush ↑':'arpège'}</i>`:''}</span>`:'<span class="ae"></span>';}).join('')+'</div>':'')+
       rows.map((r,ri)=>`<div class="tbrow"><span class="lb">${esc(lb[ri])}</span>`+[...r.slice(a,b)].map((ch,j)=>{const ci=a+j;
-      const k=ch==='-'?'e':ch==='|'?'bar':/\d/.test(ch)?'n':ch==='x'?'n mx':'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
-      const cl=k+(ri===sel.r&&ci===sel.c?' sel':ci===sel.c?' col':'')+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(AN[ci]&&AN[ci].br&&/\d/.test(ch)?' brc':'')+(tabCtx.playC===ci?' play':'');
+      const dg=/\d/.test(ch), k=ch==='-'?'e':ch==='|'?'bar':dg?'n'+(/\d/.test(r[ci+1]||'')?' nl':'')+(/\d/.test(r[ci-1]||'')?' nr':''):ch==='x'?'n mx':'t fx'+({h:'h',p:'p','/':'su','\\':'sd',b:'b','~':'v','<':'hm','>':'hm','(':'gh',')':'gh'}[ch]||'');
+      const cl=k+(rng?'':(ri===sel.r&&ci===sel.c?' sel':ci===sel.c?' col':''))+(rng&&ci>=rng.a&&ci<=rng.b&&inRows(rng,ri)?' rng':'')+(AN[ci]&&AN[ci].br&&/\d/.test(ch)?' brc':'')+(tabCtx.playC===ci?' play':'');
       const disp=k==='e'||k==='bar'||k==='t fxsu'||k==='t fxsd'?'':ch==='b'?'⤴':ch==='~'?'∿':ch==='x'?'×':esc(ch);
       return `<span data-r="${ri}" data-c="${ci}" class="${cl}">${disp}</span>`;}).join('')+'</div>').join('')+'</div>';});
   g.innerHTML=html;
@@ -5887,7 +5889,7 @@ function tabPad(k){
   if(k==='10+'){tabCtx.oct=!tabCtx.oct; $('#tabKeys [data-k="10+"]').setAttribute('aria-pressed',!!tabCtx.oct); return;}
   if(/^\d+$/.test(k)){let n=+k; if(tabCtx.oct){n+=10; tabCtx.oct=false; $('#tabKeys [data-k="10+"]').setAttribute('aria-pressed','false');}
     if(n<10)return tabKey(String(n));
-    const s=tabCtx.sel, t=String(n); tabSnap(); tabSet(s.r,s.c,t[0]); tabSet(s.r,s.c+1,t[1]); if(tabCtx.step==='right')tabMove(2,0); else tabNextDown(true); renderTab(); return;}
+    const s=tabCtx.sel, t=String(n); tabSnap(); tabSet(s.r,s.c,t[0]); tabSet(s.r,s.c+1,t[1]); if(tabCtx.step==='right')tabMove(2,0); else if(tabCtx.step==='down')tabNextDown(true); renderTab(); return;}
   tabKey(k);
 }
 function tabKey(k){
@@ -5901,7 +5903,12 @@ function tabKey(k){
     if(p&&p.r===s.r&&p.c===s.c&&Date.now()-p.when<900){tabSet(s.r,s.c+1,k); tabCtx.pend=null; tabNextDown(true);}
     else {tabSnap(); tabSet(s.r,s.c,k); const pr={r:s.r,c:s.c,when:Date.now()}; pr.t=setTimeout(()=>{if(tabCtx&&tabCtx.pend===pr){tabCtx.pend=null; tabNextDown(false); renderTab();}},900); tabCtx.pend=pr;}
   }
-  else {tabSnap(); tabSet(s.r,s.c,k); if(tabCtx.step==='right')tabMove(1,0); else tabNextDown(false);}
+  else if(/^[0-9]$/.test(k)&&tabCtx.step==='stay'){
+    // reste sur place : 1 puis 2 rapidement = 12 (écrit sur deux cases)
+    const p=tabCtx.pend; if(p&&p.r===s.r&&p.c===s.c&&Date.now()-p.when<900&&/^\d$/.test(tabCtx.rows[s.r][s.c])&&!/\d/.test(tabCtx.rows[s.r][s.c+1]||'')){if(tabCtx.rows[s.r][s.c+1]&&tabCtx.rows[s.r][s.c+1]!=='-')tabInsCol(s.c+1); tabSet(s.r,s.c+1,k); tabCtx.pend=null;}
+    else {tabSnap(); tabSet(s.r,s.c,k); if(/\d/.test(tabCtx.rows[s.r][s.c+1]||''))tabSet(s.r,s.c+1,'-'); tabCtx.pend={r:s.r,c:s.c,when:Date.now()};}
+  }
+  else {tabSnap(); tabSet(s.r,s.c,k); if(tabCtx.step==='right')tabMove(1,0); else if(tabCtx.step==='down')tabNextDown(false);}
   renderTab();
 }
 const rngOrCur=()=>tabCtx.rng||{a:tabCtx.sel.c,b:tabCtx.sel.c};
@@ -5988,7 +5995,7 @@ function tabEffect(k,r,c){
   if(k==='<>'||k==='( )'){if(a===0||tabCtx.rows[r][a-1]!=='-'){tabInsCol(a); a++; b++;} if(tabCtx.rows[r][b+1]!=='-')tabInsCol(b+1);
     tabSet(r,a-1,k[0]); tabSet(r,b+1,k[k.length-1]); tabCtx.sel={r,c:b+2}; tabEnsure(b+3); renderTab(); return;}
   if(tabCtx.rows[r][b+1]!=='-')tabInsCol(b+1);
-  tabSet(r,b+1,k); tabCtx.sel={r,c:b+2}; tabCtx.step='right'; tabStepUI(); tabEnsure(b+3);
+  tabSet(r,b+1,k); tabCtx.sel={r,c:b+2}; tabEnsure(b+3);
   if('hp/\\'.includes(k))toast(k==='h'||k==='p'?'Tape la note d’arrivée':'Tape la case d’arrivée du glissé',1800);
   renderTab();
 }
@@ -9933,6 +9940,13 @@ $('#vtextArea').addEventListener('click',()=>{if(!S.chordSnd)return; const ta=$(
    appui long = roue ; la ligne d'accords au-dessus des paroles suit les mots quand on écrit */
 const ED_AB={c:'A',l:'P',s:'S',m:'i',x:'T',k:'R',b:''};
 const LE={i:-1,el:null,mark:'',orig:null,pushed:false};
+function vtTabFromRow(i){const K=analyzeText($('#vtextArea').value).kind; if(K[i]!=='x')return false; let a=i,b=i; while(a>0&&K[a-1]==='x')a--; while(b<K.length-1&&K[b+1]==='x')b++;
+  try{if(typeof LE!=='undefined'&&LE.el)leCommit();}catch(e){} const rows=$('#vtextArea').value.split('\n').slice(a,b+1);
+  if(isDrumBlock(rows))openDrumEditor(ED&&ED.s,-1,{mode:'ta',a,b,rows}); else vtTabPad(a,b); return true;}
+(function(){let last={i:-1,t:0}; const pv=$('#vtPrev'); if(!pv)return;
+  pv.addEventListener('dblclick',e=>{const r=e.target.closest('.er-x'); if(r&&vtTabFromRow(+r.dataset.i))e.preventDefault();});
+  pv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return; const r=e.target.closest('.er-x'); if(!r){last.i=-1; return;} const i=+r.dataset.i, now=Date.now();
+    if(last.i===i&&now-last.t<380){last.i=-1; setTimeout(()=>vtTabFromRow(i),30);} else last={i,t:now};},true);})();
 function vtRenderEd(){
   const p=$('#vtPrev'), v=$('#vtextArea').value, L=v.split('\n'), K=analyzeText(v).kind;
   p.innerHTML=L.map((s,i)=>{const k=K[i]||'b', c=s.split(FORCE_C).join('').split(FORCE_L).join('');
