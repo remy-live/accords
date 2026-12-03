@@ -521,10 +521,44 @@ button[aria-label=Pinceau]{font-size:15px!important;font-weight:700;padding:0 14
 #vtPrev .lein-c{color:#fde68a;font-weight:800}#vtPrev .lein-s{color:#2dd4bf}
 .edprev #vtKbd,.edprev #vtSelBar{display:none!important}
 @media (max-width:560px){#vtPrev .eg{width:18px;font-size:0}#vtPrev .eg::after{content:attr(data-ab);font-size:10px}}
-.vtwrap.prevonly #vtGut,.vtwrap.prevonly #vtextArea{display:none}.vtwrap.prevonly #vtPrev{border-left:0;font-size:19px;padding:12px 18px}
+.vtwrap.prevonly #vtGut,.vtwrap.prevonly #vtextArea{display:none}.vtwrap.prevonly #vtPrev{border-left:0;font-size:calc(19px * var(--edz,1));padding:12px 18px}
 @media (max-width:820px){.vtmode .vtboth{display:none}}
 #vtext.full .vtitem,#vtext.full .vtnote,#vtext.full .vttempo{display:none!important}#vtext.full{gap:6px;padding-top:6px}
 #vtFull[aria-pressed=true]{background:var(--hl2,#c2410c)!important}
+/* zoom − 100 % ＋ (paroles et grille) */
+.zoomc{display:inline-flex;align-items:center;border:1px solid #33333a;border-radius:10px;overflow:hidden;flex:none}
+.zoomc button{border:0!important;border-radius:0!important;background:transparent!important;min-width:34px;height:36px!important;padding:0 8px!important;font:700 15px system-ui!important;color:inherit}
+.zoomc button[data-z="0"]{min-width:52px;font-size:12px!important;color:#a1a1aa}
+@media (max-width:760px){.zoomc{display:none}}
+/* grand écran : les paroles prennent la mise en page de la grille (en-tête, panneau d'outils à droite) */
+@media (min-width:1000px) and (orientation:landscape){
+  #vtext{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr) auto;gap:0;padding:0}
+  #vtext>.vthead{grid-column:1/-1;padding:8px 12px;border-bottom:1px solid #26262b;background:var(--s1,#121215);gap:8px;flex-wrap:nowrap}
+  #vtext>.vthead button,#vtext>.vthead input{height:36px;min-height:36px;font-size:13px}
+  .vthead>#vtextCancel{order:0;width:36px!important}.vthead>.vtt{order:1}.vthead>.bgsw{order:2;margin-right:auto}
+  .vthead>.vtnote{order:3;flex:0 1 260px}.vthead>.vttempo{order:4}.vthead>#vtMode{order:5}.vthead>#vtHist{order:6}.vthead>#vtFull{order:7}.vthead>.zoomc{order:8}.vthead>#vtextSave{order:9;margin-left:0}
+  .vthead .vtt span{font-size:11px;color:#93c5fd;font-weight:800;letter-spacing:.6px}
+  .vthead #vtextSave{background:var(--hl,#fb923c)!important;color:var(--onhl,#111)!important;border:0;font-weight:800;height:40px!important}
+  #vtext>.vtitem{grid-column:1;grid-row:2;margin:8px 18px 0}
+  #vtext>.vtwrap{grid-column:1;grid-row:3;margin:8px 18px 8px;min-height:0}
+  #vtext>#vtWarn{grid-column:1;grid-row:4;margin:0 18px 8px}
+  #vtext>.vtfoot{grid-column:2;grid-row:2/5;border-left:1px solid #26262b;background:var(--s1,#121215);padding:10px 12px;align-items:center;align-content:flex-start;gap:8px;overflow-y:auto}
+  .vtfoot>*{order:5}.vtfoot>.grow{display:none}
+  .vtfoot>#vtSecs{order:0;flex:1 1 auto}.vtfoot>#vtKbd{order:0}.vtfoot>#vtUndo,.vtfoot>#vtRedo{order:0;width:44px;padding:0}
+  .vtfoot>.lab{order:1;flex:1 1 100%;margin:4px 0 0;font-size:11px;color:#a1a1aa;letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+  .vtfoot>#vtBld{order:2;flex:1 1 100%;flex-wrap:wrap;overflow:visible}
+  #vtBld>span{flex-wrap:wrap}#vtBld .blda,#vtBld .bldq{display:contents}
+  #vtBld .bldn button{width:39px;min-width:39px;padding:0;height:42px;color:#ececf0;background:var(--s3,#1f1f23);border-color:#33333a}
+  #vtBld .blda button,#vtBld .bldq button{min-width:38px;padding:0 7px;font-size:13px;height:38px}
+  #vtext>.vthead button,#vtext>.vthead .bgsw button{white-space:nowrap}#vtext>.vthead .vtti input{min-width:0}
+  .vthead .vtt{flex:0 1 330px;min-width:160px}.vthead .vttempo{display:flex;align-items:center;gap:4px;white-space:nowrap}.vthead .vttempo input{width:64px}
+  #vtBld .bldr{position:static;flex:1 1 100%;box-shadow:none;height:48px}
+  .vtfoot>#vtSnd,.vtfoot>#vtBrush,.vtfoot>#vtEraser,.vtfoot>#vtIns{order:3}.vtfoot>#vtBrush,.vtfoot>#vtIns{flex:1 1 auto}
+  .vtfoot>#vtChips{order:4;flex:1 1 100%}.vtfoot>#vtChips::before{content:'Accords du morceau';flex:1 1 100%;font-size:11px;color:#a1a1aa;letter-spacing:.6px;text-transform:uppercase;font-weight:700;margin-top:6px}
+  .vtfoot>#vtPlus{order:4}
+  #vtChips button{min-width:58px}
+}
+
 /* téléphone : l'éditeur prend la place (infos repliées sous ⛶, en-tête serré, texte plus petit) */
 @media (max-width:760px){
   #vtext{gap:6px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top))}
@@ -538,7 +572,7 @@ button[aria-label=Pinceau]{font-size:15px!important;font-weight:700;padding:0 14
   #vtext.full #vtArtiste{display:none}
   #vtFull[aria-pressed=true]{background:transparent!important}#vtFull[aria-pressed=false]{background:var(--hl2,#c2410c)!important}
   .vthead .bgsw button{padding:0 8px}
-  .vtwrap.prevonly #vtPrev{font-size:16px;padding:8px 10px}
+  .vtwrap.prevonly #vtPrev{font-size:calc(16px * var(--edz,1));padding:8px 10px}
   #vtWarn .vwh,#vtWarn>div{font-size:13px;padding:6px 10px;gap:8px}#vtWarn button{min-height:32px;height:32px;padding:0 10px;font-size:13px}
   .vtfoot{gap:5px}
 }
@@ -1902,7 +1936,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.28.7</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.29.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2669,6 +2703,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="bgInBtn" title="Façon de saisir les accords" aria-label="Saisie">⚙</button><button id="bgRegen" title="Recréer la grille depuis les paroles" aria-label="Recréer depuis les paroles">↻</button>
       <span class="bgur"><button id="bgUndo" title="Annuler (⌘Z)" aria-label="Annuler" disabled>↶</button><button id="bgRedo" title="Rétablir (⇧⌘Z)" aria-label="Rétablir" disabled>↷</button></span>
+      <span class="zoomc" data-zt="bg"><button type="button" data-z="-" aria-label="Dézoomer" title="Dézoomer (Ctrl + molette)">−</button><button type="button" data-z="0" title="Taille normale">100 %</button><button type="button" data-z="+" aria-label="Zoomer" title="Zoomer (Ctrl + molette)">＋</button></span>
       <button id="bgSave" class="bgok" title="Enregistré automatiquement">✓ Terminé</button>
     </header>
     <div class="bgbody">
@@ -2719,7 +2754,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <div class="vtnote"><input type="text" id="vtextNotes" placeholder="Note du morceau : intro seul, qui chante…"></div>
       <label class="lab vttempo">♩ <input type="number" id="vtextTempo" class="num" placeholder="bpm"></label>
       <span class="seg vtmode" id="vtMode"><button data-m="text" title="Le texte brut, pour coller un morceau entier">✎ Texte brut</button><button data-m="both" class="vtboth hgone">⇆ Les deux</button><button data-m="prev" class="hgone">👆 Aperçu</button></span>
-      <button id="vtHist" aria-label="Historique des versions" title="Historique des versions">🕘</button><button id="vtFull" aria-label="Plein écran" title="Plein écran">⛶</button>
+      <button id="vtHist" aria-label="Historique des versions" title="Historique des versions">🕘</button><button id="vtFull" aria-label="Plein écran" title="Plein écran">⛶</button><span class="zoomc" data-zt="ed"><button type="button" data-z="-" aria-label="Dézoomer" title="Dézoomer (Ctrl + molette)">−</button><button type="button" data-z="0" title="Taille normale">100 %</button><button type="button" data-z="+" aria-label="Zoomer" title="Zoomer (Ctrl + molette)">＋</button></span>
       <span class="bgsw"><button class="on" tabindex="-1">✎ Paroles</button><button id="vtToGrid" title="La grille du bassiste">▦ Grille</button></span><button class="pri" id="vtextSave">Terminé<small id="vtSv" data-st="ok">✓ enregistré</small></button>
     </div>
     <div class="row vtitem" id="vtextItemWrap"><div class="vtnote"><input type="text" id="vtextItem" placeholder="Note pour ce concert"></div></div>
@@ -9005,6 +9040,18 @@ function vtSetMode(m,quiet){if(m==='both')m='prev'; const p=$('#vtPrev'); p.hidd
   $('#vtext').classList.toggle('edprev',m!=='text'); if(m==='text')leCommit(true); if(m!=='text')vtRenderEd();}
 $$('#vtMode button').forEach(b=>b.onclick=()=>vtSetMode(b.dataset.m==='text'&&$('#vtPrev').hidden?'prev':b.dataset.m));
 const vtNarrow=()=>matchMedia('(max-width:760px)').matches, vtFullOn=()=>vtNarrow()?S.vtFullPh!==false:!!S.vtFull;
+
+/* zoom de l'édition : boutons − 100 % ＋ et Ctrl/⌘ + molette (ou pincer sur le pavé tactile) */
+const ZOOM={min:.6,max:2.2};
+function zoomShow(){const e=S.edZoom||1, g=S.bgZoom||1; try{$('#vtext').style.setProperty('--edz',e);}catch(x){}
+  document.querySelectorAll('.zoomc').forEach(z=>{const v=z.dataset.zt==='bg'?g:e; z.querySelector('[data-z="0"]').textContent=Math.round(v*100)+' %';});}
+function zoomSet(which,v){v=Math.round(Math.max(ZOOM.min,Math.min(ZOOM.max,v))*100)/100; if(which==='bg'){S.bgZoom=v; save(); try{bgDraw();}catch(x){}} else {S.edZoom=v; save();} zoomShow();}
+const zoomCur=w=>w==='bg'?(S.bgZoom||1):(S.edZoom||1);
+document.addEventListener('click',e=>{const b=e.target.closest('.zoomc [data-z]'); if(!b)return; const w=b.closest('.zoomc').dataset.zt, d=b.dataset.z;
+  zoomSet(w,d==='0'?1:zoomCur(w)*(d==='+'?1.1:1/1.1));});
+document.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return; const w=e.target.closest&&(e.target.closest('#bgMain')?'bg':e.target.closest('#vtPrev,#vtextArea')?'ed':null); if(!w)return;
+  e.preventDefault(); zoomSet(w,zoomCur(w)*Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode===1?20:1)))*.0018));},{passive:false});
+setTimeout(zoomShow,0);
 $('#vtFull').onclick=()=>{const f=!vtFullOn(); if(vtNarrow())S.vtFullPh=f; else S.vtFull=f; save(); $('#vtext').classList.toggle('full',f); $('#vtFull').setAttribute('aria-pressed',f); if(vtNarrow())return;
   try{if(f&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{}); else if(!f&&document.fullscreenElement)document.exitFullscreen();}catch(e){}};
 // mettre un accord au-dessus de la syllabe où est le curseur (la ligne d'accords est créée si besoin)
@@ -10192,7 +10239,7 @@ function bgMini(n,m){const w=50,h=26,L=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2=
   return `<svg width="${w}" height="${h}"><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>${n!=='1'&&n!==1?L(2,h-2,w-2,2):''}${(n===3&&m===4)?L(w/2,h/2,w-2,h-2):''}${n==='3b'||(n===3&&m!==4)?L(2,2,w/2,h/2):''}${n===4?L(2,2,w-2,h-2):''}</svg>`;}
 function bgDraw(){
   bgClamp(); const g=BG.g, c=BG.sel, cn=BG.r.cn, main=$('#bgMain');
-  const top=main.scrollTop; main.innerHTML=bgHTML(g,cn,main.clientWidth-36,9999,{cellH:Math.max(64,Math.min(96,Math.round(innerHeight/9))),sel:c,rng:BG.rng,noForm:true}); bgRngUI(); main.scrollTop=top;
+  const top=main.scrollTop; const bz=S.bgZoom||1; main.innerHTML=bgHTML(g,cn,Math.round((main.clientWidth-36)*Math.min(1,bz)),9999,{cellH:Math.round(Math.max(64,Math.min(96,Math.round(innerHeight/9)))*bz),sel:c,rng:BG.rng,noForm:true}); bgRngUI(); main.scrollTop=top;
   // aperçu de ce qui serait collé après la mesure choisie
   const clip=!BG.rng&&bgClipGet(); if(clip){const cell=main.querySelector('.bgc.on'); if(cell){const cw=cell.offsetWidth, ch=cell.offsetHeight, frag=document.createDocumentFragment(); clip.bars.forEach(b=>{const d=document.createElement('div'); d.className='bgc bgghostc'; d.style.height=ch+'px'; d.innerHTML=bgCellSVG(b,cw,ch,cn,Math.round(Math.min(ch*.46,cw*.2)),bgMeter(c.si),null); frag.appendChild(d);}); cell.after(frag);}}
   $$('#bgPer button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(+g.per||4)));
