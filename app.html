@@ -2106,7 +2106,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.3</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.4</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5887,7 +5887,10 @@ function tabUndo(){const h=tabCtx.hist.pop(); if(!h)return; tabCtx.fut.push(tabS
 function tabRedo(){const f=tabCtx.fut.pop(); if(!f)return; tabCtx.hist.push(tabState()); tabRestore(f);}
 function tabEnsure(w){if(tabCtx.rows[0].length<w+2)tabCtx.rows=tabCtx.rows.map(r=>r.padEnd(w+8,'-'));}
 function tabSet(r,c,ch){tabEnsure(c+1); const row=tabCtx.rows[r]; tabCtx.rows[r]=row.slice(0,c)+ch+row.slice(c+1);}
-function tabMove(dc,dr){const s=tabCtx.sel; s.c=Math.max(0,s.c+dc); s.r=Math.min(tabCtx.rows.length-1,Math.max(0,s.r+dr)); tabEnsure(s.c+1);}
+function tabMove(dc,dr){const s=tabCtx.sel; const row=tabCtx.rows[s.r]||'';
+  if(dr===0&&dc===1&&/\d/.test(row[s.c]||'')){s.c=tabNumSpan(s.r,s.c).b;}  // sur « 12 », une seule flèche → pour passer au suivant
+  if(dr===0&&dc===-1&&s.c>1&&/\d/.test(row[s.c-1]||'')&&!/\d/.test(row[s.c]||'')){s.c=tabNumSpan(s.r,s.c-1).a+1;}
+  s.c=Math.max(0,s.c+dc); s.r=Math.min(tabCtx.rows.length-1,Math.max(0,s.r+dr)); tabEnsure(s.c+1);}
 function tabNextDown(two){const s=tabCtx.sel; if(s.r>=tabCtx.rows.length-1){s.r=0; s.c+=two?3:2; tabEnsure(s.c+1);} else s.r++;}
 // pavé type téléphone ; « 10+ » ajoute 10 au chiffre suivant ; deux chiffres rapides font aussi 10 à 24
 function tabPad(k){
@@ -6004,11 +6007,12 @@ function annParse(line,first){const pre=Math.max(0,String(first||'').indexOf('|'
 function tabAnnLine(){const lb=tabLabels(), pre=Math.max(...lb.map(l=>l.length))+2; let s='';
   Object.keys(tabCtx.ann||{}).map(Number).sort((x,y)=>x-y).forEach(c=>{const a=tabCtx.ann[c], tok=a.n+(a.br||''); let pos=pre+c; if(s.length&&s.length>=pos)pos=s.length+1; s=s.padEnd(pos,' ')+tok;}); return s.trim()?s:null;}
 // écrire un nombre sans le coller à un chiffre voisin (sinon « 12 » suivi de « 2 » se lit 122)
-function tabSepR(r,c){if(/\d/.test(tabCtx.rows[r][c]||''))tabInsCol(c);}
+function tabSepR(r,c){if(/\d/.test(tabCtx.rows[r][c]||''))tabInsCol(c,r);}
 function tabWriteNum(r,c,str){tabEnsure(c+str.length+1); for(let j=0;j<str.length;j++)tabSet(r,c+j,str[j]); tabSepR(r,c+str.length);
-  if(c>0&&/\d/.test(tabCtx.rows[r][c-1])){tabInsCol(c); c++;} return c;}
+  if(c>0&&/\d/.test(tabCtx.rows[r][c-1])){tabInsCol(c,r); c++;} return c;}
 function tabNumSpan(r,c){const row=tabCtx.rows[r]; let a=c,b=c; while(a>0&&/\d/.test(row[a-1]))a--; while(b<row.length-1&&/\d/.test(row[b+1]))b++; return {a,b};}
-function tabInsCol(at){tabCtx.rows=tabCtx.rows.map(x=>x.slice(0,at)+'-'+x.slice(at)); annShift(at,1);}
+// insère une colonne sans couper un nombre à deux chiffres d'une autre corde (« 12 » ne devient jamais « 1-2 »)
+function tabInsCol(at,me){tabCtx.rows=tabCtx.rows.map((x,i)=>{let k=at; if(i!==me)while(k>0&&k<x.length&&/\d/.test(x[k-1])&&/\d/.test(x[k]))k++; return x.slice(0,k)+'-'+x.slice(k);}); annShift(at,1);}
 function tabEffect(k,r,c){
   let {a,b}=tabNumSpan(r,c); tabSnap(); tabEnsure(b+3);
   if(k==='x'){for(let j=a;j<=b;j++)tabSet(r,j,j===a?'x':'-'); renderTab(); return;}
