@@ -2106,7 +2106,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.4</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.31.5</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5877,7 +5877,7 @@ $('#tabGrid').onclick=e=>{
   const td=e.target.closest('[data-r]'); if(!td)return; const r=+td.dataset.r, c=+td.dataset.c;
   if(tabCtx.anchor==null&&!e.shiftKey&&tabCtx.rng){tabCtx.rng=null;}
   if(tabCtx.anchor!=null||e.shiftKey){const a=tabCtx.anchor!=null?tabCtx.anchor:tabCtx.sel.c; tabCtx.rng={a:Math.min(a,c),b:Math.max(a,c)}; tabCtx.anchor=null; $('#tabRange').setAttribute('aria-pressed','false');}
-  tabCtx.sel={r,c}; tabCtx.lastW=null; renderTab();
+  tabCtx.sel={r,c:/\d/.test(tabCtx.rows[r][c]||'')?tabNumSpan(r,c).a:c}; tabCtx.lastW=null; renderTab();
 };
 const tabState=()=>JSON.stringify({r:tabCtx.rows,c:tabCtx.custom,t:tabCtx.tuning,a:tabCtx.ann});
 function tabRestore(j){const o=JSON.parse(j); tabCtx.rows=o.r; tabCtx.custom=o.c; tabCtx.tuning=o.t; tabCtx.ann=o.a||{}; tabClamp(); tabTuneUI(); renderTab();}
@@ -5890,8 +5890,11 @@ function tabSet(r,c,ch){tabEnsure(c+1); const row=tabCtx.rows[r]; tabCtx.rows[r]
 function tabMove(dc,dr){const s=tabCtx.sel; const row=tabCtx.rows[s.r]||'';
   if(dr===0&&dc===1&&/\d/.test(row[s.c]||'')){s.c=tabNumSpan(s.r,s.c).b;}  // sur « 12 », une seule flèche → pour passer au suivant
   if(dr===0&&dc===-1&&s.c>1&&/\d/.test(row[s.c-1]||'')&&!/\d/.test(row[s.c]||'')){s.c=tabNumSpan(s.r,s.c-1).a+1;}
-  s.c=Math.max(0,s.c+dc); s.r=Math.min(tabCtx.rows.length-1,Math.max(0,s.r+dr)); tabEnsure(s.c+1);}
-function tabNextDown(two){const s=tabCtx.sel; if(s.r>=tabCtx.rows.length-1){s.r=0; s.c+=two?3:2; tabEnsure(s.c+1);} else s.r++;}
+  if(dr!==0&&/\d/.test(row[s.c]||''))s.c=tabNumSpan(s.r,s.c).a;  // ↑ ↓ : on part du début du nombre (le 1 de 12)
+  s.c=Math.max(0,s.c+dc); s.r=Math.min(tabCtx.rows.length-1,Math.max(0,s.r+dr));
+  if(dr!==0&&/\d/.test(tabCtx.rows[s.r][s.c]||''))s.c=tabNumSpan(s.r,s.c).a;
+  tabEnsure(s.c+1);}
+function tabNextDown(two){const s=tabCtx.sel; if(/\d/.test(tabCtx.rows[s.r][s.c]||''))s.c=tabNumSpan(s.r,s.c).a; if(s.r>=tabCtx.rows.length-1){s.r=0; s.c+=two?3:2; tabEnsure(s.c+1);} else {s.r++; if(/\d/.test(tabCtx.rows[s.r][s.c]||''))s.c=tabNumSpan(s.r,s.c).a;}}
 // pavé type téléphone ; « 10+ » ajoute 10 au chiffre suivant ; deux chiffres rapides font aussi 10 à 24
 function tabPad(k){
   if(k==='10+'){tabCtx.oct=!tabCtx.oct; $('#tabKeys [data-k="10+"]').setAttribute('aria-pressed',!!tabCtx.oct); return;}
