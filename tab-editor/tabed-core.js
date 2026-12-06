@@ -1,0 +1,202 @@
+/* ===== Éditeur de tablature — cœur : modèle, ASCII, accordages, formes d'accords =====
+   Modèle : doc = { tun:[midi des cordes, de l'aiguë à la grave], capo, items:[…] }
+     item temps  : { k:'beat', n:[note|null par corde], sp:espaces après (≥1), ch?:'G', br?:'↓'|'↑'|'⋰', mk?:repère }
+     item barre  : { k:'bar', t:'|'|'||'|'|:'|':|'|':|:', mk?:repère }
+     note        : { f:frette|'x', lg?:1 liaison vers la note suivante (h/p selon le sens), sl?:1 glissé (/ ou \ selon le sens),
+                     b?:demi-tons de bend, v?:1 vibrato, ha?:1 harmonique, g?:1 note fantôme }
+   L'ASCII n'est qu'un format d'entrée/sortie : tout l'alignement est calculé, jamais stocké. */
+(function(G){
+'use strict';
+const NOTEL=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const PCL={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const MAXF=24;
+const PRESETS=[
+  {id:'std',n:'Standard',m:[64,59,55,50,45,40]},
+  {id:'dropd',n:'Drop D',m:[64,59,55,50,45,38]},
+  {id:'half',n:'½ ton bas',m:[63,58,54,49,44,39]},
+  {id:'dropc',n:'Drop C',m:[62,57,53,48,43,36]},
+  {id:'dadgad',n:'DADGAD',m:[62,57,55,50,45,38]},
+  {id:'openg',n:'Open G',m:[62,59,55,50,43,38]},
+  {id:'opend',n:'Open D',m:[62,57,54,50,45,38]},
+  {id:'opene',n:'Open E',m:[64,59,56,52,47,40]},
+  {id:'std7',n:'7 cordes',m:[64,59,55,50,45,40,35]},
+  {id:'bass4',n:'Basse 4',m:[43,38,33,28]},
+  {id:'bass5',n:'Basse 5',m:[43,38,33,28,23]},
+  {id:'uke',n:'Ukulélé',m:[69,64,60,67]}
+];
+const MARKS=[['§','Segno'],['⊕','Coda'],['D.S.al⊕','D.S. al Coda'],['D.S.alFine','D.S. al Fine'],['D.C.','Da Capo'],['D.C.al⊕','D.C. al Coda'],['D.C.alFine','D.C. al Fine'],['Fine','Fine'],['1.','1re fois'],['2.','2e fois'],['x2','2 fois'],['x3','3 fois'],['x4','4 fois']];
+const MARK_RE=/^(§|⊕|D\.S\.(al⊕|alFine)?|D\.C\.(al⊕|alFine)?|Fine|[1-4]\.|x[2-9])$/;
+const markTxt=m=>({'D.S.al⊕':'D.S. al ⊕','D.S.alFine':'D.S. al Fine','D.C.al⊕':'D.C. al ⊕','D.C.alFine':'D.C. al Fine'}[m]||(/^x\d$/.test(m)?'×'+m.slice(1):m));
+const BARS=['|','||','|:',':|',':|:'];
+
+const pcOf=s=>{const m=/^([A-Ga-g])([#b♯♭]?)/.exec(s||''); if(!m)return null; return (PCL[m[1].toUpperCase()]+(/[#♯]/.test(m[2])?1:/[b♭]/.test(m[2])?-1:0)+12)%12;};
+const noteName=m=>NOTEL[((m%12)+12)%12];
+function labelsOf(tun){let L=tun.map(noteName); if(L.some(x=>/b$/.test(x))&&L.some(x=>/#/.test(x)))L=L.map(x=>({'C#':'Db','F#':'Gb'}[x]||x)); if(L.length>1&&(L.slice(1).includes(L[0])||L.length>=6))L[0]=L[0].toLowerCase(); return L;}
+function presetOf(tun){const p=PRESETS.find(p=>p.m.length===tun.length&&p.m.every((m,i)=>m===tun[i])); return p||null;}
+function tunFromLabels(labs){
+  const pcs=labs.map(pcOf); if(!pcs.length||pcs.some(x=>x==null))return PRESETS[0].m.slice();
+  const p=PRESETS.find(p=>p.m.length===pcs.length&&p.m.every((m,i)=>m%12===pcs[i])); if(p)return p.m.slice();
+  const n=pcs.length, out=new Array(n); let lo=n>=6?35:28; let m=lo; while(m%12!==pcs[n-1])m++; out[n-1]=m;
+  for(let i=n-2;i>=0;i--){let x=out[i+1]+1; while(x%12!==pcs[i])x++; out[i]=x;}
+  return out;
+}
+
+/* --- notes et temps --- */
+const isBeat=it=>!!it&&it.k==='beat';
+const emptyBeat=S=>({k:'beat',n:new Array(S).fill(null),sp:1});
+const isEmpty=it=>isBeat(it)&&it.n.every(x=>!x)&&!it.ch&&!it.mk&&!it.br;
+function tok(n){
+  if(!n)return '';
+  if(n.f==='x')return 'x';
+  let t=String(n.f); if(n.b)t+='b'+(n.f+n.b); if(n.v)t+='~';
+  if(n.ha)t='<'+t+'>'; else if(n.g)t='('+t+')';
+  return t;
+}
+const beatW=it=>Math.max(1,...it.n.map(n=>tok(n).length));
+function nextBeatIdx(items,i){for(let j=i+1;j<items.length;j++)if(isBeat(items[j]))return j; return -1;}
+function prevBeatIdx(items,i){for(let j=i-1;j>=0;j--)if(isBeat(items[j]))return j; return -1;}
+function linkChar(n,nn){
+  if(n.sl){if(!nn||typeof nn.f!=='number'||typeof n.f!=='number')return '/'; return nn.f<n.f?'\\':'/';}
+  if(n.lg){if(!nn||typeof nn.f!=='number'||typeof n.f!=='number')return 'h'; return nn.f<n.f?'p':'h';}
+  return '';
+}
+
+/* --- export ASCII --- */
+function toAscii(doc){
+  const S=doc.tun.length, labs=labelsOf(doc.tun), lw=Math.max(...labs.map(l=>l.length));
+  const items=doc.items.slice(); while(items.length&&isEmpty(items[items.length-1]))items.pop();
+  if(!items.length)return labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|');
+  const lead=isBeat(items[0])?'-':'';
+  const rows=new Array(S).fill(lead); const ann=[]; let col=lead.length;
+  items.forEach((it,idx)=>{
+    if(it.k==='bar'){
+      if(it.mk)ann.push([col,it.mk]);
+      for(let r=0;r<S;r++)rows[r]+=it.t; col+=it.t.length;
+      if(idx<items.length-1&&items[idx+1].k!=='bar'){for(let r=0;r<S;r++)rows[r]+='-'; col++;}
+      return;
+    }
+    const w=beatW(it), sp=Math.max(1,it.sp|0||1);
+    const lab=(it.ch||'')+(it.br||''); if(lab)ann.push([col,lab]); if(it.mk)ann.push([col,it.mk]);
+    const nb=nextBeatIdx(items,idx);
+    for(let r=0;r<S;r++){const n=it.n[r]; let cell=tok(n); if(n&&(n.lg||n.sl))cell+=linkChar(n,nb>=0?items[nb].n[r]:null); rows[r]+=cell.padEnd(w+sp,'-');}
+    col+=w+sp;
+  });
+  const closed=items[items.length-1].k==='bar';
+  const out=rows.map((x,r)=>labs[r].padEnd(lw)+'|'+x+(closed?'':'|'));
+  if(ann.length){const pre=lw+1; let s=''; ann.sort((a,b)=>a[0]-b[0]).forEach(([c,t])=>{let p=pre+c; if(s.length&&p<=s.length)p=s.length+1; s=s.padEnd(p)+t;}); out.unshift(s);}
+  return out;
+}
+
+/* --- import ASCII --- */
+const ROW_RE=/^(\s*)([A-Ga-g][#b]?)(\s*)([|:])/;
+function isTabRow(l){return ROW_RE.test(l)&&/[-0-9]/.test(l.replace(ROW_RE,''));}
+function fromAscii(input){
+  let lines=(Array.isArray(input)?input:String(input).split('\n')).map(l=>String(l).replace(/\t/g,'    ').replace(/\s+$/,''));
+  const ri=[]; lines.forEach((l,i)=>{if(isTabRow(l))ri.push(i);});
+  if(!ri.length)return null;
+  const blk=[ri[0]]; for(let k=1;k<ri.length&&ri[k]===blk[blk.length-1]+1;k++)blk.push(ri[k]);
+  const ai=blk[0]-1, annLine=ai>=0&&lines[ai].trim()&&!isTabRow(lines[ai])?lines[ai]:null;
+  const labs=[]; let cont=[]; let pre=null;
+  blk.forEach((li,k)=>{const l=lines[li], m=ROW_RE.exec(l); labs.push(m[2]); const st=m[0].length; if(k===0)pre=st; cont.push((m[4]===':'?':':'')+l.slice(st));});
+  // fin de portée : un « | » final simple
+  if(cont.every(c=>/[^|:]\|$/.test(c)||c==='|'))cont=cont.map(c=>c.slice(0,-1));
+  const S=cont.length, L=Math.max(1,...cont.map(c=>c.length)); cont=cont.map(c=>c.padEnd(L,'-'));
+  const tun=tunFromLabels(labs);
+  // colonnes de barre
+  const barC=new Array(L).fill(false), dotC=new Array(L).fill(false);
+  for(let c=0;c<L;c++){if(cont.every(x=>x[c]==='|'||x[c]===':')&&cont.some(x=>x[c]==='|'))barC[c]=true;}
+  for(let c=0;c<L;c++){if(!barC[c]&&cont.every(x=>':|-'.includes(x[c]))&&cont.some(x=>x[c]===':')&&(barC[c-1]||barC[c+1]))dotC[c]=true;}
+  const colCh=c=>dotC[c]?':':cont.every(x=>x[c]==='|')?'|':cont.filter(x=>x[c]===':').length>cont.length/2?':':'|';
+  const BAR_TOK=[[':||:',':|:'],[':|:',':|:'],[':|',':|'],['||:','|:'],['|:','|:'],['||','||'],['|','|'],[':','|']];
+  const bars=[]; for(let c=0;c<L;){if(barC[c]||dotC[c]){let e=c; while(e<L&&(barC[e]||dotC[e]))e++;
+      let pat=''; for(let q=c;q<e;q++)pat+=colCh(q); let q=0;
+      while(q<pat.length){const bt=BAR_TOK.find(([s])=>pat.startsWith(s,q)); bars.push({k:'bar',t:bt[1],s:c+q,e:c+q+bt[0].length}); q+=bt[0].length;}
+      c=e;} else c++;}
+  const isBarAt=c=>barC[c]||dotC[c];
+  // jetons
+  const toks=[], links=[];
+  cont.forEach((row,r)=>{let c=0, last=null;
+    while(c<L){
+      if(isBarAt(c)){c++; last=null; continue;}
+      const rest=row.slice(c); let m, n=null, len=1;
+      if((m=/^<(\d{1,2})>/.exec(rest))){n={f:+m[1],ha:1}; len=m[0].length;}
+      else if((m=/^\((\d{1,2})\)/.exec(rest))){n={f:+m[1],g:1}; len=m[0].length;}
+      else if((m=/^(\d{1,2})(b(\d{1,2})?)?(r\d{1,2})?(~)?/.exec(rest))){const f=Math.min(MAXF,+m[1]); n={f}; if(m[2]){const tg=m[3]!=null?+m[3]:f+2; n.b=Math.max(1,Math.min(3,tg-f));} if(m[5])n.v=1; len=m[0].length;}
+      else if(rest[0]==='x'||rest[0]==='X'){n={f:'x'};}
+      else if('hpHPsS/\\'.includes(rest[0])&&last){links.push({t:last,ch:rest[0].toLowerCase()});}
+      else if(rest[0]==='~'&&last&&last.n.f!=='x'){last.n.v=1;}
+      if(n){const t={r,s:c,e:c+len,n}; toks.push(t); last=t;}
+      c+=len;
+    }});
+  links.forEach(({t,ch})=>{if(ch==='h'||ch==='p')t.n.lg=1; else t.n.sl=1;});
+  toks.sort((a,b)=>a.s-b.s||a.r-b.r);
+  const beats=[]; let cur=null;
+  const barBetween=(a,b)=>bars.some(x=>x.s>=a&&x.s<b);
+  toks.forEach(t=>{
+    if(cur&&t.s<cur.e&&!cur.n[t.r]&&!barBetween(cur.s,t.s+1)){cur.n[t.r]=t.n; cur.e=Math.max(cur.e,t.e);}
+    else{cur={k:'beat',s:t.s,e:t.e,n:new Array(S).fill(null)}; cur.n[t.r]=t.n; beats.push(cur);}
+  });
+  const all=[...beats,...bars].sort((a,b)=>a.s-b.s||(a.k==='bar'?-1:1));
+  all.forEach((it,i)=>{if(it.k!=='beat')return; const nx=all[i+1]; const ns=nx?nx.s:L; it.sp=Math.max(1,ns-it.e);});
+  // ligne au-dessus : accords, brush, repères
+  if(annLine!=null){
+    annLine.replace(/\S+/g,(tk,p)=>{
+      const cc=p-pre; let best=null, bd=1e9;
+      const wantBar=MARK_RE.test(tk);
+      all.forEach(it=>{let d=Math.abs(it.s-cc); if(it.k==='bar'&&!wantBar)d+=0.5; if(d<bd){bd=d; best=it;}});
+      if(!best||bd>(wantBar?10:4))return tk;
+      if(MARK_RE.test(tk)){best.mk=best.mk?best.mk+' '+tk:tk; return tk;}
+      const m=/^(.*?)([↓↑⋰]?)$/.exec(tk); let tgt=best; if(tgt.k==='bar'){const j=all.indexOf(tgt); tgt=all.slice(j+1).find(isBeat)||all.slice(0,j).reverse().find(isBeat); if(!tgt)return tk;}
+      if(m[1])tgt.ch=m[1]; if(m[2])tgt.br=m[2];
+      return tk;});
+  }
+  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; return o;});
+  return {tun,capo:0,items};
+}
+
+/* --- formes d'accords (recherche sur le manche, pour l'accordage courant) --- */
+const QUAL={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'mmaj7':[0,3,7,11],'6':[0,4,7,9],'m6':[0,3,7,9],
+  'sus2':[0,2,7],'sus4':[0,5,7],'7sus4':[0,5,7,10],'dim':[0,3,6],'dim7':[0,3,6,9],'m7b5':[0,3,6,10],'aug':[0,4,8],'9':[0,4,7,10,2],'add9':[0,4,7,2],'m9':[0,3,7,10,2],'5':[0,7]};
+const QALIAS={'min':'m','-':'m','M7':'maj7','Maj7':'maj7','maj':'','M':'','Δ':'maj7','Δ7':'maj7','sus':'sus4','°':'dim','o':'dim','°7':'dim7','o7':'dim7','ø':'m7b5','+':'aug','2':'sus2','4':'sus4','min7':'m7','-7':'m7'};
+function parseChord(name){
+  const m=/^([A-G])([#b♯♭]?)([^/]*)(?:\/([A-G][#b♯♭]?))?$/.exec(String(name||'').trim()); if(!m)return null;
+  const root=pcOf(m[1]+m[2]); let q=m[3]||''; if(QALIAS[q]!=null)q=QALIAS[q]; if(!QUAL[q])return null;
+  return {root,ints:QUAL[q],bass:m[4]?pcOf(m[4]):root,q};
+}
+function shapeSearch(tun,name){
+  const P=parseChord(name); if(!P)return null;
+  const S=tun.length, tones=new Set(P.ints.map(x=>(P.root+x)%12));
+  const req=new Set([P.root]); P.ints.forEach(x=>{if([2,3,4,5,9,10,11].includes(x)||(x===6&&/dim|b5/.test(P.q))||(x===8))req.add((P.root+x)%12);});
+  if(P.q==='5')req.add((P.root+7)%12);
+  let best=null, bestSc=1e9;
+  for(let base=0;base<=9;base++){
+    const opts=tun.map(m=>{const o=[-1]; if(tones.has(m%12))o.push(0); const fr=base===0?[1,2,3,4]:[base,base+1,base+2,base+3]; fr.forEach(f=>{if(tones.has((m+f)%12))o.push(f);}); return o;});
+    const cur=new Array(S);
+    const rec=r=>{ // de la corde grave (S-1) vers l'aiguë (0)
+      if(r<0){evalShape(); return;}
+      for(const f of opts[r]){cur[r]=f; rec(r-1);}
+    };
+    const evalShape=()=>{
+      const played=[]; for(let r=S-1;r>=0;r--)if(cur[r]>=0)played.push(r);
+      if(played.length<Math.min(S,S>=6?4:3))return;
+      const low=played[0]; if((tun[low]+cur[low])%12!==P.bass)return;
+      const pcs=new Set(played.map(r=>(tun[r]+cur[r])%12)); for(const x of req)if(!pcs.has(x))return;
+      const fretted=played.filter(r=>cur[r]>0).map(r=>cur[r]); const mn=fretted.length?Math.min(...fretted):0, mx=fretted.length?Math.max(...fretted):0;
+      if(mx-mn>3)return;
+      const atMin=fretted.filter(f=>f===mn).length; const mins=played.filter(r=>cur[r]===mn&&mn>0); let barreOk=atMin>1; if(barreOk){const hi=Math.min(...mins), lo=Math.max(...mins); for(let r=lo;r>=hi;r--)if(cur[r]===0)barreOk=false;}
+      const fingers=barreOk?fretted.filter(f=>f>mn).length+1:fretted.length;
+      if(fingers>4)return;
+      let internal=0; for(let k=0;k<played.length-1;k++){/* cordes jouées non contiguës */}
+      const first=played[0], lastP=played[played.length-1]; for(let r=first;r>=lastP;r--)if(cur[r]<0)internal++;
+      const mutes=S-played.length, opens=played.filter(r=>cur[r]===0).length;
+      if(base===0&&mx>4)return;
+      const sc=mn*1.3+mutes*1.6+internal*6+(mx-mn)*0.6-opens*0.25+(fingers>3?0.8:0);
+      if(sc<bestSc){bestSc=sc; best=cur.slice();}
+    };
+    rec(S-1);
+  }
+  return best?best.map(f=>f<0?null:f):null;
+}
+
+G.TabCore={NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch};
+})(typeof window!=='undefined'?window:globalThis);
