@@ -557,8 +557,8 @@ function onKey(e){
   else if(kl==='o')toggleFx('g');
   else if(kl==='a')chordDlg();
   else if(kl==='t')setDur({tri:1});
-  else if(k==='<')longer();
-  else if(k==='>')shorter();
+  else if(k==='<')shorter();
+  else if(k==='>')longer();
   else done=false;
   if(done)stop();
 }
