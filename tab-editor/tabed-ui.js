@@ -204,7 +204,7 @@ function move(dc,dr,ext){
   const it=items(); const from={...C};
   if(dc){let j=dc>0?T.nextBeatIdx(it,C.i):T.prevBeatIdx(it,C.i); if(j<0&&dc>0){if(!T.isEmpty(curBeat())){it.push(T.emptyBeat(S())); j=it.length-1;} else j=C.i;} if(j>=0)C.i=j;}
   if(dr)C.s=clamp(C.s+dr,0,S()-1);
-  if(ext){const a=SEL?SEL.anchor:from; SEL={anchor:a,a:Math.min(a.i,C.i),b:Math.max(a.i,C.i),r1:Math.min(a.s,C.s),r2:Math.max(a.s,C.s)};}
+  if(ext)extSel(from,dc?true:false); // Maj+←→ : temps entiers (toutes les cordes) ; Maj+↑↓ : cadre sur les cordes
   else SEL=null;
   render();}
 function insBeat(){snap(); items().splice(C.i,0,T.emptyBeat(S())); typing=null; render();}
@@ -563,16 +563,22 @@ function onKey(e){
   if(done)stop();
 }
 /* ---------- raccourcis façon Guitar Pro ---------- */
+function extSel(from,full){const a=SEL&&SEL.anchor?SEL.anchor:from;
+  SEL={anchor:a,full,a:Math.min(a.i,C.i),b:Math.max(a.i,C.i),r1:full?0:Math.min(a.s,C.s),r2:full?S()-1:Math.max(a.s,C.s)};}
 function barStart(i){const it=items(); let j=i; while(j>0&&it[j-1].k!=='bar')j--; return j;}
 function barEnd(i){const it=items(); let j=i; while(j<it.length-1&&it[j+1].k!=='bar')j++; return j;}
 function jumpTo(i,ext){const it=items(), from={...C}; if(!T.isBeat(it[i])){const j=T.nextBeatIdx(it,i); i=j>=0?j:T.prevBeatIdx(it,i);} if(i<0)return;
   clearTimeout(advT); advT=null; typing=null; C.i=i;
-  if(ext){const a=SEL?SEL.anchor:from; SEL={anchor:a,a:Math.min(a.i,C.i),b:Math.max(a.i,C.i),r1:Math.min(a.s,C.s),r2:Math.max(a.s,C.s)};} else SEL=null;
+  if(ext)extSel(from,true); else SEL=null;
   render();}
 function moveBar(dir,ext){const it=items(); let i;
+  if(ext){ // Maj+Ctrl : sélection jusqu'au bout de la mesure, puis mesure par mesure
+    if(dir>0){const e=barEnd(C.i), last=isTail(e)&&e>0&&T.isBeat(it[e-1])?e-1:e; i=C.i<last?last:(last+2<it.length?barEnd(last+2):it.length-1); if(isTail(i)&&i>0&&T.isBeat(it[i-1]))i--;}
+    else{const s=barStart(C.i); i=C.i>s?s:(s>=2?barStart(s-2):0);}
+    return jumpTo(i,true);}
   if(dir>0){i=barEnd(C.i)+2; if(i>=it.length)i=it.length-1;}
   else{const s=barStart(C.i); i=s>=2?barStart(s-2):0;}
-  jumpTo(i,ext);}
+  jumpTo(i,false);}
 function spStep(d){const it=items(), tg=(SEL?it.slice(SEL.a,SEL.b+1):[curBeat()]).filter(x=>T.isBeat(x)); if(!tg.length)return; snap(); tg.forEach(b=>b.sp=clamp((b.sp||1)+d,1,8)); render();}
 function shorter(){RH()?durStep(1):spStep(-1);}
 function longer(){RH()?durStep(-1):spStep(1);}
@@ -897,5 +903,5 @@ function finish(save){
   if(O.keepOpen)return;
   root.hidden=true;
 }
-G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,get P(){return P;}}};
+G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,getSel:()=>SEL,get P(){return P;}}};
 })(window);
