@@ -48,6 +48,7 @@ const isEmpty=it=>isBeat(it)&&it.n.every(x=>!x)&&!it.ch&&!it.mk&&!it.br;
 function tok(n){
   if(!n)return '';
   if(n.f==='x')return 'x';
+  if(n.ti)return '_'+n.f;
   let t=String(n.f); if(n.b)t+='b'+(n.f+n.b); if(n.v)t+='~';
   if(n.ha)t='<'+t+'>'; else if(n.g)t='('+t+')';
   return t;
@@ -74,6 +75,8 @@ function durFromTok(s){const m=DUR_TOK_RE.exec(s); if(!m)return null; const v=+O
 function durFromCols(cols){ // espacement ASCII (1 colonne = 1 double croche) -> durée la plus proche
   const C=[[1,{v:16}],[2,{v:8}],[3,{v:8,dot:1}],[4,{v:4}],[6,{v:4,dot:1}],[8,{v:2}],[12,{v:2,dot:1}],[16,{v:1}]];
   let best=C[0]; C.forEach(c=>{if(Math.abs(c[0]-cols)<Math.abs(best[0]-cols))best=c;}); return Object.assign({},best[1]);}
+const DUR_ALL=[[288,{v:1,dot:1}],[192,{v:1}],[144,{v:2,dot:1}],[96,{v:2}],[72,{v:4,dot:1}],[48,{v:4}],[36,{v:8,dot:1}],[24,{v:8}],[18,{v:16,dot:1}],[12,{v:16}],[6,{v:32}]];
+function ticksToDurs(t){const out=[]; for(const [k,d] of DUR_ALL){while(t>=k){out.push(Object.assign({},d)); t-=k;}} return t===0?out:null;}
 const colsOf=d=>Math.max(1,Math.round(ticksOf(d)/12));
 const isTailAt=(items,i)=>i===items.length-1&&isEmpty(items[i]);
 /* barres automatiques : les barres « | » simples sans repère sont recalculées ; les autres (‖, reprises, repères) restent et ouvrent une nouvelle mesure */
@@ -86,6 +89,16 @@ function normBars(doc,defDur){
     if(x.k==='bar'){acc=0; continue;}
     if(!x.d)x.d=Object.assign({},defDur||{v:8});
     if(isTailAt(it,i))break;
+    const tk=ticksOf(x.d);
+    if(acc<M&&acc+tk>M&&!x.d.tri){ // la note déborde : coupée en notes liées de part et d'autre de la barre
+      const p1=ticksToDurs(M-acc), p2=ticksToDurs(acc+tk-M);
+      if(p1&&p2&&p1.length+p2.length>1){const parts=[...p1,...p2], out=[x], last=x.n.map(n=>n);
+        for(let q=1;q<parts.length;q++){const nb={k:'beat',n:x.n.map(n=>!n||n.f==='x'?null:Object.assign({f:n.f,ti:1},n.v?{v:1}:{},n.g?{g:1}:{},n.ha?{ha:1}:{})),sp:1,d:parts[q]};
+          if(x.pm)nb.pm=1; if(x.lr)nb.lr=1; out.push(nb);}
+        // la liaison/le glissé vers la note suivante passe sur le dernier morceau
+        const lastB=out[out.length-1]; x.n.forEach((n,s)=>{if(n&&(n.lg||n.sl)&&lastB.n[s]){if(n.lg)lastB.n[s].lg=1; if(n.sl)lastB.n[s].sl=1; delete n.lg; delete n.sl;}});
+        x.d=parts[0]; it.splice(i+1,0,...out.slice(1));}
+    }
     acc+=ticksOf(x.d);
     if(acc>=M){const nx=it[i+1]; if(nx&&nx.k!=='bar'){it.splice(i+1,0,{k:'bar',t:'|'}); i++;} acc=0;}
   }
@@ -101,12 +114,12 @@ function measures(doc){
 }
 
 /* --- export ASCII --- */
-function toAscii(doc){
+function toAscii(doc,opt){
   const S=doc.tun.length, labs=labelsOf(doc.tun), lw=Math.max(...labs.map(l=>l.length));
   const items=doc.items.slice(); while(items.length&&isEmpty(items[items.length-1]))items.pop();
-  if(!items.length){const e=labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|'); if(rhOn(doc))e.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90)); return e;}
+  if(!items.length){const e=labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|'); if(rhOn(doc)&&!(opt&&opt.noHead))e.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90)); return e;}
   const lead=isBeat(items[0])?'-':'';
-  const rows=new Array(S).fill(lead); const ann=[], rhy=[]; let col=lead.length; const RH=rhOn(doc);
+  const rows=new Array(S).fill(lead); const ann=[], rhy=[], fxr={pm:[],lr:[]}; let col=lead.length; const RH=rhOn(doc);
   items.forEach((it,idx)=>{
     if(it.k==='bar'){
       if(it.mk)ann.push([col,it.mk]);
@@ -116,6 +129,7 @@ function toAscii(doc){
     }
     const w=beatW(it), sp=RH?Math.max(1,colsOf(it.d)-w):Math.max(1,it.sp|0||1);
     const lab=(it.ch||'')+(it.br||''); if(lab)ann.push([col,lab]); if(it.mk)ann.push([col,it.mk]);
+    ['pm','lr'].forEach(k=>{if(it[k]){const R=fxr[k], L=R[R.length-1]; if(L&&L.open)L.e=col+w; else R.push({s:col,e:col+w,open:true});} else {const R=fxr[k]; if(R.length)R[R.length-1].open=false;}});
     if(RH&&it.d)rhy.push([col,durTok(it.d)]);
     const nb=nextBeatIdx(items,idx);
     for(let r=0;r<S;r++){const n=it.n[r]; let cell=tok(n); if(n&&(n.lg||n.sl))cell+=linkChar(n,nb>=0?items[nb].n[r]:null); rows[r]+=cell.padEnd(w+sp,'-');}
@@ -124,8 +138,9 @@ function toAscii(doc){
   const closed=items[items.length-1].k==='bar';
   const out=rows.map((x,r)=>labs[r].padEnd(lw)+'|'+x+(closed?'':'|'));
   const pre=lw+1, line=(arr,head)=>{let s=head||''; arr.sort((a,b)=>a[0]-b[0]).forEach(([c,t])=>{let p=pre+c; if(s.length&&p<=s.length)p=s.length+1; s=s.padEnd(p)+t;}); return s;};
+  [['lr','LR'],['pm','PM']].forEach(([k,lab])=>{if(!fxr[k].length)return; let s=''; fxr[k].forEach(r=>{let p=pre+r.s; if(p<s.length)p=s.length; s=s.padEnd(p)+(lab+'-'.repeat(Math.max(0,r.e-r.s-2)));}); out.unshift(s);});
   if(ann.length)out.unshift(line(ann,''));
-  if(RH)out.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90));
+  if(RH&&!(opt&&opt.noHead))out.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90));
   if(RH&&rhy.length)out.push(line(rhy,''));
   return out;
 }
@@ -137,12 +152,25 @@ const CHORD_TOK_RE=/^(N\.?C\.?|[A-G][#b♯♭]?[^\s/]*(\/[A-G][#b♯♭]?)?)[↓
 function isAnnLine(l){if(!l||!l.trim()||isTabRow(l))return false; return l.trim().split(/\s+/).every(t=>MARK_RE.test(t)||SIG_RE.test(t)||TEMPO_RE.test(t)||/^[↓↑⋰]$/.test(t)||(CHORD_TOK_RE.test(t)&&!!parseChord(t.replace(/[↓↑⋰]$/,''))));}
 function isRhyLine(l){if(!l||!l.trim())return false; return l.trim().split(/\s+/).every(t=>DUR_TOK_RE.test(t));}
 function isTabRow(l){return ROW_RE.test(l)&&/[-0-9]/.test(l.replace(ROW_RE,''));}
+const FX_LINE_RE=/^\s*((PM|LR|P\.M\.|let ring)[-\s]*)+$/i;
+const isFxLine=l=>!!l&&!!l.trim()&&FX_LINE_RE.test(l)&&!isTabRow(l);
 function fromAscii(input){
   let lines=(Array.isArray(input)?input:String(input).split('\n')).map(l=>String(l).replace(/\t/g,'    ').replace(/\s+$/,''));
   const ri=[]; lines.forEach((l,i)=>{if(isTabRow(l))ri.push(i);});
   if(!ri.length)return null;
-  const blk=[ri[0]]; for(let k=1;k<ri.length&&ri[k]===blk[blk.length-1]+1;k++)blk.push(ri[k]);
-  const ai=blk[0]-1; let annLine=ai>=0&&isAnnLine(lines[ai])?lines[ai]:null;
+  // blocs de lignes de tab consécutives (une tab recopiée d'internet en a souvent plusieurs)
+  const blocks=[]; ri.forEach(i=>{const b=blocks[blocks.length-1]; if(b&&i===b[b.length-1]+1)b.push(i); else blocks.push([i]);});
+  const first=parseBlock(lines,blocks[0]); if(!first)return null;
+  const doc=first;
+  for(let k=1;k<blocks.length;k++){if(blocks[k].length!==doc.tun.length)continue; const d=parseBlock(lines,blocks[k]); if(!d)continue;
+    const a=doc.items, b=d.items; if(a.length&&b.length&&a[a.length-1].k!=='bar'&&b[0].k!=='bar')a.push({k:'bar',t:'|'});
+    a.push(...b); if(!doc.rh&&d.rh)doc.rh=d.rh;}
+  if(doc.rh)normBars(doc,{v:8});
+  return doc;
+}
+function parseBlock(lines,blk){
+  let ai=blk[0]-1; const fxLines=[]; while(ai>=0&&isFxLine(lines[ai])){fxLines.push(lines[ai]); ai--;}
+  let annLine=ai>=0&&isAnnLine(lines[ai])?lines[ai]:null;
   const isHead=l=>!!l&&!!l.trim()&&l.trim().split(/\s+/).every(x=>SIG_RE.test(x)||TEMPO_RE.test(x));
   let headLine=null; if(annLine&&isHead(annLine)){headLine=annLine; annLine=null;} else if(annLine&&ai>0&&isHead(lines[ai-1]))headLine=lines[ai-1];
   const ri2=blk[blk.length-1]+1, rhyLine=ri2<lines.length&&isRhyLine(lines[ri2])?lines[ri2]:null;
@@ -169,7 +197,8 @@ function fromAscii(input){
     while(c<L){
       if(isBarAt(c)){c++; last=null; continue;}
       const rest=row.slice(c); let m, n=null, len=1;
-      if((m=/^<(\d{1,2})>/.exec(rest))){n={f:+m[1],ha:1}; len=m[0].length;}
+      if((m=/^_(\d{1,2})/.exec(rest))){n={f:+m[1],ti:1}; len=m[0].length;}
+      else if((m=/^<(\d{1,2})>/.exec(rest))){n={f:+m[1],ha:1}; len=m[0].length;}
       else if((m=/^\((\d{1,2})\)/.exec(rest))){n={f:+m[1],g:1}; len=m[0].length;}
       else if((m=/^(\d{1,2})(b(\d{1,2})?)?(r\d{1,2})?(~)?/.exec(rest))){const f=Math.min(MAXF,+m[1]); n={f}; if(m[2]){const tg=m[3]!=null?+m[3]:f+2; n.b=Math.max(1,Math.min(3,tg-f));} if(m[5])n.v=1; len=m[0].length;}
       else if(rest[0]==='x'||rest[0]==='X'){n={f:'x'};}
@@ -207,10 +236,66 @@ function fromAscii(input){
       if(m[1])tgt.ch=m[1]; if(m[2])tgt.br=m[2];
       return tk;});
   }
-  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; return o;});
-  const doc={tun,capo:0,items}; if(rh){doc.rh=rh; normBars(doc,{v:8});}
+  // PM / LR : chaque temps dont la colonne tombe dans un segment
+  fxLines.forEach(l=>{l.replace(/(PM|P\.M\.|LR|let ring)([-\s]*-)?/gi,(m0,lab,dash,p)=>{const k=/^l/i.test(lab)?'lr':'pm', s=p-pre, e=s+m0.replace(/\s+$/,'').length;
+    all.forEach(it=>{if(it.k==='beat'&&it.s>=s-1&&it.s<e)it[k]=1;}); return m0;});});
+  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; return o;});
+  const doc={tun,capo:0,items}; if(rh)doc.rh=rh;
   return doc;
 }
+
+/* --- morceau à plusieurs pistes ---
+   song = { rh, tracks:[{name, tun, capo, items, mute?}] } ; en texte, chaque piste commence par « [Piste: nom] » */
+const TRACK_RE=/^\s*\[Piste\s*:\s*(.*?)\s*\]\s*$/i;
+function songToAscii(song){
+  const tr=song.tracks; if(tr.length===1&&!tr[0].named)return toAscii(Object.assign({},tr[0],{rh:song.rh}));
+  const out=[]; if(song.rh&&song.rh.on)out.push(song.rh.sig.join('/')+' ♩='+(song.rh.tempo||90));
+  tr.forEach((t,k)=>{if(k)out.push(''); out.push('[Piste: '+(t.name||'Piste '+(k+1))+']'); out.push(...toAscii(Object.assign({},t,{rh:song.rh}),{noHead:true}));});
+  return out;}
+function songFromAscii(input){
+  const lines=(Array.isArray(input)?input:String(input).split('\n'));
+  const idx=[]; lines.forEach((l,i)=>{if(TRACK_RE.test(l))idx.push(i);});
+  if(!idx.length){const d=fromAscii(lines); if(!d)return null; return {rh:d.rh||null,tracks:[{name:'',tun:d.tun,capo:d.capo||0,items:d.items}]};}
+  const head=lines.slice(0,idx[0]).filter(l=>l.trim()); const tracks=[]; let rh=null;
+  idx.forEach((st,k)=>{const seg=lines.slice(st+1,k+1<idx.length?idx[k+1]:lines.length); const d=fromAscii([...head,...seg]); if(!d)return;
+    if(d.rh&&!rh)rh=d.rh; tracks.push({name:TRACK_RE.exec(lines[st])[1],named:1,tun:d.tun,capo:0,items:d.items});});
+  if(!tracks.length)return null;
+  if(rh)tracks.forEach(t=>normBars({items:t.items,rh},{v:8}));
+  return {rh,tracks};}
+
+/* --- nom d'accord deviné à partir des notes d'un temps --- */
+const GUESS_Q=['','m','7','maj7','m7','sus4','sus2','dim','aug','6','m6','7sus4','m7b5','dim7','add9','9','m9','5'];
+function guessChord(tun,capo,beat){
+  const ms=[]; beat.n.forEach((n,s)=>{if(n&&typeof n.f==='number')ms.push(tun[s]+n.f+(capo||0));}); if(ms.length<2)return null;
+  const pcs=[...new Set(ms.map(m=>m%12))]; if(pcs.length<2)return null; const bass=Math.min(...ms)%12;
+  const nm=pc=>NOTEL[pc];
+  const roots=[bass,...pcs.filter(p=>p!==bass)];
+  for(const r of roots)for(const q of GUESS_Q){if(q==='5'&&pcs.length!==2)continue; const set=new Set(QUAL[q].map(x=>(r+x)%12));
+    if(set.size===pcs.length&&pcs.every(p=>set.has(p)))return nm(r)+q+(r!==bass?'/'+nm(bass):'');}
+  return null;}
+
+/* --- export MIDI (fichier .mid, une piste par piste du morceau) --- */
+function toMidi(song,opt){
+  const rh=song.rh&&song.rh.on?song.rh:null, tempo=(rh&&rh.tempo)||90, PPQ=TPQ;
+  const vlq=v=>{const b=[v&0x7f]; while((v>>=7))b.unshift((v&0x7f)|0x80); return b;};
+  const trk=evs=>{evs.sort((a,b)=>a.t-b.t||a.o-b.o); const d=[]; let last=0; evs.forEach(e=>{d.push(...vlq(e.t-last),...e.b); last=e.t;}); d.push(0,0xff,0x2f,0); return [0x4d,0x54,0x72,0x6b,(d.length>>>24)&255,(d.length>>>16)&255,(d.length>>>8)&255,d.length&255,...d];};
+  const us=Math.round(60e6/tempo), sig=rh?rh.sig:[4,4];
+  const t0=[{t:0,o:0,b:[0xff,0x51,3,(us>>16)&255,(us>>8)&255,us&255]},{t:0,o:0,b:[0xff,0x58,4,sig[0],Math.log2(sig[1])|0,24,8]}];
+  const tracks=[trk(t0)];
+  song.tracks.forEach((tr,k)=>{if(tr.mute&&!(opt&&opt.all))return; const ch=k>=9?k+1:k; if(ch>15)return; const evs=[];
+    const name=[...(tr.name||('Piste '+(k+1)))].map(c=>c.charCodeAt(0)&127); evs.push({t:0,o:0,b:[0xff,3,...vlq(name.length),...name]});
+    evs.push({t:0,o:0,b:[0xc0|ch,tr.tun.length<=5&&Math.min(...tr.tun)<36?33:25]});
+    let t=0; const on=new Array(tr.tun.length).fill(null); const it=tr.items;
+    it.forEach((b,i)=>{if(b.k!=='beat'||isTailAt(it,i))return; const len=rh?ticksOf(b.d):(beatW(b)+Math.max(1,b.sp||1))*12;
+      b.n.forEach((n,s)=>{if(!n||n.f==='x'){if(on[s]&&n){evs.push({t,o:0,b:[0x80|ch,on[s],0]}); on[s]=null;} return;}
+        const m=tr.tun[s]+n.f+(tr.capo||0); if(n.ti&&on[s]===m)return; if(on[s])evs.push({t,o:0,b:[0x80|ch,on[s],0]});
+        evs.push({t,o:1,b:[0x90|ch,m,n.g?50:96]}); on[s]=m;});
+      b.n.forEach((n,s)=>{if(!n&&on[s]&&!b.lr){evs.push({t,o:0,b:[0x80|ch,on[s],0]}); on[s]=null;}});
+      t+=len;});
+    on.forEach(m=>{if(m)evs.push({t,o:0,b:[0x80|ch,m,0]});});
+    tracks.push(trk(evs));});
+  const hd=[0x4d,0x54,0x68,0x64,0,0,0,6,0,1,0,tracks.length,(PPQ>>8)&255,PPQ&255];
+  return new Uint8Array([...hd,...tracks.flat()]);}
 
 /* --- formes d'accords (recherche sur le manche, pour l'accordage courant) --- */
 const QUAL={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'mmaj7':[0,3,7,11],'6':[0,4,7,9],'m6':[0,3,7,9],
@@ -256,5 +341,5 @@ function shapeSearch(tun,name){
   return best?best.map(f=>f<0?null:f):null;
 }
 
-G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch};
+G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch,ticksToDurs,songToAscii,songFromAscii,guessChord,toMidi,QUAL,isFxLine};
 })(typeof window!=='undefined'?window:globalThis);
