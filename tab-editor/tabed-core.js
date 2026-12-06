@@ -61,13 +61,52 @@ function linkChar(n,nn){
   return '';
 }
 
+/* --- rythme ---
+   doc.rh = { on:true, sig:[4,4], tempo:90 } (absent ou on:false = mode libre, barres posées à la main)
+   beat.d = { v:1|2|4|8|16|32 (ronde…triple croche), dot?:1, tri?:1 } ; 48 ticks par noire */
+const TPQ=48, DUR_V=[1,2,4,8,16,32], DUR_L={1:'W',2:'H',4:'Q',8:'E',16:'S',32:'T'}, DUR_N={1:'Ronde',2:'Blanche',4:'Noire',8:'Croche',16:'Double croche',32:'Triple croche'};
+const ticksOf=d=>d?Math.round(TPQ*4/d.v*(d.dot?1.5:1)*(d.tri?2/3:1)):0;
+const measTicks=sig=>Math.round(sig[0]*TPQ*4/sig[1]);
+const rhOn=doc=>!!(doc&&doc.rh&&doc.rh.on);
+const durTok=d=>DUR_L[d.v]+(d.dot?'.':'')+(d.tri?'3':'');
+const DUR_TOK_RE=/^([WHQESTwhqest])(\.?)(3?)$/;
+function durFromTok(s){const m=DUR_TOK_RE.exec(s); if(!m)return null; const v=+Object.keys(DUR_L).find(k=>DUR_L[k]===m[1].toUpperCase()); const d={v}; if(m[2])d.dot=1; if(m[3])d.tri=1; return d;}
+function durFromCols(cols){ // espacement ASCII (1 colonne = 1 double croche) -> durée la plus proche
+  const C=[[1,{v:16}],[2,{v:8}],[3,{v:8,dot:1}],[4,{v:4}],[6,{v:4,dot:1}],[8,{v:2}],[12,{v:2,dot:1}],[16,{v:1}]];
+  let best=C[0]; C.forEach(c=>{if(Math.abs(c[0]-cols)<Math.abs(best[0]-cols))best=c;}); return Object.assign({},best[1]);}
+const colsOf=d=>Math.max(1,Math.round(ticksOf(d)/12));
+const isTailAt=(items,i)=>i===items.length-1&&isEmpty(items[i]);
+/* barres automatiques : les barres « | » simples sans repère sont recalculées ; les autres (‖, reprises, repères) restent et ouvrent une nouvelle mesure */
+function normBars(doc,defDur){
+  if(!rhOn(doc))return;
+  const it=doc.items, M=measTicks(doc.rh.sig);
+  for(let i=it.length-1;i>=0;i--)if(it[i].k==='bar'&&it[i].t==='|'&&!it[i].mk&&!it[i].man)it.splice(i,1);
+  let acc=0;
+  for(let i=0;i<it.length;i++){const x=it[i];
+    if(x.k==='bar'){acc=0; continue;}
+    if(!x.d)x.d=Object.assign({},defDur||{v:8});
+    if(isTailAt(it,i))break;
+    acc+=ticksOf(x.d);
+    if(acc>=M){const nx=it[i+1]; if(nx&&nx.k!=='bar'){it.splice(i+1,0,{k:'bar',t:'|'}); i++;} acc=0;}
+  }
+}
+/* mesures : début, fin, durée remplie (sans le temps vide final) */
+function measures(doc){
+  const it=doc.items, out=[]; let cur={a:0,ticks:0,beats:0};
+  for(let i=0;i<it.length;i++){const x=it[i];
+    if(x.k==='bar'){cur.b=i; out.push(cur); cur={a:i+1,ticks:0,beats:0}; continue;}
+    if(isTailAt(it,i))continue;
+    cur.ticks+=ticksOf(x.d); cur.beats++;}
+  cur.b=it.length; cur.last=true; out.push(cur); return out;
+}
+
 /* --- export ASCII --- */
 function toAscii(doc){
   const S=doc.tun.length, labs=labelsOf(doc.tun), lw=Math.max(...labs.map(l=>l.length));
   const items=doc.items.slice(); while(items.length&&isEmpty(items[items.length-1]))items.pop();
-  if(!items.length)return labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|');
+  if(!items.length){const e=labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|'); if(rhOn(doc))e.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90)); return e;}
   const lead=isBeat(items[0])?'-':'';
-  const rows=new Array(S).fill(lead); const ann=[]; let col=lead.length;
+  const rows=new Array(S).fill(lead); const ann=[], rhy=[]; let col=lead.length; const RH=rhOn(doc);
   items.forEach((it,idx)=>{
     if(it.k==='bar'){
       if(it.mk)ann.push([col,it.mk]);
@@ -75,27 +114,38 @@ function toAscii(doc){
       if(idx<items.length-1&&items[idx+1].k!=='bar'){for(let r=0;r<S;r++)rows[r]+='-'; col++;}
       return;
     }
-    const w=beatW(it), sp=Math.max(1,it.sp|0||1);
+    const w=beatW(it), sp=RH?Math.max(1,colsOf(it.d)-w):Math.max(1,it.sp|0||1);
     const lab=(it.ch||'')+(it.br||''); if(lab)ann.push([col,lab]); if(it.mk)ann.push([col,it.mk]);
+    if(RH&&it.d)rhy.push([col,durTok(it.d)]);
     const nb=nextBeatIdx(items,idx);
     for(let r=0;r<S;r++){const n=it.n[r]; let cell=tok(n); if(n&&(n.lg||n.sl))cell+=linkChar(n,nb>=0?items[nb].n[r]:null); rows[r]+=cell.padEnd(w+sp,'-');}
     col+=w+sp;
   });
   const closed=items[items.length-1].k==='bar';
   const out=rows.map((x,r)=>labs[r].padEnd(lw)+'|'+x+(closed?'':'|'));
-  if(ann.length){const pre=lw+1; let s=''; ann.sort((a,b)=>a[0]-b[0]).forEach(([c,t])=>{let p=pre+c; if(s.length&&p<=s.length)p=s.length+1; s=s.padEnd(p)+t;}); out.unshift(s);}
+  const pre=lw+1, line=(arr,head)=>{let s=head||''; arr.sort((a,b)=>a[0]-b[0]).forEach(([c,t])=>{let p=pre+c; if(s.length&&p<=s.length)p=s.length+1; s=s.padEnd(p)+t;}); return s;};
+  if(ann.length)out.unshift(line(ann,''));
+  if(RH)out.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90));
+  if(RH&&rhy.length)out.push(line(rhy,''));
   return out;
 }
 
 /* --- import ASCII --- */
 const ROW_RE=/^(\s*)([A-Ga-g][#b]?)(\s*)([|:])/;
+const SIG_RE=/^(\d{1,2})\/(1|2|4|8|16)$/, TEMPO_RE=/^(?:♩|q|Q)=(\d{2,3})$/;
+const CHORD_TOK_RE=/^(N\.?C\.?|[A-G][#b♯♭]?[^\s/]*(\/[A-G][#b♯♭]?)?)[↓↑⋰]?$/;
+function isAnnLine(l){if(!l||!l.trim()||isTabRow(l))return false; return l.trim().split(/\s+/).every(t=>MARK_RE.test(t)||SIG_RE.test(t)||TEMPO_RE.test(t)||/^[↓↑⋰]$/.test(t)||(CHORD_TOK_RE.test(t)&&!!parseChord(t.replace(/[↓↑⋰]$/,''))));}
+function isRhyLine(l){if(!l||!l.trim())return false; return l.trim().split(/\s+/).every(t=>DUR_TOK_RE.test(t));}
 function isTabRow(l){return ROW_RE.test(l)&&/[-0-9]/.test(l.replace(ROW_RE,''));}
 function fromAscii(input){
   let lines=(Array.isArray(input)?input:String(input).split('\n')).map(l=>String(l).replace(/\t/g,'    ').replace(/\s+$/,''));
   const ri=[]; lines.forEach((l,i)=>{if(isTabRow(l))ri.push(i);});
   if(!ri.length)return null;
   const blk=[ri[0]]; for(let k=1;k<ri.length&&ri[k]===blk[blk.length-1]+1;k++)blk.push(ri[k]);
-  const ai=blk[0]-1, annLine=ai>=0&&lines[ai].trim()&&!isTabRow(lines[ai])?lines[ai]:null;
+  const ai=blk[0]-1; let annLine=ai>=0&&isAnnLine(lines[ai])?lines[ai]:null;
+  const isHead=l=>!!l&&!!l.trim()&&l.trim().split(/\s+/).every(x=>SIG_RE.test(x)||TEMPO_RE.test(x));
+  let headLine=null; if(annLine&&isHead(annLine)){headLine=annLine; annLine=null;} else if(annLine&&ai>0&&isHead(lines[ai-1]))headLine=lines[ai-1];
+  const ri2=blk[blk.length-1]+1, rhyLine=ri2<lines.length&&isRhyLine(lines[ri2])?lines[ri2]:null;
   const labs=[]; let cont=[]; let pre=null;
   blk.forEach((li,k)=>{const l=lines[li], m=ROW_RE.exec(l); labs.push(m[2]); const st=m[0].length; if(k===0)pre=st; cont.push((m[4]===':'?':':'')+l.slice(st));});
   // fin de portée : un « | » final simple
@@ -136,11 +186,18 @@ function fromAscii(input){
     if(cur&&t.s<cur.e&&!cur.n[t.r]&&!barBetween(cur.s,t.s+1)){cur.n[t.r]=t.n; cur.e=Math.max(cur.e,t.e);}
     else{cur={k:'beat',s:t.s,e:t.e,n:new Array(S).fill(null)}; cur.n[t.r]=t.n; beats.push(cur);}
   });
+  let rh=null;
+  if(rhyLine!=null){rh={on:true,sig:[4,4],tempo:90};
+    rhyLine.replace(/\S+/g,(tk,p)=>{const cc=p-pre, d=durFromTok(tk); if(!d)return tk; let b=beats.find(x=>Math.abs(x.s-cc)<=1&&!x.d);
+      if(!b&&!isBarAt(cc)){b={k:'beat',s:cc,e:cc+1,n:new Array(S).fill(null)}; beats.push(b);} if(b)b.d=d; return tk;});}
+  [annLine,headLine].filter(x=>x!=null).join(' ').trim().split(/\s+/).forEach(tk=>{let m; if((m=SIG_RE.exec(tk))){rh=rh||{on:true,sig:[4,4],tempo:90}; rh.sig=[+m[1],+m[2]];} else if((m=TEMPO_RE.exec(tk))){rh=rh||{on:true,sig:[4,4],tempo:90}; rh.tempo=+m[1];}});
   const all=[...beats,...bars].sort((a,b)=>a.s-b.s||(a.k==='bar'?-1:1));
+  if(rh)all.forEach((it,i)=>{if(it.k!=='beat'||it.d)return; let j=i+1, ns=L, bw=0; for(;j<all.length;j++){if(all[j].k==='beat'){ns=all[j].s; break;} bw+=all[j].e-all[j].s;} if(j>=all.length)ns=L; it.d=durFromCols(Math.max(1,ns-it.s-bw));});
   all.forEach((it,i)=>{if(it.k!=='beat')return; const nx=all[i+1]; const ns=nx?nx.s:L; it.sp=Math.max(1,ns-it.e);});
   // ligne au-dessus : accords, brush, repères
   if(annLine!=null){
     annLine.replace(/\S+/g,(tk,p)=>{
+      if(SIG_RE.test(tk)||TEMPO_RE.test(tk))return tk;
       const cc=p-pre; let best=null, bd=1e9;
       const wantBar=MARK_RE.test(tk);
       all.forEach(it=>{let d=Math.abs(it.s-cc); if(it.k==='bar'&&!wantBar)d+=0.5; if(d<bd){bd=d; best=it;}});
@@ -150,8 +207,9 @@ function fromAscii(input){
       if(m[1])tgt.ch=m[1]; if(m[2])tgt.br=m[2];
       return tk;});
   }
-  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; return o;});
-  return {tun,capo:0,items};
+  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; return o;});
+  const doc={tun,capo:0,items}; if(rh){doc.rh=rh; normBars(doc,{v:8});}
+  return doc;
 }
 
 /* --- formes d'accords (recherche sur le manche, pour l'accordage courant) --- */
@@ -198,5 +256,5 @@ function shapeSearch(tun,name){
   return best?best.map(f=>f<0?null:f):null;
 }
 
-G.TabCore={NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch};
+G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch};
 })(typeof window!=='undefined'?window:globalThis);
