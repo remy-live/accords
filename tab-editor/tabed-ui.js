@@ -66,6 +66,15 @@ const CSS=`
 .te-fx button small{font:700 9px system-ui;letter-spacing:-.2px;color:var(--fxc);max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .te-fx button[aria-pressed=true]{background:var(--fxc);color:#111;border-color:var(--fxc)}
 .te-fx button[aria-pressed=true] small{color:#111}
+.te-fx1{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.te-fx1 button{min-height:48px;padding:0}
+.te-fx1 .nm{display:none}.te-fx1 .ky{font:800 10px ui-monospace,monospace!important;opacity:.85}
+.te-kl{display:grid;grid-template-columns:150px 1fr;gap:5px 10px;align-items:center;font-size:13px;margin:4px 0 10px}
+.te-kl i{font-style:normal;color:var(--mu);font-size:11px;margin:0 2px}
+.te-kl .k{border:1px solid var(--ln);border-radius:5px;padding:0 5px;font:600 11.5px ui-monospace,monospace;color:var(--tx);white-space:nowrap}
+.te-keysg{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.te-dlg-wide{width:min(760px,calc(100vw - 24px))!important}
+.te-status button.te-help{min-height:22px;padding:0 8px;font-size:12px;margin-left:4px}
 .te-dur{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .te-dur button{min-height:42px;padding:0}
 .te-rhb b{color:var(--tx)}
@@ -111,6 +120,8 @@ const CSS=`
   .te-arrows button{min-height:40px}
   .te-fx{grid-template-columns:repeat(7,minmax(0,1fr))}
   .te-fx button{min-height:42px}.te-fx button small{font-size:8.5px}
+  .te-fx1 .nm{display:inline}.te-fx1 .ky{display:none}
+  .te-keysg{grid-template-columns:1fr}
   .te-mode button{flex:1 1 0;min-width:0;font-size:11.5px;padding:0 1px;overflow:hidden;letter-spacing:-.2px}
   .te-dur button{min-height:38px}
   .te-ins{grid-template-columns:repeat(3,minmax(0,1fr))}.te-ins button{min-height:36px;font-size:12px;padding:0 6px}
@@ -482,50 +493,125 @@ function bindStaff(){
 function setZoom(z){P.zoom=Math.round(clamp(z,.6,2.2)*100)/100; savePrefs(); render();}
 
 /* ---------- clavier ---------- */
+const IS_MAC=/Mac|iP(hone|ad|od)/.test((typeof navigator!=='undefined'&&(navigator.platform||navigator.userAgent))||'');
 function onKey(e){
   if(!root||root.hidden)return; const tg=e.target; if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'))return;
   if($('.te-back')){if(e.key==='Escape'){closeDlg(); e.preventDefault();} return;}
-  const k=e.key, ctl=e.ctrlKey||e.metaKey;
-  if(ctl&&(k==='z'||k==='Z')){e.preventDefault(); e.shiftKey?redo():undo(); return;}
-  if(ctl&&(k==='y'||k==='Y')){e.preventDefault(); redo(); return;}
-  if(ctl&&(k==='c'||k==='C')){e.preventDefault(); copySel(false); return;}
-  if(ctl&&(k==='x'||k==='X')){e.preventDefault(); copySel(true); return;}
-  if(ctl&&(k==='v'||k==='V')){e.preventDefault(); paste(); return;}
-  if(ctl&&(k==='a'||k==='A')){e.preventDefault(); SEL={anchor:{i:0,s:0},a:0,b:items().length-1,r1:0,r2:S()-1}; render(); return;}
-  if(ctl)return;
+  const k=e.key||'', kl=k.toLowerCase(), code=e.code||'', ctl=e.ctrlKey||e.metaKey, sh=e.shiftKey;
+  const isDig=/^Digit/.test(code);
+  // + et − (pavé numérique, touche « + = », touche « - » ou « ) » des claviers AZERTY)
+  const plus=code==='NumpadAdd'||(!/^Numpad/.test(code)&&(k==='+'||k==='='));
+  const minus=code==='NumpadSubtract'||(!/^Numpad/.test(code)&&!isDig&&(k==='-'||(k===')'&&code==='Minus')||k==='_'&&!isDig));
+  const stop=()=>e.preventDefault();
+  if(k==='['||k===']'){stop(); if(!P.ascii)repeatMark(k==='['); return;} // aussi avec AltGr
+  if(ctl){
+    if(kl==='z'){stop(); sh?redo():undo(); return;}
+    if(kl==='y'){stop(); redo(); return;}
+    if(kl==='c'){stop(); copySel(false); return;}
+    if(kl==='x'){stop(); copySel(true); return;}
+    if(kl==='v'){stop(); paste(); return;}
+    if(kl==='a'){stop(); SEL={anchor:{i:0,s:0},a:0,b:items().length-1,r1:0,r2:S()-1}; render(); return;}
+    if(P.ascii||e.altKey)return;
+    if(kl==='d'){stop(); setBrush(sh?'⋰':'↓'); return;}
+    if(kl==='u'){stop(); setBrush(sh?'⋰':'↑'); return;}
+    if(k===' '){stop(); playFromStart(); return;}
+    if(k==='Insert'){stop(); insBeat(); return;}
+    if(k==='Delete'){stop(); delMeasure(); return;}
+    if(k==='ArrowRight'||k==='ArrowLeft'){stop(); moveBar(k==='ArrowRight'?1:-1,sh); return;}
+    if(k==='Home'){stop(); jumpTo(0,sh); return;}
+    if(k==='End'){stop(); jumpTo(items().length-1,sh); return;}
+    if(IS_MAC&&(plus||minus)){stop(); if(plus)(e.metaKey?insBar('|'):insBeat()); else (e.metaKey?delBeat():delMeasure()); return;}
+    return;}
   if(P.ascii)return;
+  if(k==='?'||k==='F1'){stop(); keysDlg(); return;}
+  if(e.altKey&&sh&&(k==='ArrowUp'||k==='ArrowDown')){stop(); transpose(k==='ArrowUp'?1:-1); return;}
+  if(e.altKey&&!sh&&(k==='ArrowRight'||k==='ArrowLeft')){stop(); move(k==='ArrowRight'?1:-1,0,false); const a=ac(), b=curBeat(); if(a&&b&&!T.isEmpty(b))beatSound(b,a.currentTime+.01); return;}
   let done=true;
-  const dg=/^(Digit|Numpad)([0-9])$/.exec(e.code||'');
+  const dg=/^(Digit|Numpad)([0-9])$/.exec(code);
   if(k==='|')insBar('|');
   else if(/^[0-9]$/.test(k))digit(+k);
-  else if(dg&&!e.altKey&&(dg[1]==='Numpad'||!e.shiftKey))digit(+dg[2]);  // AZERTY : & é " ' ( … sans Maj
-  else if(k==='ArrowRight')move(1,0,e.shiftKey);
-  else if(k==='ArrowLeft')move(-1,0,e.shiftKey);
-  else if(k==='ArrowUp')move(0,-1,e.shiftKey);
-  else if(k==='ArrowDown')move(0,1,e.shiftKey);
-  else if(k===' '||k==='Enter'){advanceRest();}
+  else if(dg&&!e.altKey&&(dg[1]==='Numpad'||!sh))digit(+dg[2]);  // AZERTY : & é " ' ( … sans Maj
+  else if(k==='ArrowRight')move(1,0,sh);
+  else if(k==='ArrowLeft')move(-1,0,sh);
+  else if(k==='ArrowUp')move(0,-1,sh);
+  else if(k==='ArrowDown')move(0,1,sh);
+  else if(k===' ')playToggle();
+  else if(k==='Enter')advanceRest();
   else if(k==='Backspace')clearCell();
   else if(k==='Delete')delBeat();
-  else if(k==='Insert'||k==='i')insBeat();
+  else if(k==='Insert')insBar('|');
+  else if(k==='Home')jumpTo(barStart(C.i),sh);
+  else if(k==='End')jumpTo(barEnd(C.i),sh);
   else if(k==='Escape'){SEL=null; closePop(); render();}
   else if(k==='*')plus10();
-  else if(k==='+'||k==='=')transpose(1);
-  else if(k==='-')transpose(-1);
-  else if(k==='l'||k==='h'||k==='p')toggleFx('lg');
-  else if(k==='s'||k==='/'||k==='\\')toggleFx('sl');
-  else if(k==='b')toggleFx('b');
-  else if(k==='v'||k==='~')toggleFx('v');
-  else if(k==='x')toggleFx('x');
-  else if(k==='n')toggleFx('ha');
-  else if(k==='g')toggleFx('g');
-  else if(k==='a')chordDlg();
-  else if(k==='<')durStep(1);
-  else if(k==='>')durStep(-1);
-  else if(k==='.')setDur({dot:1});
-  else if(k==='t')setDur({tri:1});
+  else if(plus)shorter();
+  else if(minus)longer();
+  else if(k==='.'||code==='NumpadDecimal')RH()?setDur({dot:1}):toast('Pointée : passe en mode mesuré (bouton du rythme en haut)');
+  else if(kl==='r')restKey();
+  else if(kl==='h')toggleFx('lg');
+  else if(kl==='s'||k==='/'||k==='\\')toggleFx('sl');
+  else if(kl==='b')toggleFx('b');
+  else if(kl==='v'||kl==='w'||k==='~')toggleFx('v');
+  else if(kl==='x')toggleFx('x');
+  else if(kl==='y')toggleFx('ha');
+  else if(kl==='o')toggleFx('g');
+  else if(kl==='a')chordDlg();
+  else if(kl==='t')setDur({tri:1});
+  else if(k==='<')longer();
+  else if(k==='>')shorter();
   else done=false;
-  if(done)e.preventDefault();
+  if(done)stop();
 }
+/* ---------- raccourcis façon Guitar Pro ---------- */
+function barStart(i){const it=items(); let j=i; while(j>0&&it[j-1].k!=='bar')j--; return j;}
+function barEnd(i){const it=items(); let j=i; while(j<it.length-1&&it[j+1].k!=='bar')j++; return j;}
+function jumpTo(i,ext){const it=items(), from={...C}; if(!T.isBeat(it[i])){const j=T.nextBeatIdx(it,i); i=j>=0?j:T.prevBeatIdx(it,i);} if(i<0)return;
+  clearTimeout(advT); advT=null; typing=null; C.i=i;
+  if(ext){const a=SEL?SEL.anchor:from; SEL={anchor:a,a:Math.min(a.i,C.i),b:Math.max(a.i,C.i),r1:Math.min(a.s,C.s),r2:Math.max(a.s,C.s)};} else SEL=null;
+  render();}
+function moveBar(dir,ext){const it=items(); let i;
+  if(dir>0){i=barEnd(C.i)+2; if(i>=it.length)i=it.length-1;}
+  else{const s=barStart(C.i); i=s>=2?barStart(s-2):0;}
+  jumpTo(i,ext);}
+function spStep(d){const it=items(), tg=(SEL?it.slice(SEL.a,SEL.b+1):[curBeat()]).filter(x=>T.isBeat(x)); if(!tg.length)return; snap(); tg.forEach(b=>b.sp=clamp((b.sp||1)+d,1,8)); render();}
+function shorter(){RH()?durStep(1):spStep(-1);}
+function longer(){RH()?durStep(-1):spStep(1);}
+function setBrush(v){const it=items(), tg=(SEL?it.slice(SEL.a,SEL.b+1):[curBeat()]).filter(x=>T.isBeat(x)&&!T.isEmpty(x));
+  if(!tg.length)return toast('Place-toi sur un accord'); snap(); const on=tg.every(b=>b.br===v); tg.forEach(b=>{if(on)delete b.br; else b.br=v;}); render();
+  toast(on?'Brush retiré':({'↓':'Brush ↓','↑':'Brush ↑','⋰':'Arpège'})[v]);}
+function restKey(){ // R : le temps devient un silence, puis temps suivant
+  clearTimeout(advT); advT=null; typing=null; if(SEL){SEL=null;}
+  const b=curBeat(); if(b&&!T.isEmpty(b)&&!isTail(C.i)){snap(); b.n=b.n.map(()=>null); delete b.br;}
+  advanceRest();}
+function delMeasure(){const it=items(); let a=barStart(C.i), b=barEnd(C.i);
+  if(b+1<it.length&&it[b+1].k==='bar')b++; else if(a>0&&it[a-1].k==='bar')a--;
+  if(isTail(b))b--; if(b<a)return; snap(); it.splice(a,b-a+1); C.i=Math.min(a,it.length-1); SEL=null; tail(); fixCursor(); render(); toast('Mesure supprimée');}
+function repeatMark(open){const it=items(); snap();
+  if(open){const s=barStart(C.i);
+    if(s>0&&it[s-1].k==='bar'){const x=it[s-1]; x.t=({'|':'|:','||':'|:','|:':'|',':|':':|:',':|:':':|'})[x.t]||'|:'; delete x.man;}
+    else{it.splice(s,0,{k:'bar',t:'|:'}); C.i++;}}
+  else{const e=barEnd(C.i);
+    if(e+1<it.length&&it[e+1].k==='bar'){const x=it[e+1]; x.t=({'|':':|','||':':|',':|':'|','|:':':|:',':|:':'|:'})[x.t]||':|'; delete x.man;}
+    else{const at=isTail(e)?e:e+1; it.splice(at,0,{k:'bar',t:':|'});}}
+  tail(); fixCursor(); render();}
+function playFromStart(){if(play)stopPlay(); SEL=null; const j=T.nextBeatIdx(items(),-1); if(j>=0)C.i=j; render(); playToggle();}
+function keysDlg(){
+  // « & » sépare les touches d'une combinaison, « / » les variantes
+  const K=s=>s.split('&').map(x=>`<span class="k">${x}</span>`).join('<i>+</i>');
+  const sec=(h,rows)=>`<div class="te-lab">${h}</div><div class="te-kl">${rows.map(([k,l])=>`<div>${k.split('/').map(K).join('<i> / </i>')}</div><div>${l}</div>`).join('')}</div>`;
+  const C1=IS_MAC?'⌘':'Ctrl';
+  const d=dlg(`<h3><span>Raccourcis clavier <small style="font-weight:500;color:var(--mu);font-size:12.5px">· les mêmes que Guitar Pro</small></span><button class="ic" data-x>✕</button></h3>
+  <div class="te-keysg">
+  <div>${sec('Saisie',[['0 – 9','Case (deux chiffres rapides : 10 à 29)'],['*','Ajouter 10'],['⌫','Effacer la note'],['R','Silence, puis temps suivant'],['Entrée','Temps suivant']])}
+  ${sec('Déplacement',[['←/→','Temps'],['↑/↓','Corde'],[C1+'&←/'+C1+'&→','Mesure précédente / suivante'],['Début/Fin','Début / fin de la mesure'],[C1+'&Début/'+C1+'&Fin','Début / fin du morceau'],['Alt&←/Alt&→','Avancer en écoutant'],['Maj&flèches','Sélection']])}
+  ${sec('Rythme',[['+','Durée plus courte'],['−','Durée plus longue'],['.','Pointée'],['T','Triolet']])}</div>
+  <div>${sec('Effets',[['H','Hammer-on / pull-off'],['S','Glissé'],['B','Bend'],['V','Vibrato'],['X','Note étouffée'],['Y','Harmonique'],['O','Note fantôme']])}
+  ${sec('Accords',[['A','Poser un accord'],[C1+'&D','Brush ↓'],[C1+'&U','Brush ↑'],[C1+'&Maj&D','Arpège']])}
+  ${sec('Structure',IS_MAC?[['⌘&+','Barre de mesure'],['Ctrl&+','Insérer un temps'],['⌘&−','Supprimer le temps'],['Ctrl&−','Supprimer la mesure'],['[/]','Début / fin de reprise']]:[['Inser','Barre de mesure'],['Ctrl&Inser','Insérer un temps'],['Suppr','Supprimer le temps'],['Ctrl&Suppr','Supprimer la mesure'],['[/]','Début / fin de reprise']])}
+  ${sec('Lecture et édition',[['Espace','Écouter / pause'],[C1+'&Espace','Écouter depuis le début'],[C1+'&Z/'+C1+'&Y','Annuler / rétablir'],[C1+'&C/X/V','Copier / couper / coller'],['Alt&Maj&↑/↓','Transposer d’un demi-ton'],['?','Cette aide']])}</div>
+  </div>
+  <p style="margin:0;color:var(--mu);font-size:12px">En mode libre, + et − resserrent ou élargissent l’espace après le temps. Pas encore gérés : liaison de durée (L), palm mute (P), let ring (I).</p>`,'te-dlg-wide');
+  d.addEventListener('click',e=>{if(e.target.closest('[data-x]')){e.stopPropagation(); closeDlg();}});}
 function advanceRest(){clearTimeout(advT); advT=null; const it=items();
   if(SEL){SEL=null;}
   // Espace : temps suivant (en créant un silence si on est au bout)
@@ -537,6 +623,7 @@ function popAt(html,ax,ay){closePop(); const p=document.createElement('div'); p.
   const r=p.getBoundingClientRect(); let x=clamp(ax-r.width/2,8,innerWidth-r.width-8), y=ay+12; if(y+r.height>innerHeight-8)y=Math.max(8,ay-r.height-12);
   p.style.left=x+'px'; p.style.top=y+'px'; setTimeout(()=>document.addEventListener('pointerdown',function f(e){if(!p.contains(e.target)){p.remove(); document.removeEventListener('pointerdown',f,true);}},true),0); return p;}
 function cellXY(){const {g,sys,pos}=LAY, p=pos[C.i], s=sys[p.si], R=$('.te-staff svg',root).getBoundingClientRect(); return [R.left+p.x+g.np+g.cw, R.top+s.top+C.s*g.rg];}
+const FXK={lg:'H',sl:'S',b:'B',v:'V',x:'X',ha:'Y',g:'O'};
 const FX=[['lg','Liaison','h / p','#fb923c'],['sl','Glissé','/ \\','#7dd3fc'],['b','Bend','b','#bef264'],['v','Vibrato','~','#c4b5fd'],['x','Étouffé','x','#fca5a5'],['ha','Harmonique','< >','#fde68a'],['g','Fantôme','( )','#a1a1aa']];
 const FXI={lg:'<path d="M4,16 Q14,1 24,16" stroke="currentColor" stroke-width="2.4" fill="none"/>',sl:'<line x1="5" y1="18" x2="23" y2="5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
   b:'<path d="M3,18 Q16,18 17,6" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M12,8 L17,1 L22,8" fill="currentColor"/>',v:'<path d="M2,11 q3,-6 6,0 q3,6 6,0 q3,-6 6,0 q3,6 6,0" stroke="currentColor" stroke-width="2.2" fill="none"/>',
@@ -567,7 +654,7 @@ function notePop(){const n=curNote(); if(!n)return; const [x,y]=cellXY();
 function beatPop(){const b=curBeat(); const [x,y]=cellXY();
   const p=popAt(`<div class="te-lab">Temps</div>
     <div class="te-grid"><button data-a="chord">Accord…</button><button data-a="ins">＋ Avant</button><button data-a="bar">| Mesure</button><button data-a="del">− Temps</button></div>
-    ${b.ch?`<div class="te-lab">Jeu de l’accord ${esc(b.ch)}</div><div class="te-grid">${[['','Plaqué'],['↓','Brush ↓'],['↑','Brush ↑'],['⋰','Arpège']].map(([v,l])=>`<button data-br="${v}" aria-pressed="${(b.br||'')===v}">${l}</button>`).join('')}</div>`:''}
+    ${b.ch?`<div class="te-lab">Jeu de l’accord ${esc(b.ch)}</div><div class="te-grid">${[['','Plaqué'],['↓','Brush ↓'],['↑','Brush ↑'],['⋰','Arpège']].map(([v,l])=>`<button data-br="${v}" title="${({'↓':'Ctrl+D','↑':'Ctrl+U','⋰':'Ctrl+Maj+D'})[v]||''}" aria-pressed="${(b.br||'')===v}">${l}</button>`).join('')}</div>`:''}
     <div class="te-lab">Repère</div><div class="te-grid te-mk">${T.MARKS.map(([m,l])=>`<button data-mk="${esc(m)}" title="${esc(l)}" aria-pressed="${(b.mk||'').split(' ').includes(m)}">${esc(T.markTxt(m))}</button>`).join('')}<button data-mk="" style="font-style:normal;color:var(--mu)">Aucun</button></div>
     ${RH()?'':'<div class="te-lab">Espace après</div><div class="te-grid"><button data-sp="-1">− serré</button><button data-sp="1">＋ large</button></div>'}`,x,y);
   p.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t)return; const bb=curBeat();
@@ -585,7 +672,7 @@ function barPop(i,e){const it=items(), x=it[i]; const R=$('.te-staff svg',root).
 
 /* ---------- dialogues ---------- */
 function closeDlg(){$$('.te-back').forEach(b=>b.remove());}
-function dlg(html){closeDlg(); closePop(); const b=document.createElement('div'); b.className='te-back'; b.innerHTML=`<div class="te-dlg">${html}</div>`; root.appendChild(b);
+function dlg(html,cls){closeDlg(); closePop(); const b=document.createElement('div'); b.className='te-back'; b.innerHTML=`<div class="te-dlg ${cls||''}">${html}</div>`; root.appendChild(b);
   b.addEventListener('pointerdown',e=>{if(e.target===b)closeDlg();}); return b.firstElementChild;}
 function shapeOf(name){if(O.shape){try{const s=O.shape(name,D.tun); if(s&&s.length===S())return s;}catch(e){}} return T.shapeSearch(D.tun,name);}
 function diagSvg(sh){if(!sh)return '<svg width="96" height="110"></svg>'; const n=sh.length, fr=sh.filter(f=>f>0), mn=fr.length?Math.min(...fr):1, mx=fr.length?Math.max(...fr):1, base=mx<=4?1:mn;
@@ -718,7 +805,7 @@ function updSelBar(){const bar=$('.te-selbar',root); if(!SEL){bar.hidden=true; r
 function updStatus(){const st=$('.te-status',root); if(!st)return; const b=curBeat(), n=curNote(), labs=T.labelsOf(D.tun);
   const nb=items().filter(T.isBeat).length, bi=items().slice(0,C.i+1).filter(T.isBeat).length;
   let mtxt=''; if(RH()){let m=1; for(let q=0;q<C.i;q++)if(items()[q].k==='bar')m++; const d=(b&&b.d)||P.dur; mtxt=`<span>Mesure <b>${m}</b></span><span><b>${T.DUR_N[d.v]}${d.dot?' pointée':''}${d.tri?' (triolet)':''}</b></span>`;}
-  st.innerHTML=mtxt+`<span>Temps <b>${bi}</b>/${nb}</span><span>Corde <b>${esc(labs[C.s])}</b></span>${n?`<span>Note <b>${esc(n.f==='x'?'×':n.f)}</b>${n.f!=='x'?' · '+T.noteName(midiOf(C.s,n)):''}</span>`:''}${b&&b.ch?`<span>Accord <b>${esc(b.ch)}</b></span>`:''}<span style="margin-left:auto"><span class="k">0-9</span> case · <span class="k">←→</span> temps · <span class="k">↑↓</span> corde · <span class="k">Espace</span> suivant · <span class="k">*</span> +10 · <span class="k">|</span> mesure${RH()?' · <span class="k">&lt; &gt;</span> durée · <span class="k">.</span> pointée':''} · <span class="k">Maj</span>+flèches sélection</span>`;}
+  st.innerHTML=mtxt+`<span>Temps <b>${bi}</b>/${nb}</span><span>Corde <b>${esc(labs[C.s])}</b></span>${n?`<span>Note <b>${esc(n.f==='x'?'×':n.f)}</b>${n.f!=='x'?' · '+T.noteName(midiOf(C.s,n)):''}</span>`:''}${b&&b.ch?`<span>Accord <b>${esc(b.ch)}</b></span>`:''}<span style="margin-left:auto"><span class="k">R</span> silence · <span class="k">+</span><span class="k">−</span> ${RH()?'durée':'espace'} · <span class="k">${IS_MAC?'⌘':'Ctrl'}+←→</span> mesure · <span class="k">Espace</span> écouter <button class="te-help" data-keys title="Tous les raccourcis (?)">⌨ Raccourcis</button></span>`;}
 
 /* ---------- construction ---------- */
 function build(){
@@ -746,12 +833,12 @@ function build(){
     <aside class="te-dock">
       <section class="te-sec te-wide"><div class="te-mode"><button data-input="pad">🔢 Pavé</button><button data-input="fret">🎸 Manche</button></div></section>
       <section class="te-sec te-pad"><div class="te-lab">Case</div>
-        <div class="te-keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="te-k2" data-k="bk" title="Effacer la note (⌫)">⌫</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="te-k2" data-k="p10" title="Ajouter 10 à la note (touche *)">+10</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="te-k2" data-k="sp" title="Temps suivant (Espace)">␣</button><button data-k="0" class="te-k0">0</button></div></section>
+        <div class="te-keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="te-k2" data-k="bk" title="Effacer la note (⌫)">⌫</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="te-k2" data-k="p10" title="Ajouter 10 à la note (touche *)">+10</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="te-k2" data-k="sp" title="Silence, puis temps suivant (R)"><svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M5 1 L11 8 L5.5 13 L11.5 19.5 Q5 17 7.5 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button data-k="0" class="te-k0">0</button></div></section>
       <section class="te-sec te-fret te-wide" hidden><div class="te-lab">Touche une case</div><div data-fsvg></div><div class="te-fretbar"><span>La corde touchée devient la corde active</span><button data-hi></button></div></section>
       <section class="te-sec"><div class="te-lab">Se déplacer</div><div class="te-arrows"><button data-m="l" title="Temps précédent">←</button><button data-m="u" title="Corde au-dessus">↑</button><button data-m="d" title="Corde en dessous">↓</button><button data-m="r" title="Temps suivant">→</button></div>
         <div class="te-mode" title="Après avoir tapé une note"><button data-step="stay" title="Le curseur reste sur la note">● Reste</button><button data-step="next" title="Passe au temps suivant">→ Avance</button><button data-step="chord" title="Passe à la corde suivante (accord)">↓ Accord</button></div></section>
       <section class="te-sec te-wide te-dursec"><div class="te-lab">Durée</div><div class="te-dur">${T.DUR_V.map(v=>`<button data-dur="${v}" title="${T.DUR_N[v]}">${durIcon(v)}</button>`).join('')}<button data-ddot title="Pointée (.)">${durIcon('dot')}</button><button data-dtri title="Triolet (t)">${durIcon('tri')}</button></div></section>
-      <section class="te-sec te-wide"><div class="te-lab">Note</div><div class="te-fx">${FX.map(([k,l,,c])=>`<button data-fx="${k}" style="--fxc:${c}" title="${l}">${fxIcon(k)}<small>${l}</small></button>`).join('')}</div></section>
+      <section class="te-sec te-wide"><div class="te-lab">Note</div><div class="te-fx te-fx1">${FX.map(([k,l,,c])=>`<button data-fx="${k}" style="--fxc:${c}" title="${l} (${FXK[k]})">${fxIcon(k)}<small class="nm">${l}</small><small class="ky">${FXK[k]}</small></button>`).join('')}</div></section>
       <section class="te-sec te-wide"><div class="te-lab">Insérer</div><div class="te-ins">
         <button data-i="chord"><b>♪</b>Accord…</button><button data-i="bar"><b>|</b>Mesure</button><button data-i="ins"><b>＋</b>Temps</button><button data-i="del"><b>−</b>Temps</button><button data-i="mark"><b>§</b>Repère…</button><button data-paste><b>⎘</b>Coller</button></div></section>
     </aside>
@@ -759,7 +846,7 @@ function build(){
   document.body.appendChild(root);
   bindStaff();
   root.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||!root.contains(b))return; const ds=b.dataset;
-    if(ds.k){if(ds.k==='bk')clearCell(); else if(ds.k==='sp')advanceRest(); else if(ds.k==='p10')plus10(); else digit(+ds.k);}
+    if(ds.k){if(ds.k==='bk')clearCell(); else if(ds.k==='sp')restKey(); else if(ds.k==='p10')plus10(); else digit(+ds.k);}
     else if(ds.m){({l:()=>move(-1,0),r:()=>move(1,0),u:()=>move(0,-1),d:()=>move(0,1)})[ds.m]();}
     else if(ds.step){P.step=ds.step; savePrefs(); updDock();}
     else if(ds.input){P.input=ds.input; savePrefs(); updDock(); if(P.input==='fret')drawFret();}
@@ -768,6 +855,7 @@ function build(){
     else if(b.hasAttribute('data-ddot'))setDur({dot:1});
     else if(b.hasAttribute('data-dtri'))setDur({tri:1});
     else if(b.hasAttribute('data-rh'))rhDlg();
+    else if(b.hasAttribute('data-keys'))keysDlg();
     else if(ds.i){({chord:chordDlg,bar:()=>insBar('|'),ins:insBeat,del:delBeat,mark:beatPop})[ds.i]();}
     else if(b.hasAttribute('data-paste'))paste();
     else if(ds.s){({copy:()=>copySel(false),cut:()=>copySel(true),dn:()=>transpose(-1),up:()=>transpose(1),play:playToggle,del:delSel,x:()=>{SEL=null; render();}})[ds.s]();}
@@ -809,5 +897,5 @@ function finish(save){
   if(O.keepOpen)return;
   root.hidden=true;
 }
-G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,get P(){return P;}}};
+G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,get P(){return P;}}};
 })(window);
