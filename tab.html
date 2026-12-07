@@ -106,6 +106,7 @@ const isTailAt=(items,i)=>i===items.length-1&&isEmpty(items[i]);
 function normBars(doc,defDur){
   if(!rhOn(doc))return;
   const it=doc.items, M=measTicks(doc.rh.sig);
+  if(doc.rh.auto===false){it.forEach(x=>{if(x.k==='beat'&&!x.d)x.d=Object.assign({},defDur||{v:8});}); return;} // découpe manuelle : les barres ne bougent pas
   for(let i=it.length-1;i>=0;i--)if(it[i].k==='bar'&&it[i].t==='|'&&!it[i].mk&&!it[i].man)it.splice(i,1);
   let acc=0;
   for(let i=0;i<it.length;i++){const x=it[i];
@@ -134,7 +135,7 @@ function rebar(doc,defDur){ // enlève les barres simples, recolle les notes li�
     if(b.ch||b.mk||b.br)continue;
     const d=ticksToDurs(ticksOf(a.d)+ticksOf(b.d)); if(!d||d.length!==1)continue;
     a.d=d[0]; b.n.forEach((n,s)=>{if(n&&a.n[s]){if(n.lg)a.n[s].lg=1; if(n.sl)a.n[s].sl=1;}}); it.splice(i+1,1); i--;}
-  normBars(doc,defDur);}
+  normBars({items:it,rh:Object.assign({},doc.rh,{auto:true})},defDur);}
 function measures(doc){
   const it=doc.items, out=[]; let cur={a:0,ticks:0,beats:0};
   for(let i=0;i<it.length;i++){const x=it[i];
@@ -538,6 +539,10 @@ const CSS=`
 .te-chip[aria-pressed=true]{border-color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 16%,var(--s2))!important;color:var(--tx)}
 .te-add{color:var(--mu)!important;border-style:dashed!important}
 .te-zoom2{display:none!important}
+.te-autob{display:inline-flex!important;align-items:center;gap:7px;min-height:24px!important;padding:0 9px 0 5px!important;font-size:12px!important;border-radius:12px!important}
+.te-autob i{width:26px;height:15px;border-radius:8px;background:#3a3a42;position:relative;flex:none}
+.te-autob i::after{content:'';position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#9b9ba6;transition:left .15s}
+.te-autob[aria-pressed=true] i{background:var(--ac)}.te-autob[aria-pressed=true] i::after{left:13px;background:#fff}
 .te-bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .te-bgrid button{display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left;padding:8px 10px!important;gap:2px;min-height:54px}
 .te-bgrid small{font-size:11.5px;font-weight:500;opacity:.7;line-height:1.25;white-space:normal}
@@ -625,7 +630,7 @@ function norm(){ // mode mesuré : durées par défaut, barres recalculées ; le
   const j=it.indexOf(obj); if(j>=0)C.i=j;
   if(sobj){const a=it.indexOf(sobj[0]), b=it.indexOf(sobj[1]); if(a>=0&&b>=0){SEL.a=a; SEL.b=b;}}}
 function fixCursor(){const it=items(); if(!T.isBeat(it[C.i])){let j=T.nextBeatIdx(it,C.i); if(j<0)j=T.prevBeatIdx(it,C.i); if(j<0){tail(); j=it.length-1;} C.i=j;} C.s=clamp(C.s,0,S()-1);}
-function snap(){H.push(JSON.stringify({S:SONG,C})); if(H.length>300)H.shift(); F=[]; dirty=true;}
+function snap(){SONG.tracks.forEach(tr=>tr.items.forEach(x=>{if(x.pad)delete x.pad;})); H.push(JSON.stringify({S:SONG,C})); if(H.length>300)H.shift(); F=[]; dirty=true;}
 function undo(){if(!H.length)return toast('Rien à annuler'); F.push(JSON.stringify({S:SONG,C})); const o=JSON.parse(H.pop()); SONG=o.S; link(); C=o.C; SEL=null; typing=null; render();}
 function redo(){if(!F.length)return; H.push(JSON.stringify({S:SONG,C})); const o=JSON.parse(F.pop()); SONG=o.S; link(); C=o.C; SEL=null; typing=null; render();}
 /* ---------- pistes ---------- */
@@ -752,11 +757,27 @@ function clearCell(){
 function move(dc,dr,ext){
   clearTimeout(advT); advT=null; typing=null;
   const it=items(); const from={...C};
+  if(dc>0&&!ext&&RH()&&isTail(C.i)){padMeasure(); return;}
+  if(dc<0&&!ext&&RH()&&isTail(C.i)&&unpad()){render(); return;}
   if(dc){let j=dc>0?T.nextBeatIdx(it,C.i):T.prevBeatIdx(it,C.i); if(j<0&&dc>0){if(!T.isEmpty(curBeat())){it.push(T.emptyBeat(S())); j=it.length-1;} else j=C.i;} if(j>=0)C.i=j;}
   if(dr)C.s=clamp(C.s+dr,0,S()-1);
   if(ext)extSel(from,dc?true:false); // Maj+←→ : temps entiers (toutes les cordes) ; Maj+↑↓ : cadre sur les cordes
   else SEL=null;
   render();}
+/* → au bout de la piste : la mesure en cours est complétée par des silences (provisoires) et on passe à la suivante ; ← les retire */
+function padMeasure(){const it=items(), M=T.measTicks(SONG.rh.sig); let a=barStart(C.i), acc=0; for(let i=a;i<C.i;i++)if(T.isBeat(it[i]))acc+=T.ticksOf(it[i].d);
+  const manual=SONG.rh.auto===false, rem=acc===0?M:M-acc;
+  if(rem<=0){if(manual){it.splice(C.i,0,{k:'bar',t:'|',pad:1}); C.i++; render();} return;}
+  const ds=T.ticksToDurs(rem); if(!ds||!ds.length)return;
+  const pads=ds.map(d=>({k:'beat',n:new Array(S()).fill(null),sp:1,d,pad:1}));
+  if(SONG.rh.auto===false)pads.push({k:'bar',t:'|',pad:1});
+  it.splice(C.i,0,...pads); C.i+=pads.length; SEL=null; typing=null; render();}
+function unpad(){const it=items(); let j=C.i-1; const plain=x=>x.k==='bar'&&x.t==='|'&&!x.mk&&!x.man;
+  while(j>=0&&plain(it[j])&&!it[j].pad)j--; // barre posée automatiquement
+  const end=j; while(j>=0&&it[j].pad)j--; const n=end-j; if(n<=0)return false;
+  const tl=it[it.length-1]; it.splice(j+1,n); C.i=it.indexOf(tl); SEL=null; typing=null; tail(); C.i=items().length-1; fixCursor(); return true;}
+function toggleAutoBars(){if(!RH())return; snap(); const on=SONG.rh.auto===false; SONG.rh.auto=on?undefined:false; if(on)delete SONG.rh.auto; link(); if(on)SONG.tracks.forEach(tr=>T.normBars(tr,P.dur));
+  render(); toast(on?'Découpe automatique : les barres se replacent selon la mesure':'Découpe manuelle : les barres restent en place, une mesure peut être plus courte ou plus longue',3200);}
 function insBeat(){snap(); items().splice(C.i,0,T.emptyBeat(S())); typing=null; render();}
 function delBeat(){const it=items(); if(SEL)return delSel(); snap(); if(C.i<it.length-1||!T.isEmpty(it[C.i])){it.splice(C.i,1);} tail(); fixCursor(); render();}
 function insBar(t){snap(); const it=items(); let at=C.i+1; if(T.isEmpty(curBeat())&&C.i===it.length-1)at=C.i; it.splice(at,0,Object.assign({k:'bar',t:t||'|'},RH()&&(t||'|')==='|'?{man:1}:{})); tail(); if(RH()&&(t||'|')==='|')toast('Barre forcée : la mesure s’arrête ici'); const j=T.nextBeatIdx(it,at); C.i=j>=0?j:it.length-1; typing=null; render();}
@@ -1628,6 +1649,7 @@ function rhDlg(){
       <div class="te-lab">Mesure</div><div class="te-chips" data-sigs></div>
       <div class="te-step" style="gap:6px"><span style="color:var(--mu);font-size:13px">Autre :</span><input data-n type="number" min="1" max="32" style="width:64px"> / <select data-dn>${[1,2,4,8,16].map(x=>`<option>${x}</option>`).join('')}</select></div>
       <div class="te-lab">Tempo</div><div class="te-step"><button class="ic" data-t="-5">−</button><b style="min-width:74px;display:inline-flex;align-items:center;gap:5px">${QN}<span data-tv>= 90</span></b><button class="ic" data-t="5">＋</button><input data-tin type="range" min="40" max="240" step="1" style="flex:1;min-width:120px"></div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer"><input type="checkbox" data-ab ${!SONG.rh||SONG.rh.auto!==false?'checked':''} style="margin-top:2px;accent-color:var(--ac)"><span><b>Découpe automatique des mesures</b><br><span style="color:var(--mu);font-size:12px">Décochée, les barres restent où elles sont : tu peux raccourcir ou allonger une mesure sans décaler les suivantes.</span></span></label>
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer"><input type="checkbox" data-rb style="margin-top:2px;accent-color:var(--ac)"><span><b>Redécouper toutes les mesures</b><br><span style="color:var(--mu);font-size:12px">Enlève les barres actuelles (même celles d’un fichier importé), recolle les notes liées, puis recoupe selon la nouvelle mesure. Les reprises sont gardées.</span></span></label>
       <p style="margin:0;color:var(--mu);font-size:12.5px">En mode mesuré, chaque temps a une durée et les barres de mesure se placent toutes seules. Une mesure incomplète ou trop pleine est teintée et signalée sous la portée.</p>
     </div>
@@ -1639,18 +1661,18 @@ function rhDlg(){
   d.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; e.stopPropagation();
     if(b.dataset.m){on=b.dataset.m==='rh'; upd();} else if(b.dataset.sg){sig=b.dataset.sg.split('/').map(Number); upd();}
     else if(b.dataset.t){tempo=clamp(tempo+(+b.dataset.t),40,240); upd();} else if(b.hasAttribute('data-x'))closeDlg();
-    else if(b.hasAttribute('data-rok')){const rb=d.querySelector('[data-rb]').checked; closeDlg(); applyRh(on,sig,tempo,rb);}});
+    else if(b.hasAttribute('data-rok')){const rb=d.querySelector('[data-rb]').checked, ab=d.querySelector('[data-ab]').checked; closeDlg(); applyRh(on,sig,tempo,rb,ab);}});
   d.querySelector('[data-tin]').addEventListener('input',e=>{tempo=+e.target.value; d.querySelector('[data-tv]').textContent='= '+tempo;});
   d.querySelector('[data-n]').addEventListener('change',e=>{sig[0]=clamp(+e.target.value||4,1,32); upd();});
   d.querySelector('[data-dn]').addEventListener('change',e=>{sig[1]=+e.target.value; upd();});
   const sig0=sig.join('/'); const rbBox=d.querySelector('[data-rb]'); d.addEventListener('click',()=>{if(sig.join('/')!==sig0&&!rbBox.dataset.touched)rbBox.checked=true;}); rbBox.addEventListener('change',()=>{rbBox.dataset.touched=1;});}
-function applyRh(on,sig,tempo,rebar){
+function applyRh(on,sig,tempo,rebar,autoBars){
   const was=RH(); snap();
   if(on){
     if(!was){ // libre -> mesuré : durées déduites de l'espacement, barres recalculées
       SONG.tracks.forEach(tr=>tr.items.forEach(x=>{if(T.isBeat(x)&&!x.d)x.d=T.durFromCols(T.beatW(x)+Math.max(1,x.sp||1)); if(x.k==='bar')delete x.man;}));
       toast('Mode mesuré : durées déduites de l’espacement, barres recalculées',2600);}
-    SONG.rh={on:true,sig:sig.slice(),tempo}; link();
+    SONG.rh={on:true,sig:sig.slice(),tempo}; if(autoBars===false)SONG.rh.auto=false; link();
     if(rebar){SONG.tracks.forEach(tr=>T.rebar(tr,P.dur)); toast('Mesures redécoupées en '+sig.join('/'),2400);}
   } else if(SONG.rh){SONG.rh.on=false; SONG.tracks.forEach(tr=>tr.items.forEach(x=>{if(x.k==='bar')delete x.man;}));}
   render();}
@@ -1709,7 +1731,7 @@ function updSelBar(){const bar=$('.te-selbar',root); if(!SEL){bar.hidden=true; r
 function updStatus(){const st=$('.te-status',root); if(!st)return; const b=curBeat(), n=curNote(), labs=T.labelsOf(D.tun);
   const nb=items().filter(T.isBeat).length, bi=items().slice(0,C.i+1).filter(T.isBeat).length;
   let mtxt=''; if(RH()){let m=1; for(let q=0;q<C.i;q++)if(items()[q].k==='bar')m++; const d=(b&&b.d)||P.dur; mtxt=`<span>Mesure <b>${m}</b></span><span><b>${T.DUR_N[d.v]}${d.dot?' pointée':''}${T.tuOf(d)?' ('+T.TU_N[T.tuOf(d)].toLowerCase()+')':''}</b></span>`;}
-  st.innerHTML=mtxt+`<span>Temps <b>${bi}</b>/${nb}</span><span>Corde <b>${esc(labs[C.s])}</b></span>${n?`<span>Note <b>${esc(n.f==='x'?'×':n.f)}</b>${n.f!=='x'?' · '+T.noteName(midiOf(C.s,n)):''}</span>`:''}${b&&b.ch?`<span>Accord <b>${esc(b.ch)}</b></span>`:''}<span style="margin-left:auto"><span class="k">R</span> silence · <span class="k">+</span><span class="k">−</span> ${RH()?'durée':'espace'} · <span class="k">${IS_MAC?'⌘':'Ctrl'}+←→</span> mesure · <span class="k">Espace</span> écouter <button class="te-help" data-keys title="Tous les raccourcis (?)">⌨ Raccourcis</button></span>`;}
+  st.innerHTML=(RH()?`<button class="te-autob" data-autobar aria-pressed="${SONG.rh.auto!==false}" title="Découpe automatique des mesures : les barres se replacent selon la signature. Désactivée, les barres restent en place."><i></i>Découpe auto</button>`:'')+mtxt+`<span>Temps <b>${bi}</b>/${nb}</span><span>Corde <b>${esc(labs[C.s])}</b></span>${n?`<span>Note <b>${esc(n.f==='x'?'×':n.f)}</b>${n.f!=='x'?' · '+T.noteName(midiOf(C.s,n)):''}</span>`:''}${b&&b.ch?`<span>Accord <b>${esc(b.ch)}</b></span>`:''}<span style="margin-left:auto"><span class="k">R</span> silence · <span class="k">+</span><span class="k">−</span> ${RH()?'durée':'espace'} · <span class="k">${IS_MAC?'⌘':'Ctrl'}+←→</span> mesure · <span class="k">Espace</span> écouter <button class="te-help" data-keys title="Tous les raccourcis (?)">⌨ Raccourcis</button></span>`;}
 
 /* ---------- construction ---------- */
 function build(){
@@ -1763,6 +1785,7 @@ function build(){
     else if(b.hasAttribute('data-dtri'))tuPop(b);
     else if(b.hasAttribute('data-rh'))rhDlg();
     else if(b.hasAttribute('data-keys'))keysDlg();
+    else if(b.hasAttribute('data-autobar'))toggleAutoBars();
     else if(ds.trk!=null){const k=+ds.trk; if(k===SONG.ti)trackDlg(); else{setTrack(k); render();}}
     else if(b.hasAttribute('data-addtrk'))addTrackPop(b);
     else if(b.hasAttribute('data-secs'))secPop(b);
@@ -1813,7 +1836,7 @@ function finish(save){
   if(O.keepOpen)return;
   root.hidden=true;
 }
-G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get song(){return SONG;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,getSel:()=>SEL,secDlg,makeBass,bassDlg,jumpMeasure,sectionList,tuPop,importFile,songFromScore,setSong,exportMidi,printTab,micToggle,get mic(){return MIC;},addTrack,setTrack:k=>{setTrack(k); render();},setView:v=>{P.view=v; render();},playToggle,get play(){return play;},setWork:w=>{P.work=Object.assign({},P.work||{},w);},get P(){return P;}}};
+G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get song(){return SONG;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,getSel:()=>SEL,toggleAutoBars,secDlg,makeBass,bassDlg,jumpMeasure,sectionList,tuPop,importFile,songFromScore,setSong,exportMidi,printTab,micToggle,get mic(){return MIC;},addTrack,setTrack:k=>{setTrack(k); render();},setView:v=>{P.view=v; render();},playToggle,get play(){return play;},setWork:w=>{P.work=Object.assign({},P.work||{},w);},get P(){return P;}}};
 })(window);
 
 </script>

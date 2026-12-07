@@ -100,6 +100,7 @@ const isTailAt=(items,i)=>i===items.length-1&&isEmpty(items[i]);
 function normBars(doc,defDur){
   if(!rhOn(doc))return;
   const it=doc.items, M=measTicks(doc.rh.sig);
+  if(doc.rh.auto===false){it.forEach(x=>{if(x.k==='beat'&&!x.d)x.d=Object.assign({},defDur||{v:8});}); return;} // découpe manuelle : les barres ne bougent pas
   for(let i=it.length-1;i>=0;i--)if(it[i].k==='bar'&&it[i].t==='|'&&!it[i].mk&&!it[i].man)it.splice(i,1);
   let acc=0;
   for(let i=0;i<it.length;i++){const x=it[i];
@@ -128,7 +129,7 @@ function rebar(doc,defDur){ // enlève les barres simples, recolle les notes li�
     if(b.ch||b.mk||b.br)continue;
     const d=ticksToDurs(ticksOf(a.d)+ticksOf(b.d)); if(!d||d.length!==1)continue;
     a.d=d[0]; b.n.forEach((n,s)=>{if(n&&a.n[s]){if(n.lg)a.n[s].lg=1; if(n.sl)a.n[s].sl=1;}}); it.splice(i+1,1); i--;}
-  normBars(doc,defDur);}
+  normBars({items:it,rh:Object.assign({},doc.rh,{auto:true})},defDur);}
 function measures(doc){
   const it=doc.items, out=[]; let cur={a:0,ticks:0,beats:0};
   for(let i=0;i<it.length;i++){const x=it[i];
