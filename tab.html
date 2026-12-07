@@ -159,7 +159,7 @@ function toAscii(doc,opt){
   const items=doc.items.slice(); while(items.length&&isEmpty(items[items.length-1]))items.pop();
   if(!items.length){const e=labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|'); if(rhOn(doc)&&!(opt&&opt.noHead))e.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90)); return e;}
   const lead=isBeat(items[0])?'-':'';
-  const rows=new Array(S).fill(lead); const ann=[], rhy=[], secs=[], tqs=[], fxr={pm:[],lr:[]}; let col=lead.length; const RH=rhOn(doc);
+  const rows=new Array(S).fill(lead); const ann=[], rhy=[], secs=[], tqs=[], lys=[], fxr={pm:[],lr:[]}; let col=lead.length; const RH=rhOn(doc);
   items.forEach((it,idx)=>{
     if(it.k==='bar'){
       if(it.mk)ann.push([col,it.mk]);
@@ -167,7 +167,8 @@ function toAscii(doc,opt){
       if(idx<items.length-1&&items[idx+1].k!=='bar'){for(let r=0;r<S;r++)rows[r]+='-'; col++;}
       return;
     }
-    const w=beatW(it), sp=RH?Math.max(1,colsOf(it.d)-w,durTok(it.d||{v:8}).length+1-w):Math.max(1,it.sp|0||1);
+    const w=beatW(it), sp=Math.max(RH?Math.max(1,colsOf(it.d)-w,durTok(it.d||{v:8}).length+1-w):Math.max(1,it.sp|0||1),it.ly?it.ly.length+1-w:0);
+    if(it.ly)lys.push([col,it.ly]);
     const lab=(it.ch||'')+(it.br||''); if(lab)ann.push([col,lab]); if(it.mk)ann.push([col,it.mk]);
     if(it.sec)secs.push([col,'['+it.sec+']']); if(it.tq)tqs.push([col,it.tq==='R'?'rasg':it.tq]);
     ['pm','lr'].forEach(k=>{if(it[k]){const R=fxr[k], L=R[R.length-1]; if(L&&L.open)L.e=col+w; else R.push({s:col,e:col+w,open:true});} else {const R=fxr[k]; if(R.length)R[R.length-1].open=false;}});
@@ -185,6 +186,7 @@ function toAscii(doc,opt){
   if(secs.length)out.unshift(line(secs,''));
   if(RH&&!(opt&&opt.noHead))out.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90));
   if(RH&&rhy.length)out.push(line(rhy,''));
+  if(lys.length){const l=line(lys,''); out.push('♪'+l.slice(1));}
   return out;
 }
 
@@ -223,6 +225,7 @@ function parseBlock(lines,blk){
   if(annLine&&isHead(annLine)){headLine=annLine; annLine=null;}
   else{if(hi>=0&&isSecLine(lines[hi])){secLine=lines[hi]; hi--;} if(hi>=0&&isHead(lines[hi]))headLine=lines[hi];}
   const ri2=blk[blk.length-1]+1, rhyLine=ri2<lines.length&&isRhyLine(lines[ri2])?lines[ri2]:null;
+  const li2=ri2+(rhyLine!=null?1:0), lyLine=li2<lines.length&&/^♪/.test(lines[li2]||'')?' '+lines[li2].slice(1):null;
   const labs=[]; let cont=[]; let pre=null;
   blk.forEach((li,k)=>{const l=lines[li], m=ROW_RE.exec(l); labs.push(m[2]); const st=m[0].length; if(k===0)pre=st; cont.push((m[4]===':'?':':'')+l.slice(st));});
   // fin de portée : un « | » final simple
@@ -289,10 +292,11 @@ function parseBlock(lines,blk){
   // PM / LR : chaque temps dont la colonne tombe dans un segment
   const near=(cc)=>{let best=null, bd=1e9; all.forEach(it=>{if(it.k!=='beat')return; const d=Math.abs(it.s-cc); if(d<bd){bd=d; best=it;}}); return bd<=4?best:null;};
   if(secLine)secLine.replace(/\[([^\]]+)\]/g,(m0,nm,p)=>{const b=near(p-pre); if(b)b.sec=nm.trim(); return m0;});
+  if(lyLine)lyLine.replace(/\S+/g,(tk,p)=>{const cc=p-pre; let best=null, bd=1e9; all.forEach(it=>{if(it.k!=='beat')return; const d=Math.abs(it.s-cc); if(d<bd){bd=d; best=it;}}); if(best&&bd<=2&&!best.ly)best.ly=tk; return tk;});
   fxLines.filter(isTqLine).forEach(l=>l.replace(/\S+/g,(tk,p)=>{const b=near(p-pre); if(b)b.tq=/^rasg/.test(tk)?'R':tk; return tk;}));
   fxLines.filter(l=>!isTqLine(l)).forEach(l=>{l.replace(/(PM|P\.M\.|LR|let ring)([-\s]*-)?/gi,(m0,lab,dash,p)=>{const k=/^l/i.test(lab)?'lr':'pm', s=p-pre, e=s+m0.replace(/\s+$/,'').length;
     all.forEach(it=>{if(it.k==='beat'&&it.s>=s-1&&it.s<e)it[k]=1;}); return m0;});});
-  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; if(it.sec)o.sec=it.sec; if(it.tq)o.tq=it.tq; return o;});
+  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; if(it.sec)o.sec=it.sec; if(it.tq)o.tq=it.tq; if(it.ly)o.ly=it.ly; return o;});
   const doc={tun,capo:0,items}; if(rh)doc.rh=rh; if(drum)doc.drum=1;
   return doc;
 }
@@ -601,6 +605,14 @@ const CSS=`
 .te-a4h b{font:800 clamp(14px,2.6vw,24px) system-ui;color:#111}.te-a4h span{font:500 clamp(9px,1.25vw,12px) system-ui;color:#555}
 .te-a4s{flex:1;overflow:hidden}.te-a4s svg{display:block;filter:invert(1) hue-rotate(180deg)}
 .te-a4f{font:500 clamp(8px,1.05vw,10px) system-ui;color:#888;text-align:right;margin-top:auto}
+.te-pvopt{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}.te-pvopt button{min-height:32px;font-size:12.5px;padding:0 10px}
+.te-cov{color:#111;font:clamp(8px,1.3vw,12.5px)/1.4 system-ui;display:flex;flex-direction:column;gap:.3em;overflow:hidden}
+.te-cov h2{font:800 1.25em system-ui;margin:1em 0 .25em;color:#c2410c;letter-spacing:.02em;text-transform:uppercase}
+.te-cov ul{margin:0;padding-left:1.2em}.te-plan{display:flex;flex-wrap:wrap;gap:.3em .5em;align-items:baseline}.te-plan span{font-weight:700;background:#ccfbf1;color:#115e59;border-radius:.4em;padding:.1em .5em}.te-plan small{font-weight:500;color:#555}.te-plan i{color:#999;font-style:normal}
+.te-cg{display:flex;gap:.6em;align-items:stretch;margin:.25em 0}.te-cgn{width:6.5em;flex:none;font-weight:800;color:#115e59;padding-top:.35em}
+.te-cgb{flex:1;display:grid;grid-template-columns:repeat(4,1fr);border-left:2px solid #222}.te-cgb span{border-right:1.5px solid #222;border-bottom:1px solid #ddd;padding:.35em .5em;font-weight:700;font-size:1.1em;position:relative;min-height:1.6em}
+.te-cgb span.rs{border-left:4px double #222}.te-cgb span.re{border-right:4px double #222}.te-cgb i{color:#999;font-style:normal;font-weight:400}.te-cgb em{position:absolute;right:.3em;top:-.1em;font:italic 700 .75em Georgia,serif;color:#6d28d9}
+.te-dg{display:flex;flex-wrap:wrap;gap:.4em}.te-dg figure{margin:0;text-align:center;width:6.2em}.te-dg figcaption{font-weight:800;font-size:1.1em}.te-dg svg{width:100%;height:auto;filter:invert(1) hue-rotate(180deg)}
 @media print{
   @page{size:A4;margin:0}
   #tabed.te-pvprint .te-hd,#tabed.te-pvprint .te-body,#tabed.te-pvprint .te-pvbar{display:none!important}
@@ -759,9 +771,12 @@ function trackDlg(){const k=SONG.ti, tr=D;
 function layoutAll(){
   const act=D, TR=SONG.tracks, el=$('.te-staff',root), W=Math.max(260,el.clientWidth-24);
   const GS=TR.map(tr=>{D=tr; const g=geom(); D=act; return g;}), g=GS[SONG.ti];
-  const SC=P.flow==='scroll', x0=g.u*4.6, avail=SC?1e9:W-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
+  const SC=P.flow==='scroll'&&!PRINT, x0=g.u*4.6, avail=SC?1e9:W-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
   const MS=TR.map(tr=>{const it=tr.items, ms=[]; let a=0; it.forEach((x,k)=>{if(x.k==='bar'){ms.push([a,k]); a=k+1;}}); if(a<it.length)ms.push([a,it.length-1]); return ms;});
-  const NM=Math.max(...MS.map(m=>m.length));
+  let NM=Math.max(...MS.map(m=>m.length));
+  const onlyTail=(tr,r)=>!r||(r[0]===r[1]&&r[1]===tr.items.length-1&&T.isEmpty(tr.items[r[1]]));
+  const dropLast=PRINT&&NM>1&&TR.every((tr,k)=>onlyTail(tr,MS[k][NM-1])); if(dropLast)NM--;
+  const secAt=m=>TR.some((tr,k)=>{const r=MS[k][m]; if(!r)return false; for(let i=r[0];i<=r[1];i++){const x=tr.items[i]; if(x.k==='beat')return !!x.sec;} return false;});
   const natP=(k,m)=>{const r=MS[k][m]; let b=0, w=0; if(!r)return [0,0]; D=TR[k]; for(let i=r[0];i<=r[1];i++){const x=TR[k].items[i], ww=itemW(x,GS[k]); if(x.k==='bar')w+=ww; else b+=ww;} D=act; return [b,w];};
   const nat=(k,m)=>{const q=natP(k,m); return q[0]+q[1];};
   const WM=[], COL=[]; const RHm=!!g.rh;
@@ -775,13 +790,15 @@ function layoutAll(){
     const tailW=Math.max(0,...bt.filter(b=>b.tail&&(b.tk>=endT||!on.length)).map(b=>b.w)); // le temps vide du curseur ne prend de la place qu'après la dernière note
     COL[m]={on,cw,endT,barW,tailW}; WM.push(Math.max(g.u*3,g.u*.3+cw.reduce((a,b)=>a+b,0)+tailW+barW));}
   const systems=[]; let cur=[], cw=0;
-  for(let m=0;m<NM;m++){const av=avail-(systems.length?0:sigW); if(cur.length&&cw+WM[m]>av){systems.push(cur); cur=[]; cw=0;} cur.push(m); cw+=WM[m];}
+  const hasB=m=>TR.some((tr,k)=>{const r=MS[k][m]; if(!r)return false; for(let i=r[0];i<=r[1];i++)if(tr.items[i].k==='beat')return true; return false;});
+  for(let m=0;m<NM;m++){const av=avail-(systems.length?0:sigW), nb=cur.filter(hasB).length; if(nb&&((PRINT&&PL.per)?nb>=PL.per:cw+WM[m]>av)||nb&&PRINT&&PL.secLine&&secAt(m)){systems.push(cur); cur=[]; cw=0;} cur.push(m); cw+=WM[m];}
   if(cur.length)systems.push(cur);
   const barEnd=[]; for(let m=0;m<NM;m++)barEnd[m]=TR.some((tr,k)=>MS[k][m]&&tr.items[MS[k][m][1]].k==='bar');
-  const out=TR.map(()=>({sys:[],pos:[]})), sysAll=[]; let y=4;
-  systems.forEach((ms,si)=>{sysAll.push(y-g.gap*.6);
-    const xs0=x0+g.u*.35+(si===0?sigW:0), tot=ms.reduce((a,m)=>a+WM[m],0), sc=Math.min(1,(avail-(si===0?sigW:0))/tot);
-    TR.forEach((tr,k)=>{const gk=GS[k], s={y,top:y+gk.top,idx:[],x0,ghost:[]}; s.bot=s.top+(tr.tun.length-1)*gk.rg; let x=xs0;
+  const out=TR.map(()=>({sys:[],pos:[]})), sysAll=[], sysSec=[]; let y=4, scPrev=1;
+  systems.forEach((ms,si)=>{sysAll.push(y-g.gap*.6); sysSec.push(secAt(ms[0]));
+    const xs0=x0+g.u*.35+(si===0?sigW:0), tot=ms.reduce((a,m)=>a+WM[m],0); let sc=Math.min(1,(avail-(si===0?sigW:0))/tot);
+    if(PRINT){const fit=(avail-(si===0?sigW:0))/tot, short=si===systems.length-1&&(PL.per?ms.filter(hasB).length<PL.per:tot<avail*.7); sc=short?Math.min(scPrev,fit):fit; if(!short)scPrev=sc;}
+    TR.forEach((tr,k)=>{const gk=GS[k], s={y,top:y+gk.top,at:y+gk.top-gk.stH,idx:[],x0,ghost:[]}; s.bot=s.top+(tr.tun.length-1)*gk.rg; let x=xs0;
       ms.forEach(m=>{const r=MS[k][m], wm=WM[m]*sc, xm=x;
         if(!(r&&tr.items[r[1]].k==='bar')&&barEnd[m])s.ghost.push(xm+wm-g.u*.47);
         if(r&&COL[m]){const c=COL[m], scl=sc, colX=[]; let cx=xm+g.u*.3*scl; c.on.forEach((o,j)=>{colX.push(cx); cx+=c.cw[j]*scl;}); const endX=cx;
@@ -796,8 +813,9 @@ function layoutAll(){
       if(!s.endBar&&s.ghost.length&&Math.abs(s.ghost[s.ghost.length-1]-(x-g.u*.47))<1){s.x1=s.ghost[s.ghost.length-1]; s.ghostEnd=true;}
       out[k].sys.push(s); y=s.bot+gk.bot+g.u*.9;});
     y+=g.gap*1.2;});
+  if(dropLast)TR.forEach((tr,k)=>{const r=MS[k][NM]; if(!r)return; const ls=out[k].sys[out[k].sys.length-1]; for(let i=r[0];i<=r[1];i++)out[k].pos[i]={x:ls?ls.x1:0,w:0,si:Math.max(0,out[k].sys.length-1)};});
   const WW=SC?Math.max(W,...out.flatMap(o=>o.sys.map(s=>s.x1+g.u*2))):W;
-  return {tr:out.map((o,k)=>({g:GS[k],sys:o.sys,pos:o.pos})),H:y,W:WW,sysAll,g};}
+  return {tr:out.map((o,k)=>({g:GS[k],sys:o.sys,pos:o.pos})),H:y,W:WW,sysAll,sysSec,g};}
 const curBeat=()=>items()[C.i];
 const curNote=()=>{const b=curBeat(); return b&&b.n[C.s];};
 
@@ -1143,6 +1161,7 @@ function songFromScore(sc){
             if(n.hasBend&&n.bendPoints&&n.bendPoints.length){const mx=Math.max(...n.bendPoints.map(q=>q.value)); const st2=Math.round(mx/2); if(st2>0)o.b=Math.min(3,st2);}}
           x.n[s]=o; if(n.isPalmMute)x.pm=1; if(n.isLetRing)x.lr=1;});
         let ch=null; try{ch=b.chord&&b.chord.name;}catch(e){} if(ch)x.ch=ch;
+        try{const ly=b.lyrics&&b.lyrics.find(Boolean); if(ly&&String(ly).trim())x.ly=String(ly).trim();}catch(e){}
         const br={1:'↑',2:'↓',3:'⋰',4:'⋰'}[b.brushType]; if(br&&x.n.filter(Boolean).length>1)x.br=br;
         if(m&&m.section&&v.beats[0]===b){const sn=String(m.section.text||m.section.marker||'').trim(); if(sn)x.sec=sn;}
         items.push(x);});
@@ -1152,14 +1171,16 @@ function songFromScore(sc){
     song.tracks.push({name:tr.name||'',named:1,tun,capo:st.capo||0,items});});
   return song;}
 /* ---------- aperçu A4 : pages, réglages, impression ---------- */
-const PV_DEF={scale:100,margin:12,diag:false,nums:true,head:true,all:true};
+const PV_DEF={scale:100,margin:12,diag:false,nums:true,head:true,all:true,per:0,secLine:false,secPage:false,cover:false,staff:false,lyr:true};
 let PVO=null;
 function pvSnapshot(o,pw){ // la tab rendue pour le papier, à largeur fixe, puis l'éditeur revient comme avant
-  const keep={flow:P.flow,zoom:P.zoom,diag:P.diag,nums:P.nums,view:P.view}; P.flow='wrap'; P.zoom=o.scale/100; P.diag=o.diag; P.nums=o.nums; if(SONG.tracks.length>1)P.view=o.all?'all':'one'; PRINT=true;
+  const keep={flow:P.flow,zoom:P.zoom,diag:P.diag,nums:P.nums,view:P.view,staff:P.staff,lyr:P.lyr}; P.flow='wrap'; P.zoom=o.scale/100; P.diag=o.diag; P.nums=o.nums; if(o.staff!=null)P.staff=o.staff; if(o.lyr!=null)P.lyr=o.lyr; if(SONG.tracks.length>1)P.view=o.all?'all':'one'; PRINT=true; PL={per:o.per||0,secLine:!!(o.secLine||o.secPage)};
   root.classList.add('te-printing'); root.style.setProperty('--te-pw',pw+'px'); render();
-  const svg=$('.te-staff svg',root).cloneNode(true), L=LAY; const br=(L.all?L.all.sysAll.slice():L.sys.map(s=>s.y)).map(v=>Math.max(0,v)); br.push(L.H);
-  PRINT=false; root.classList.remove('te-printing'); Object.assign(P,keep); render();
-  return {svg,L,W:+svg.getAttribute('width'),H:+svg.getAttribute('height'),br:[...new Set(br)].sort((a,b)=>a-b)};}
+  const svg=$('.te-staff svg',root).cloneNode(true), L=LAY; const ys=(L.all?L.all.sysAll.slice():L.sys.map(s=>s.y)).map(v=>Math.max(0,v)), sec=L.all?L.all.sysSec:L.sys.map(s=>s.sec);
+  const br=ys.map((y,i)=>({y,sec:!!sec[i]})); br.push({y:L.H,sec:false});
+  if(L.all)L.all.tr.forEach(TL=>TL.sys.forEach(s=>{if(!ys.some(v=>Math.abs(v-s.y)<TL.g.u*2))br.push({y:s.y-TL.g.u*.3,sec:false,sub:true});})); br.sort((a,b)=>a.y-b.y);
+  PRINT=false; PL={}; root.classList.remove('te-printing'); Object.assign(P,keep); render();
+  return {svg,L,W:+svg.getAttribute('width'),H:+svg.getAttribute('height'),br:br.filter((b,i)=>!i||b.y>br[i-1].y)};}
 function exportPng(){ // image de la tablature (ou de la sélection), fond blanc, pour un message
   const sel=SEL&&Object.assign({},SEL), keepSel=SEL; SEL=null; const sn=pvSnapshot({scale:100,diag:P.diag,nums:P.nums,all:P.view==='all'},1000); SEL=keepSel; render();
   const {svg,L}=sn; let x0=0, y0=0, w=sn.W, h=sn.H;
@@ -1176,25 +1197,43 @@ function exportPng(){ // image de la tablature (ou de la sélection), fond blanc
 function previewOpen(){closePop(); PVO=Object.assign({},PV_DEF,P.pv||{}); let pv=$('.te-preview',root); if(!pv){pv=document.createElement('div'); pv.className='te-preview'; root.appendChild(pv);
   pv.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; e.stopPropagation(); const d=b.dataset;
     if(d.pvx!=null)return previewClose(); if(d.pvp!=null)return previewPrint();
-    if(d.pvs)PVO.scale=clamp(PVO.scale+(+d.pvs),60,160); if(d.pvm)PVO.margin=clamp(PVO.margin+(+d.pvm),5,25);
+    if(d.pvs)PVO.scale=clamp(PVO.scale+(+d.pvs),60,160); if(d.pvm)PVO.margin=clamp(PVO.margin+(+d.pvm),5,25); if(d.pvq){const q=(PVO.per||0)+(+d.pvq); PVO.per=q<=1?(+d.pvq>0?2:0):Math.min(8,q);}
     if(d.pvt){PVO[d.pvt]=!PVO[d.pvt];} P.pv=PVO; savePrefs(); previewBuild();});}
   pv.hidden=false; previewBuild();}
 function previewClose(){const pv=$('.te-preview',root); if(pv)pv.hidden=true;}
+function coverHtml(){ // page de garde : plan, grille d'accords, diagrammes
+  const ct=chordTrack(), secs=sectionList(); let grid='', diags='';
+  if(ct){const ms=T.measures(Object.assign({},ct,{rh:SONG.rh})); const rows=[]; let prev=null, curSec=null;
+    ms.forEach((m,mi)=>{if(!m.beats)return; const cs=[]; for(let i=m.a;i<m.b;i++){const x=ct.items[i]; if(x&&x.k==='beat'&&x.ch)cs.push(x.ch);}
+      const sc=secs.find(q=>q.m===mi); if(sc||!curSec){curSec={n:sc?sc.n:'',bars:[]}; rows.push(curSec);}
+      const bx=ct.items[m.b], mk=bx&&bx.mk?T.markTxt(bx.mk):''; curSec.bars.push({c:cs.length?cs:[prev?'%':'—'],rs:!!(ct.items[m.a-1]&&/\|:/.test(ct.items[m.a-1].t||'')),re:!!(bx&&/:\|/.test(bx.t||'')),mk}); if(cs.length)prev=cs[cs.length-1];});
+    grid=rows.map(r=>`<div class="te-cg"><div class="te-cgn">${esc(r.n||'')}</div><div class="te-cgb">${r.bars.map(b=>`<span class="${b.rs?'rs ':''}${b.re?'re':''}">${b.c.map(esc).join(' <i>/</i> ')}${b.mk?`<em>${esc(b.mk)}</em>`:''}</span>`).join('')}</div></div>`).join('');
+    const names=[...new Set(ct.items.filter(x=>x.k==='beat'&&x.ch).map(x=>x.ch))];
+    if(!ct.drum)diags=names.map(n=>{const sh=withTrack(ct,()=>shapeOf(n)); return sh?`<figure><figcaption>${esc(n)}</figcaption>${diagSvg(sh)}</figure>`:'';}).join('');}
+  const plan=secs.map(q=>`<span>${esc(q.n)} <small>m. ${q.m+(SONG.tracks.some(tr=>tr.items[0]&&tr.items[0].k==='bar')?0:1)}</small></span>`).join('<i>→</i>');
+  const tr=SONG.tracks.map((x,k)=>`<li><b>${esc(trName(k))}</b> — ${x.drum?'batterie':esc((T.presetOf(x.tun)||{n:x.tun.length+' cordes'}).n+' ('+T.labelsFor(x).slice().reverse().join(' ')+')')}${x.capo?' · capo '+x.capo:''}</li>`).join('');
+  return `<div class="te-cov"><h2>Pistes</h2><ul>${tr}</ul>${plan?`<h2>Plan</h2><div class="te-plan">${plan}</div>`:''}${grid?`<h2>Grille d’accords</h2>${grid}`:''}${diags?`<h2>Accords</h2><div class="te-dg">${diags}</div>`:''}</div>`;}
 function previewBuild(){const pv=$('.te-preview',root), o=PVO; const PW=1000, m=o.margin, cwMm=210-2*m;
   const snap0=pvSnapshot(o,PW+24), {svg,W,br}=snap0, ppm=W/cwMm; // pixels de tab par millimètre de papier
-  const title=$('[data-title]',root).value.trim()||'Tablature', t0=SONG.tracks[0], labs=T.labelsFor(D).slice().reverse().join(' ');
-  const sub=[SONG.tracks.length>1?SONG.tracks.map((tr,k)=>trName(k)).join(' · '):'Accordage '+labs, D.capo?'Capo '+D.capo:'', RH()?SONG.rh.sig.join('/')+' · ♩ = '+SONG.rh.tempo:''].filter(Boolean).join('   ·   ');
-  const headMm=o.head?20:0, footMm=8, pages=[]; let y0=0;
-  while(y0<br[br.length-1]-1){const avail=(297-2*m-footMm-(pages.length?0:headMm))*ppm; let end=null; for(const b of br){if(b>y0+1&&b-y0<=avail)end=b;} if(end==null)end=br.find(b=>b>y0+1)||br[br.length-1]; pages.push([y0,end]); y0=end;}
-  if(!pages.length)pages.push([0,br[br.length-1]]);
-  const pct=x=>(x/210*100).toFixed(3)+'%';
-  const pageHtml=pages.map(([a,b],k)=>`<div class="te-a4" style="padding:${pct(m)}"><div class="te-a4in">${k===0&&o.head?`<div class="te-a4h"><b>${esc(title)}</b><span>${esc(sub)}</span></div>`:''}<div class="te-a4s" data-pg="${k}"></div><div class="te-a4f">${esc(title)} — ${k+1} / ${pages.length}</div></div></div>`).join('');
-  const tg=(k,l)=>`<button data-pvt="${k}" aria-pressed="${!!o[k]}">${l}</button>`;
-  pv.innerHTML=`<div class="te-pvbar"><b>Aperçu A4</b><span class="te-pvn">${pages.length} page${pages.length>1?'s':''}</span>
+  const title=$('[data-title]',root).value.trim()||'Tablature', labs=T.labelsFor(D).slice().reverse().join(' ');
+  const sub=[SONG.tracks.length>1?SONG.tracks.map((tr,k)=>trName(k)).join(' · '):D.drum?'Batterie':'Accordage '+labs, D.capo?'Capo '+D.capo:'', RH()?SONG.rh.sig.join('/')+' · ♩ = '+SONG.rh.tempo:''].filter(Boolean).join('   ·   ');
+  const headMm=o.head&&!o.cover?20:0, footMm=8, pages=[], end0=br[br.length-1].y; let y0=0;
+  while(y0<end0-1){const avail=(297-2*m-footMm-(pages.length?0:headMm))*ppm; let end=null;
+    for(const b of br){if(b.sub||b.y<=y0+1)continue; if(b.y-y0>avail)break; end=b.y; if(o.secPage&&b.sec&&b.y>y0+1)break;}
+    if(end==null)for(const b of br){if(b.y<=y0+1)continue; if(b.y-y0>avail)break; end=b.y;} // système plus haut qu'une page : on coupe entre deux pistes
+    if(end==null)end=(br.find(b=>b.y>y0+1)||br[br.length-1]).y; pages.push([y0,end]); y0=end;}
+  if(!pages.length)pages.push([0,end0]);
+  const NP=pages.length+(o.cover?1:0), pct=x=>(x/210*100).toFixed(3)+'%';
+  const head=`<div class="te-a4h"><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
+  const pageHtml=(o.cover?`<div class="te-a4" style="padding:${pct(m)}"><div class="te-a4in">${head}${coverHtml()}<div class="te-a4f">${esc(title)} — 1 / ${NP}</div></div></div>`:'')
+    +pages.map(([a,b],k)=>`<div class="te-a4" style="padding:${pct(m)}"><div class="te-a4in">${k===0&&o.head&&!o.cover?head:''}<div class="te-a4s" data-pg="${k}"></div><div class="te-a4f">${esc(title)} — ${k+1+(o.cover?1:0)} / ${NP}</div></div></div>`).join('');
+  const tg=(k,l,ti)=>`<button data-pvt="${k}" aria-pressed="${!!o[k]}" title="${ti||''}">${l}</button>`, hasLy=SONG.tracks.some(tr=>tr.items.some(x=>x.ly));
+  pv.innerHTML=`<div class="te-pvbar"><b>Aperçu A4</b><span class="te-pvn">${NP} page${NP>1?'s':''}</span>
       <span class="te-seg"><button class="ic" data-pvs="-10" title="Plus petit">−</button><b class="te-pvv">Taille ${o.scale} %</b><button class="ic" data-pvs="10" title="Plus grand">＋</button></span>
+      <span class="te-seg"><button class="ic" data-pvq="-1" title="Moins de mesures par ligne">−</button><b class="te-pvv">${o.per?o.per+' mesures / ligne':'Mesures : auto'}</b><button class="ic" data-pvq="1" title="Plus de mesures par ligne">＋</button></span>
       <span class="te-seg"><button class="ic" data-pvm="-2" title="Marges plus fines">−</button><b class="te-pvv">Marges ${o.margin} mm</b><button class="ic" data-pvm="2" title="Marges plus larges">＋</button></span>
-      ${tg('head','En-tête')}${tg('nums','N° de mesure')}${tg('diag','Diagrammes')}${SONG.tracks.length>1?tg('all','Toutes les pistes'):''}
-      <span style="flex:1"></span><button class="te-ok" data-pvp>🖨 Imprimer / PDF</button><button data-pvx title="Fermer (Échap)">✕</button></div>
+      <span style="flex:1"></span><button class="te-ok" data-pvp>🖨 Imprimer / PDF</button><button data-pvx title="Fermer (Échap)">✕</button>
+      <div class="te-pvopt">${tg('cover','📋 Page de garde','Plan, grille d’accords et diagrammes en première page')}${tg('head','En-tête')}${tg('secLine','Section à la ligne','Chaque section commence une nouvelle ligne')}${tg('secPage','Section → nouvelle page','Chaque section commence une nouvelle page')}${tg('staff','𝄞 Portée','Notes sur une portée au-dessus de la tab')}${hasLy?tg('lyr','Paroles'):''}${tg('nums','N° de mesure')}${tg('diag','Diagrammes')}${SONG.tracks.length>1?tg('all','Toutes les pistes'):''}</div></div>
     <div class="te-pages">${pageHtml}</div>`;
   pages.forEach(([a,b],k)=>{const s=svg.cloneNode(true); s.setAttribute('viewBox',`0 ${a} ${W} ${b-a}`); s.removeAttribute('width'); s.removeAttribute('height'); s.setAttribute('preserveAspectRatio','xMidYMin meet');
     s.style.width='100%'; s.style.height='auto'; s.style.aspectRatio=W+' / '+(b-a); pv.querySelector(`[data-pg="${k}"]`).appendChild(s);});}
@@ -1305,23 +1344,34 @@ function workPop(btn){const R0=btn.getBoundingClientRect(); const W=WK();
     else if(b.dataset.ws){W.speed=clamp(W.speed+(+b.dataset.ws),30,120); p.querySelector('[data-wv]').textContent=W.speed+' %'; p.querySelector('[data-wr]').value=W.speed; save();}});
   p.querySelector('[data-wr]').addEventListener('input',e=>{W.speed=+e.target.value; p.querySelector('[data-wv]').textContent=W.speed+' %'; save();});}
 /* ---------- mise en page de la portée ---------- */
-function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0)+(D.items.some(x=>x.sec)?1.4:0); const diagH=P.diag&&D.items.some(x=>x.ch)?3:0; return {u,fxr,cw:u*.62,rg:u*1.6,lw:u*1.9,top:u*(2.7+fxr*.62+diagH),bot:rh?u*3.4:u*1.2,gap:u*1.1,np:u*.55,rh};}
+function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0)+(D.items.some(x=>x.sec)?1.4:0); const diagH=P.diag&&D.items.some(x=>x.ch)?3:0, ly=P.lyr!==false&&D.items.some(x=>x.ly)?1.5:0, st=!!P.staff&&!D.drum, sp=u*.5, stA=sp*6.5, stH=st?stA+4*sp+sp*5:0; return {u,fxr,ly,st,sp,stA,stH,cw:u*.62,rg:u*1.6,lw:u*1.9,top:u*(2.7+fxr*.62+diagH)+stH,bot:(rh?u*3.4:u*1.2)+ly*u,gap:u*1.1,np:u*.55,rh};}
 function itemW(it,g){
   if(it.k==='bar')return {'|':g.u*.95,'||':g.u*1.15,'|:':g.u*1.5,':|':g.u*1.5,':|:':g.u*2.1}[it.t]||g.u;
   if(g.rh&&MIC)return Math.max(g.u*.9,T.ticksOf(it.d||P.dur)/T.TPQ*g.u*3.4);
   if(g.rh)return T.beatW(it)*g.cw+g.u*(.72+1.05*Math.sqrt(T.ticksOf(it.d||P.dur)/T.TPQ));
   return T.beatW(it)*g.cw+g.np*2+(Math.max(1,it.sp||1)-1)*g.u*.42;}
+let PL={}; // mise en page papier : per (mesures par ligne), secLine (section à la ligne)
 function layout(){
-  const g=geom(), el=$('.te-staff',root), SC=P.flow==='scroll', W0=Math.max(260,el.clientWidth-24), x0=g.lw+g.u*.3, avail=SC?1e9:W0-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
-  const it=items(), sys=[]; let cur={idx:[],w:0};
-  for(let i=0;i<it.length;){
-    let j=i, mw=0; while(j<it.length){mw+=itemW(it[j],g); if(it[j].k==='bar'){j++; break;} j++;}
-    const av=avail-(sys.length?0:sigW); if(cur.idx.length&&cur.w+mw>av){sys.push(cur); cur={idx:[],w:0};}
-    for(let k=i;k<j;k++){const w=itemW(it[k],g); if(cur.idx.length&&cur.w+w>avail-(sys.length?0:sigW)){sys.push(cur); cur={idx:[],w:0};} cur.idx.push(k); cur.w+=w;}
-    i=j;}
+  const g=geom(), el=$('.te-staff',root), SC=P.flow==='scroll'&&!PRINT, W0=Math.max(260,el.clientWidth-24), x0=g.lw+g.u*.3, avail=SC?1e9:W0-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
+  const it=items(), sys=[]; let cur={idx:[],w:0,nm:0};
+  const tailOnly=PRINT&&it.length>1&&isTail(it.length-1)&&it[it.length-2].k==='bar'; // la mesure vide de saisie ne s'imprime pas
+  const N=tailOnly?it.length-1:it.length, paper=PRINT&&(PL.per||PL.secLine);
+  for(let i=0;i<N;){
+    let j=i, mw=0; while(j<N){mw+=itemW(it[j],g); if(it[j].k==='bar'){j++; break;} j++;}
+    const av=avail-(sys.length?0:sigW), first=it.slice(i,j).find(T.isBeat);
+    if(paper){if(cur.nm&&((PL.per&&cur.nm>=PL.per)||(PL.secLine&&first&&first.sec)||(!PL.per&&cur.w+mw>av))){sys.push(cur); cur={idx:[],w:0,nm:0};}
+      for(let k=i;k<j;k++){cur.idx.push(k); cur.w+=itemW(it[k],g);} if(first)cur.nm++; i=j; continue;}
+    if(cur.idx.length&&cur.w+mw>av){sys.push(cur); cur={idx:[],w:0,nm:0};}
+    for(let k=i;k<j;k++){const w=itemW(it[k],g); if(cur.idx.length&&cur.w+w>avail-(sys.length?0:sigW)){sys.push(cur); cur={idx:[],w:0,nm:0};} cur.idx.push(k); cur.w+=w;}
+    cur.nm++; i=j;}
   if(cur.idx.length)sys.push(cur);
-  const pos=[]; let y=4;
-  sys.forEach((s,si)=>{s.y=y; s.top=y+g.top; s.bot=s.top+(S()-1)*g.rg; s.x0=x0; let x=x0+g.u*.35+(si===0?sigW:0)+(it[s.idx[0]].br?g.u*.5:0); s.idx.forEach(k=>{const w=itemW(it[k],g); pos[k]={x,w,si}; x+=w;}); const lk=s.idx[s.idx.length-1]; s.endBar=it[lk].k==='bar'; s.x1=s.endBar?pos[lk].x+pos[lk].w/2+(it[lk].t===':|'||it[lk].t==='||'?g.u*.34:0):x+g.u*.2; y=s.bot+g.bot+g.gap;});
+  const pos=[]; let y=4, fPrev=1;
+  sys.forEach((s,si)=>{s.y=y; s.top=y+g.top; s.at=s.top-g.stH; s.bot=s.top+(S()-1)*g.rg; s.x0=x0; const xs=x0+g.u*.35+(si===0?sigW:0)+(it[s.idx[0]].br?g.u*.5:0);
+    let f=1; if(PRINT&&!SC){const room=x0+avail-xs-g.u*.2; let fixed=0, flex=0; s.idx.forEach(k=>{const w=itemW(it[k],g); if(it[k].k==='bar')fixed+=w; else flex+=w;});
+      const fit=flex?(room-fixed)/flex:1, last=si===sys.length-1, short=last&&(PL.per?s.nm<PL.per:fixed+flex<room*.7); f=short?Math.min(fPrev,fit):fit; f=Math.max(.5,f); if(!short)fPrev=f;}
+    let x=xs; s.idx.forEach(k=>{const w=itemW(it[k],g)*(it[k].k==='bar'?1:f); pos[k]={x,w,si}; x+=w;}); const lk=s.idx[s.idx.length-1]; s.endBar=it[lk].k==='bar'; s.x1=s.endBar?pos[lk].x+pos[lk].w/2+(it[lk].t===':|'||it[lk].t==='||'?g.u*.34:0):x+g.u*.2;
+    s.sec=!!(it.slice(s.idx[0],s.idx[0]+3).find(T.isBeat)||{}).sec; y=s.bot+g.bot+g.gap;});
+  if(tailOnly){const s=sys[sys.length-1]; pos[it.length-1]={x:s.x1,w:0,si:sys.length-1};}
   const W=SC?Math.max(W0,...sys.map(s=>s.x1+g.u*2)):W0;
   LAY={g,sys,pos,H:y,W};
   return LAY;}
@@ -1345,9 +1395,9 @@ function simHidden(it){const H=new Set(); if(P.sim===false)return H;
   return H;}
 function drawFxBands(ly,{g,sys,pos,it,noteX,HID}){if(!g.fxr)return; const u=g.u;
   const hasTq=it.some(x=>x.tq);
-  if(hasTq)it.forEach((x,i)=>{if(x.k!=='beat'||!x.tq||isTail(i)||HID.has(i))return; const s=sys[pos[i].si], y=s.top-u*.62; ly.appendChild(svgEl('text',{x:noteX(i)+g.cw/2,y,'text-anchor':'middle','font-size':u*(x.tq==='R'?.5:.62),'font-weight':800,fill:x.tq==='S'||x.tq==='P'?'#f9a8d4':'#d4d4d8','font-family':'system-ui'},x.tq==='R'?'rasg.':x.tq));});
+  if(hasTq)it.forEach((x,i)=>{if(x.k!=='beat'||!x.tq||isTail(i)||HID.has(i))return; const s=sys[pos[i].si], y=s.at-u*.62; ly.appendChild(svgEl('text',{x:noteX(i)+g.cw/2,y,'text-anchor':'middle','font-size':u*(x.tq==='R'?.5:.62),'font-weight':800,fill:x.tq==='S'||x.tq==='P'?'#f9a8d4':'#d4d4d8','font-family':'system-ui'},x.tq==='R'?'rasg.':x.tq));});
   const kinds=[['lr','let ring','#86efac'],['pm','P.M.','#fda4af']].filter(([k])=>it.some(x=>x[k]));
-  kinds.forEach(([k,lab,col],ri)=>{let run=null; const flush=()=>{if(!run)return; const s=sys[run.si], y=s.top-u*(.72+(ri+(hasTq?1:0))*.62);
+  kinds.forEach(([k,lab,col],ri)=>{let run=null; const flush=()=>{if(!run)return; const s=sys[run.si], y=s.at-u*(.72+(ri+(hasTq?1:0))*.62);
       ly.appendChild(svgEl('text',{x:run.x1,y:y+u*.2,'font-size':u*.56,'font-weight':800,fill:col,'font-style':'italic'},lab));
       const xs=run.x1+u*(k==='pm'?1.5:2.3); if(run.x2>xs+u*.2){ly.appendChild(svgEl('line',{x1:xs,y1:y,x2:run.x2,y2:y,stroke:col,'stroke-width':1.3,'stroke-dasharray':'4 3'})); ly.appendChild(svgEl('line',{x1:run.x2,y1:y-u*.22,x2:run.x2,y2:y+u*.22,stroke:col,'stroke-width':1.3}));}
       run=null;};
@@ -1357,43 +1407,46 @@ function drawFxBands(ly,{g,sys,pos,it,noteX,HID}){if(!g.fxr)return; const u=g.u;
 /* ---------- rythme ---------- */
 function fracTxt(x){const n=Math.floor(x+1e-6), f=x-n, F=[[0,''],[1/8,'⅛'],[1/6,'⅙'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[5/6,'⅚'],[7/8,'⅞'],[1,'1']];
   let b=F[0]; F.forEach(q=>{if(Math.abs(q[0]-f)<Math.abs(b[0]-f))b=q;}); if(b[1]==='1')return String(n+1); return (n?String(n):'')+(b[1]||(n?'':'0'));}
-function drawRhythm(svg,{g,sys,pos,it,ry,noteX,lyBg,lyLn,lyN,lyTop,HID,opt}){ opt=opt||{tempo:true,num:true};
+function drawRhythm(svg,{g,sys,pos,it,ry,noteX,lyBg,lyLn,lyN,lyTop,HID,opt,ST}){ opt=opt||{tempo:true,num:true};
+  const A=(ly,el)=>{if(!(ST&&ST.dry))ly.appendChild(el); return el;};
   const u=g.u, sig=D.rh.sig, M=T.measTicks(sig), unit=T.TPQ*4/sig[1];
   const s0=sys[0];
   // signature (sur la portée) et tempo
   const sx=s0.x0+u*1.05, mid=(s0.top+s0.bot)/2, half=(s0.bot-s0.top)/2;
-  [[sig[0],mid-half*.42],[sig[1],mid+half*.42]].forEach(([v,y])=>lyN.appendChild(svgEl('text',{x:sx,y:y+u*.62,'text-anchor':'middle','font-size':u*1.85,'font-weight':800,fill:'#e4e4e7','font-family':'Georgia,serif'},String(v))));
-  if(opt.tempo){const tx=u*.35, ty=s0.y+u*.95; lyTop.appendChild(svgEl('ellipse',{cx:tx,cy:ty-u*.12,rx:u*.27,ry:u*.19,transform:`rotate(-20 ${tx} ${ty-u*.12})`,fill:'#9b9ba6'}));
-   lyTop.appendChild(svgEl('line',{x1:tx+u*.25,y1:ty-u*.15,x2:tx+u*.25,y2:ty-u*.95,stroke:'#9b9ba6','stroke-width':1.4}));
-   lyTop.appendChild(svgEl('text',{x:tx+u*.55,y:ty,'font-size':u*.72,'font-weight':700,fill:'#9b9ba6','font-family':'system-ui'},'= '+(D.rh.tempo||90)));}
+  if(!ST)[[sig[0],mid-half*.42],[sig[1],mid+half*.42]].forEach(([v,y])=>A(lyN,svgEl('text',{x:sx,y:y+u*.62,'text-anchor':'middle','font-size':u*1.85,'font-weight':800,fill:'#e4e4e7','font-family':'Georgia,serif'},String(v))));
+  if(opt.tempo&&!ST){const tx=u*.35, ty=s0.y+u*.95; A(lyTop,svgEl('ellipse',{cx:tx,cy:ty-u*.12,rx:u*.27,ry:u*.19,transform:`rotate(-20 ${tx} ${ty-u*.12})`,fill:'#9b9ba6'}));
+   A(lyTop,svgEl('line',{x1:tx+u*.25,y1:ty-u*.15,x2:tx+u*.25,y2:ty-u*.95,stroke:'#9b9ba6','stroke-width':1.4}));
+   A(lyTop,svgEl('text',{x:tx+u*.55,y:ty,'font-size':u*.72,'font-weight':700,fill:'#9b9ba6','font-family':'system-ui'},'= '+(D.rh.tempo||90)));}
   // numéros de mesure en début de ligne
   let mi=1; const mstart=[]; it.forEach((x,k)=>{mstart[k]=mi; if(x.k==='bar')mi++;});
-  sys.forEach((s,si)=>{if(true||si===0||!opt.num||!s.idx.length)return; const k=s.idx[0]; if(k>0&&it[k-1].k!=='bar')return; lyTop.appendChild(svgEl('text',{x:s.x0-u*.2,y:s.top-u*.85,'text-anchor':'end','font-size':u*.58,'font-weight':700,fill:'#6b6b75'},String(mstart[k])));});
+  sys.forEach((s,si)=>{if(true||si===0||!opt.num||!s.idx.length)return; const k=s.idx[0]; if(k>0&&it[k-1].k!=='bar')return; A(lyTop,svgEl('text',{x:s.x0-u*.2,y:s.top-u*.85,'text-anchor':'end','font-size':u*.58,'font-weight':700,fill:'#6b6b75'},String(mstart[k])));});
   // position de chaque temps dans sa mesure
   const off=[]; let acc=0; it.forEach((x,k)=>{if(x.k==='bar'){acc=0; return;} off[k]=acc; if(!isTail(k))acc+=T.ticksOf(x.d);});
   const G=(sig[1]===8&&sig[0]%3===0?72:sig[1]===8?24:sig[1]===2?96:48)*T.TPQ/48;
   const lv=d=>d.v>=32?3:d.v>=16?2:d.v>=8?1:0;
   const stemX=k=>noteX(k)+g.cw*.5;
-  const st=(k)=>{const s=sys[pos[k].si]; return {y0:s.bot+u*.62, y1:s.bot+u*2.15, s};};
+  const st=(k)=>{const s=sys[pos[k].si]; if(ST){const h=ST.head[k]; return {y0:h?h.lo:ST.mid(s), y1:ST.beamY[k]!=null?ST.beamY[k]:(h?h.hi-g.sp*3.3:ST.mid(s)), s};} return {y0:s.bot+u*.62, y1:s.bot+u*2.15, s};};
+  const DIR=ST?-1:1;
   const col='#c9c9d1';
   // groupes ligaturés
   let grp=[];
   const flush=()=>{if(!grp.length)return;
-    if(grp.length===1){const k=grp[0], d=it[k].d, {y1}=st(k), x=stemX(k); for(let L=0;L<lv(d);L++){const yy=y1-L*u*.36; lyLn.appendChild(svgEl('path',{d:`M${x},${yy} q${u*.42},${-u*.18} ${u*.38},${-u*.72}`,fill:'none',stroke:col,'stroke-width':1.6}));}}
+    if(ST&&ST.dry){ST.groups.push(grp.slice()); grp=[]; return;}
+    if(grp.length===1){const k=grp[0], d=it[k].d, {y1}=st(k), x=stemX(k); for(let L=0;L<lv(d);L++){const yy=y1-L*u*.36*DIR; A(lyLn,svgEl('path',{d:`M${x},${yy} q${u*.42},${-u*.18*DIR} ${u*.38},${-u*.72*DIR}`,fill:'none',stroke:col,'stroke-width':1.6}));}}
     else{const {y1}=st(grp[0]);
-      lyLn.appendChild(svgEl('rect',{x:stemX(grp[0])-.8,y:y1-u*.2,width:stemX(grp[grp.length-1])-stemX(grp[0])+1.6,height:u*.2,fill:col}));
-      for(let L=2;L<=3;L++){const yy=y1-(L-1)*u*.36;
+      A(lyLn,svgEl('rect',{x:stemX(grp[0])-.8,y:ST?y1:y1-u*.2,width:stemX(grp[grp.length-1])-stemX(grp[0])+1.6,height:u*.2,fill:col}));
+      for(let L=2;L<=3;L++){const yy=y1-(L-1)*u*.36*DIR+(ST?u*.2:0);
         grp.forEach((k,q)=>{if(lv(it[k].d)<L)return; const nx=grp[q+1], pv=grp[q-1];
-          if(nx!=null&&lv(it[nx].d)>=L)lyLn.appendChild(svgEl('rect',{x:stemX(k)-.8,y:yy-u*.2,width:stemX(nx)-stemX(k)+1.6,height:u*.2,fill:col}));
-          else if(!(pv!=null&&lv(it[pv].d)>=L)){const dir=nx!=null?1:-1; lyLn.appendChild(svgEl('rect',{x:dir>0?stemX(k):stemX(k)-u*.45,y:yy-u*.2,width:u*.45,height:u*.2,fill:col}));}});}}
+          if(nx!=null&&lv(it[nx].d)>=L)A(lyLn,svgEl('rect',{x:stemX(k)-.8,y:yy-u*.2,width:stemX(nx)-stemX(k)+1.6,height:u*.2,fill:col}));
+          else if(!(pv!=null&&lv(it[pv].d)>=L)){const dir=nx!=null?1:-1; A(lyLn,svgEl('rect',{x:dir>0?stemX(k):stemX(k)-u*.45,y:yy-u*.2,width:u*.45,height:u*.2,fill:col}));}});}}
     grp=[];};
   let key=null, tri=[], triN=0, triAcc=0, triTarget=0;
-  const flushTri=()=>{if(tri.length){const x1=stemX(tri[0]), x2=stemX(tri[tri.length-1]), {y1}=st(tri[0]), yb=y1+u*.55, num=String(triN);
+  const flushTri=()=>{if(tri.length){const x1=stemX(tri[0]), x2=stemX(tri[tri.length-1]), y1=ST?Math.min(...tri.map(k=>st(k).y1)):st(tri[0]).y1, yb=ST?y1-u*.95:y1+u*.55, num=String(triN);
       const beamed=tri.length>1&&tri.every(k=>(it[k].d||P.dur).v>=8&&it[k].n.some(Boolean));
-      const xm=(x1+x2)/2, ty=yb+u*.42;
-      if(!beamed){const a=x1-u*.6, b=x2+u*.6, gap=u*.32; [[a,xm-gap],[xm+gap,b]].forEach(([p,q])=>{if(q>p)lyLn.appendChild(svgEl('line',{x1:p,y1:yb+u*.2,x2:q,y2:yb+u*.2,stroke:'#9b9ba6','stroke-width':1.2}));});
-        [a,b].forEach(xx=>lyLn.appendChild(svgEl('line',{x1:xx,y1:yb,x2:xx,y2:yb+u*.2,stroke:'#9b9ba6','stroke-width':1.2})));}
-      lyLn.appendChild(svgEl('text',{x:xm,y:ty,'text-anchor':'middle','font-size':u*.62,'font-weight':800,'font-style':'italic',fill:'#c4b5fd'},num));}
+      const xm=(x1+x2)/2, ty=ST?yb+u*.15:yb+u*.42;
+      if(!beamed){const a=x1-u*.6, b=x2+u*.6, gap=u*.32; [[a,xm-gap],[xm+gap,b]].forEach(([p,q])=>{if(q>p)A(lyLn,svgEl('line',{x1:p,y1:yb+u*.2,x2:q,y2:yb+u*.2,stroke:'#9b9ba6','stroke-width':1.2}));});
+        [a,b].forEach(xx=>A(lyLn,svgEl('line',{x1:xx,y1:yb,x2:xx,y2:yb+u*.2,stroke:'#9b9ba6','stroke-width':1.2})));}
+      A(lyLn,svgEl('text',{x:xm,y:ty,'text-anchor':'middle','font-size':u*.62,'font-weight':800,'font-style':'italic',fill:'#c4b5fd'},num));}
     tri=[]; triN=0; triAcc=0;};
   it.forEach((x,k)=>{
     if(x.k==='bar'||isTail(k)||(HID&&HID.has(k))){flush(); flushTri(); key=null; return;}
@@ -1403,32 +1456,94 @@ function drawRhythm(svg,{g,sys,pos,it,ry,noteX,lyBg,lyLn,lyN,lyTop,HID,opt}){ op
     if(tn){if(tri.length&&(pos[tri[0]].si!==pos[k].si||tn!==triN))flushTri(); if(!tri.length){triN=tn; triAcc=0; triTarget=T.ticksOf({v:d.v});}
       tri.push(k); triStart=tri[0]; triAcc+=T.ticksOf({v:d.v,dot:d.dot})/triTarget; if(triAcc>=tn-1e-6)flushTri();}
     else flushTri();
-    if(x._fut){flush(); key=null; const xc=stemX(k), ym=(s.top+s.bot)/2; lyN.appendChild(svgEl('circle',{cx:xc,cy:s.bot+u*1.3,r:u*.12,fill:'#55555f'})); return;} // temps à venir (écoute du micro)
+    if(x._fut&&!ST){flush(); key=null; const xc=stemX(k), ym=(s.top+s.bot)/2; A(lyN,svgEl('circle',{cx:xc,cy:s.bot+u*1.3,r:u*.12,fill:'#55555f'})); return;} // temps à venir (écoute du micro)
     if(T.isEmpty(x)||!x.n.some(Boolean)){ // silence
-      flush(); key=null; let xc=stemX(k); const ym=(s.top+s.bot)/2;
+      flush(); key=null; let xc=stemX(k); const ym=ST?ST.mid(s):(s.top+s.bot)/2;
       {const a=barStart(k), e=barEnd(k), only=it.slice(a,e+1).filter((q,ii)=>T.isBeat(q)&&!isTail(a+ii)); // silence seul dans sa mesure : centré
        if(only.length===1&&only[0]===x){const nb=it[e+1]&&it[e+1].k==='bar'?e+1:-1, xe=nb>=0&&pos[nb].si===pos[k].si?pos[nb].x:pos[k].x+pos[k].w; xc=(pos[a].x+xe)/2;}}
-      if(d.v===1)lyN.appendChild(svgEl('rect',{x:xc-u*.35,y:ym-u*.8,width:u*.7,height:u*.3,fill:'#c9c9d1'}));
-      else if(d.v===2)lyN.appendChild(svgEl('rect',{x:xc-u*.35,y:ym-u*.3,width:u*.7,height:u*.3,fill:'#c9c9d1'}));
-      else if(d.v===4)lyN.appendChild(svgEl('path',{d:`M${xc-u*.12},${ym-u*.9} l${u*.3},${u*.42} l${-u*.3},${u*.34} l${u*.3},${u*.42} q${-u*.5},${-u*.2} ${-u*.15},${u*.5}`,fill:'none',stroke:'#c9c9d1','stroke-width':2.2,'stroke-linejoin':'round'}));
-      else{const n=lv(d); for(let q=0;q<n;q++){const yy=ym-u*.35+q*u*.42; lyN.appendChild(svgEl('circle',{cx:xc-u*.18,cy:yy,r:u*.13,fill:'#c9c9d1'})); lyN.appendChild(svgEl('path',{d:`M${xc-u*.2},${yy+u*.1} q${u*.3},${u*.05} ${u*.38},${-u*.18} L${xc-u*.02},${ym+u*.75}`,fill:'none',stroke:'#c9c9d1','stroke-width':1.6}));}}
-      if(d.dot)lyN.appendChild(svgEl('circle',{cx:xc+u*.38,cy:ym-u*.1,r:u*.1,fill:'#c9c9d1'}));
+      if(d.v===1)A(lyN,svgEl('rect',{x:xc-u*.35,y:ym-u*.8,width:u*.7,height:u*.3,fill:'#c9c9d1'}));
+      else if(d.v===2)A(lyN,svgEl('rect',{x:xc-u*.35,y:ym-u*.3,width:u*.7,height:u*.3,fill:'#c9c9d1'}));
+      else if(d.v===4)A(lyN,svgEl('path',{d:`M${xc-u*.12},${ym-u*.9} l${u*.3},${u*.42} l${-u*.3},${u*.34} l${u*.3},${u*.42} q${-u*.5},${-u*.2} ${-u*.15},${u*.5}`,fill:'none',stroke:'#c9c9d1','stroke-width':2.2,'stroke-linejoin':'round'}));
+      else{const n=lv(d); for(let q=0;q<n;q++){const yy=ym-u*.35+q*u*.42; A(lyN,svgEl('circle',{cx:xc-u*.18,cy:yy,r:u*.13,fill:'#c9c9d1'})); A(lyN,svgEl('path',{d:`M${xc-u*.2},${yy+u*.1} q${u*.3},${u*.05} ${u*.38},${-u*.18} L${xc-u*.02},${ym+u*.75}`,fill:'none',stroke:'#c9c9d1','stroke-width':1.6}));}}
+      if(d.dot)A(lyN,svgEl('circle',{cx:xc+u*.38,cy:ym-u*.1,r:u*.1,fill:'#c9c9d1'}));
       return;}
     // hampe
     const {y0,y1}=st(k), xs=stemX(k);
-    if(d.v>=2)lyLn.appendChild(svgEl('line',{x1:xs,y1:y0,x2:xs,y2:d.v===2?y0+(y1-y0)*.55:y1,stroke:col,'stroke-width':1.5}));
-    if(d.dot)lyLn.appendChild(svgEl('circle',{cx:xs+u*.32,cy:(d.v===2?y0+(y1-y0)*.55:y1)-u*.05,r:u*.11,fill:col}));
+    if(d.v>=2)A(lyLn,svgEl('line',{x1:xs,y1:y0,x2:xs,y2:d.v===2&&!ST?y0+(y1-y0)*.55:y1,stroke:col,'stroke-width':1.5}));
+    if(d.dot&&!ST)A(lyLn,svgEl('circle',{cx:xs+u*.32,cy:(d.v===2?y0+(y1-y0)*.55:y1)-u*.05,r:u*.11,fill:col}));
     if(d.v>=8){const kk=pos[k].si+':'+(triStart!=null?'tu'+triStart:Math.floor(off[k]/G)); if(key!==kk){flush(); key=kk;} grp.push(k);} else {flush(); key=null;}
   });
   flush(); flushTri();
   // mesures incomplètes ou trop pleines
-  T.measures(D).forEach(m=>{if(!m.beats)return; const diff=m.ticks-M; if(!diff||(m.last&&diff<0))return;
+  if(!ST)T.measures(D).forEach(m=>{if(!m.beats)return; const diff=m.ticks-M; if(!diff||(m.last&&diff<0))return;
     const kEnd=m.b<it.length?m.b:it.length-1, p=pos[kEnd], s=sys[p.si], x=m.b<it.length?p.x+p.w/2:p.x, c=diff<0?'#fdba74':'#fca5a5';
     for(let si=pos[m.a<it.length?m.a:kEnd].si;si<=p.si;si++){const ss=sys[si], xa=si===pos[m.a<it.length?m.a:kEnd].si?pos[m.a<it.length?m.a:kEnd].x:ss.x0, xb=si===p.si?x:ss.x1;
-      lyBg.appendChild(svgEl('rect',{x:xa,y:ss.top-u*.5,width:Math.max(0,xb-xa),height:ss.bot-ss.top+u,rx:6,fill:diff<0?'rgba(253,186,116,.07)':'rgba(252,165,165,.09)'}));}
+      A(lyBg,svgEl('rect',{x:xa,y:ss.top-u*.5,width:Math.max(0,xb-xa),height:ss.bot-ss.top+u,rx:6,fill:diff<0?'rgba(253,186,116,.07)':'rgba(252,165,165,.09)'}));}
     const txt=(diff<0?'manque ':'trop : ')+fracTxt(Math.abs(diff)/unit)+' temps'+(PRINT?'':(diff<0?' · compléter':' · ajuster'));
-    const te=svgEl('text',{x:x-u*.25,y:s.bot+u*2.95,'text-anchor':'end','font-size':u*.6,'font-weight':800,fill:c,class:'te-fix','data-fix':SONG.tracks.indexOf(D)+':'+m.a+':'+m.b+':'+diff},txt); lyTop.appendChild(te);});
+    const te=svgEl('text',{x:x-u*.25,y:s.bot+u*2.95,'text-anchor':'end','font-size':u*.6,'font-weight':800,fill:c,class:'te-fix','data-fix':SONG.tracks.indexOf(D)+':'+m.a+':'+m.b+':'+diff},txt); A(lyTop,te);});
 }
+
+/* ---------- portée : les notes écrites au-dessus de la tab ---------- */
+const G_CLEF='M.25 .55C-.6 .5-.62-.62.15-.76C1.12-.88 1.28.62.2 1.02C-1.15 1.36-1.35-.55-.25-1.55C.55-2.3.95-3.5.42-4.25C-.12-4.75-.62-3.7-.32-2.7L.48 2.05C.58 2.65-.15 2.95-.52 2.45';
+const F_CLEF='M-.05 0C-.25-1.15 1.45-1.3 1.55 0C1.65 1.45.35 2.55-.75 3.05';
+function clefOf(tun){const lo=Math.min(...tun); return lo<36?{k:'F',base:18,oct:12}:lo>=55?{k:'G',base:30,oct:0}:{k:'G',base:30,oct:12};} // base : position diatonique de la ligne du bas
+const SPELL_S=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]], SPELL_F=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+function useFlats(){let f=0, s=0; SONG.tracks.forEach(tr=>tr.items.forEach(x=>{if(x.ch){if(/^[A-G]b/.test(x.ch))f++; else if(/^[A-G]#/.test(x.ch))s++;}})); return f>s;}
+function drawNotation(svg,ctx){const {g,sys,pos,it,noteX,lyLn,lyN,lyTop,HID}=ctx, sp=g.sp, u=g.u, cl=clefOf(D.tun), SPELL=useFlats()?SPELL_F:SPELL_S, col='#e4e4e7', lnc='#8a8a94';
+  const stT=s=>s.at+g.stA, stB=s=>stT(s)+4*sp, mid=s=>stT(s)+2*sp;
+  const yStep=(s,step)=>stB(s)-(step-cl.base)*sp/2;
+  const stemX=k=>noteX(k)+g.cw*.5, hw=sp*.62;
+  // lignes, clé, chiffrage
+  sys.forEach((s,si)=>{for(let l=0;l<5;l++){const y=stT(s)+l*sp; lyLn.appendChild(svgEl('line',{x1:s.x0,y1:y,x2:s.x1,y2:y,stroke:lnc,'stroke-width':1}));}
+    lyLn.appendChild(svgEl('line',{x1:s.x0,y1:stT(s),x2:s.x0,y2:stB(s),stroke:lnc,'stroke-width':1.4}));
+    if(!s.endBar&&!s.ghostEnd)lyLn.appendChild(svgEl('line',{x1:s.x1,y1:stT(s),x2:s.x1,y2:stB(s),stroke:lnc,'stroke-width':1}));
+    const cx=s.x0-u*1.05;
+    if(cl.k==='G'){const gy=stB(s)-sp; lyN.appendChild(svgEl('path',{d:G_CLEF,transform:`translate(${cx},${gy}) scale(${sp})`,fill:'none',stroke:col,'stroke-width':.2/1,'vector-effect':'none','stroke-linecap':'round',style:`stroke-width:${(1.9/sp).toFixed(3)}`}));
+      lyN.appendChild(svgEl('circle',{cx:cx-.38*sp,cy:gy+2.3*sp,r:sp*.3,fill:col}));
+      if(cl.oct)lyN.appendChild(svgEl('text',{x:cx+.05*sp,y:gy+3.75*sp,'text-anchor':'middle','font-size':sp*1.2,'font-weight':700,fill:col,'font-family':'Georgia,serif'},'8'));}
+    else{const fy=stT(s)+sp; lyN.appendChild(svgEl('path',{d:F_CLEF,transform:`translate(${cx-.4*sp},${fy}) scale(${sp})`,fill:'none',stroke:col,style:`stroke-width:${(2.2/sp).toFixed(3)}`,'stroke-linecap':'round'}));
+      lyN.appendChild(svgEl('circle',{cx:cx-.42*sp,cy:fy,r:sp*.3,fill:col})); [-.5,.5].forEach(d=>lyN.appendChild(svgEl('circle',{cx:cx+1.75*sp,cy:fy+d*sp,r:sp*.17,fill:col})));
+      if(cl.oct)lyN.appendChild(svgEl('text',{x:cx+.4*sp,y:stB(s)+2.1*sp,'text-anchor':'middle','font-size':sp*1.2,'font-weight':700,fill:col,'font-family':'Georgia,serif'},'8'));}
+    if(si===0&&g.rh){const sig=D.rh.sig, sx=s.x0+u*1.05; [[sig[0],stT(s)+sp*1],[sig[1],stT(s)+sp*3]].forEach(([v,y])=>lyN.appendChild(svgEl('text',{x:sx,y:y+sp*.72,'text-anchor':'middle','font-size':sp*2.3,'font-weight':800,fill:col,'font-family':'Georgia,serif'},String(v))));}});
+  // barres
+  it.forEach((x,k)=>{if(x.k!=='bar'||HID.has(k))return; const p=pos[k], s=sys[p.si]; if(!p||!s)return; const cxb=p.x+p.w/2, y1=stT(s), y2=stB(s);
+    const thin=xx=>lyLn.appendChild(svgEl('line',{x1:xx,y1,x2:xx,y2,stroke:'#c9c9d1','stroke-width':1.3})), thick=xx=>lyLn.appendChild(svgEl('rect',{x:xx-2,y:y1,width:4,height:y2-y1,fill:'#e4e4e7'}));
+    const dots=xx=>[1.5,2.5].forEach(q=>lyLn.appendChild(svgEl('circle',{cx:xx,cy:y1+q*sp,r:sp*.2,fill:'#e4e4e7'})));
+    if(x.t==='|')thin(cxb); else if(x.t==='||'){thin(cxb-u*.14); thin(cxb+u*.14);}
+    else if(x.t==='|:'){thick(cxb-u*.3); thin(cxb); dots(cxb+u*.3);} else if(x.t===':|'){dots(cxb-u*.3); thin(cxb); thick(cxb+u*.3);}
+    else if(x.t===':|:'){dots(cxb-u*.6); thin(cxb-u*.22); thin(cxb+u*.22); dots(cxb+u*.6);}});
+  // têtes de notes
+  const head=[], heads=[]; let acc={}, lastHead={};
+  it.forEach((x,k)=>{if(x.k==='bar'){acc={}; return;} if(isTail(k)||HID.has(k)||!pos[k])return; const s=sys[pos[k].si], d=x.d||P.dur;
+    const ns=[]; x.n.forEach((n,r)=>{if(!n||n.f==='x'||typeof n.f!=='number')return; const m=midiOf(r,n)+cl.oct, pc=((m%12)+12)%12, [li,al]=SPELL[pc], oc=Math.floor((m-al)/12)-1, step=oc*7+li; ns.push({r,n,m,step,al});});
+    if(!ns.length)return; ns.sort((a,b)=>a.step-b.step);
+    let hi=1e9, lo=-1e9; ns.forEach((q,i)=>{q.y=yStep(s,q.step); q.dx=i&&ns[i-1].step===q.step-1&&!ns[i-1].dx?hw*1.9:0; hi=Math.min(hi,q.y); lo=Math.max(lo,q.y);});
+    head[k]={hi,lo}; heads.push({k,s,ns,d});});
+  // ligatures : une première passe à blanc donne les groupes, puis la hauteur commune des ligatures
+  const ST={dry:true,groups:[],head,mid,beamY:{}};
+  drawRhythm(svg,Object.assign({},ctx,{ST}));
+  const top=k=>head[k]?Math.min(head[k].hi-sp*3.3,mid(sys[pos[k].si])):null;
+  it.forEach((x,k)=>{if(head[k])ST.beamY[k]=top(k);});
+  ST.groups.forEach(gr=>{const ys=gr.map(top).filter(v=>v!=null); if(!ys.length)return; const y=Math.min(...ys); gr.forEach(k=>{ST.beamY[k]=y;});});
+  ST.dry=false; drawRhythm(svg,Object.assign({},ctx,{ST}));
+  heads.forEach(({k,s,ns,d})=>{const sx=stemX(k), hx=sx-hw*.95;
+    ns.forEach(q=>{const x0=hx+q.dx, y=q.y;
+      // lignes supplémentaires
+      const bs=cl.base; for(let st2=bs-2;st2>=q.step;st2-=2)lyLn.appendChild(svgEl('line',{x1:x0-hw*1.5,y1:yStep(s,st2),x2:x0+hw*1.5,y2:yStep(s,st2),stroke:lnc,'stroke-width':1}));
+      for(let st2=bs+10;st2<=q.step;st2+=2)lyLn.appendChild(svgEl('line',{x1:x0-hw*1.5,y1:yStep(s,st2),x2:x0+hw*1.5,y2:yStep(s,st2),stroke:lnc,'stroke-width':1}));
+      // altération (une fois par mesure)
+      const key=q.step, cur=acc[key]||0; if(q.al!==cur&&!q.n.ti){acc[key]=q.al; lyN.appendChild(svgEl('text',{x:x0-hw*1.75,y:y+sp*.42,'text-anchor':'middle','font-size':sp*1.55,fill:col,'font-family':'"Segoe UI Symbol","Noto Sans Symbols","DejaVu Sans",serif'},q.al>0?'♯':q.al<0?'♭':'♮'));}
+      else if(q.n.ti)acc[key]=q.al;
+      const open=d.v<=2;
+      if(q.n.ha)lyN.appendChild(svgEl('path',{d:`M${x0-hw},${y}L${x0},${y-sp*.55}L${x0+hw},${y}L${x0},${y+sp*.55}Z`,fill:PRINT?'#000':'#0e0e10',stroke:col,'stroke-width':1.3}));
+      else lyN.appendChild(svgEl('ellipse',{cx:x0,cy:y,rx:hw,ry:sp*.44,transform:`rotate(-20 ${x0} ${y})`,fill:open?(PRINT?'#000':'#0e0e10'):(q.n.g?'#8f8f99':col),stroke:q.n.g?'#8f8f99':col,'stroke-width':open?1.6:1}));
+      if(q.n.g){lyN.appendChild(svgEl('text',{x:x0-hw*1.6,y:y+sp*.38,'text-anchor':'middle','font-size':sp*1.3,fill:'#8f8f99'},'(')); lyN.appendChild(svgEl('text',{x:x0+hw*1.6,y:y+sp*.38,'text-anchor':'middle','font-size':sp*1.3,fill:'#8f8f99'},')'));}
+      if(d.dot){const onLine=(q.step-cl.base)%2===0; lyN.appendChild(svgEl('circle',{cx:x0+hw*1.7+(ns.some(o=>o.dx)?hw*1.9:0),cy:y-(onLine?sp*.5:0),r:sp*.16,fill:col}));}
+      // liaison de prolongation depuis la note précédente de même hauteur
+      if(q.n.ti){const pv=lastHead[q.m]; if(pv&&pv.si===pos[k].si)lyFx(svg,`M${pv.x+hw*.6},${pv.y+sp*.55} Q${(pv.x+x0)/2},${y+sp*1.4} ${x0-hw*.6},${y+sp*.55}`,lyN);}
+      lastHead[q.m]={x:x0,y,si:pos[k].si};});
+    if(d.v===1)return;});}
+function lyFx(svg,d,ly){ly.appendChild(svgEl('path',{d,fill:'none',stroke:'#d4d4d8','stroke-width':1.3,'stroke-linecap':'round'}));}
 
 /* ---------- dessin ---------- */
 function svgEl(tag,attrs,txt){const e=document.createElementNS(NS,tag); for(const k in attrs)e.setAttribute(k,attrs[k]); if(txt!=null)e.textContent=txt; return e;}
@@ -1451,7 +1566,7 @@ function render(){
       const grp={}; if(tr!==act){Object.keys(LY).forEach(n=>{grp[n]=svgEl('g',{opacity:PRINT?1:.62}); LY[n].appendChild(grp[n]);});}
       try{drawStaff(svg,TL,tr===act?LY:grp,tr===act,{tempo:k===0,num:k===0});}
       finally{D=act;}
-      {const u=g0(TL).u, nm=trName(k), lab=(nm.length>8?nm.slice(0,7)+'…':nm)+(tr.mute?' 🔇':'');
+      {const u=g0(TL).u, nm=trName(k), lab=(nm.length>(PRINT?11:8)?nm.slice(0,PRINT?10:7)+'…':nm)+(tr.mute?' 🔇':'');
        TL.sys.forEach(s=>lyTop.appendChild(svgEl('text',{x:4,y:(s.top+s.bot)/2+u*.22,'font-size':u*.62,'font-weight':800,fill:tr===act?'#fb923c':'#9b9ba6','font-family':'system-ui'},lab)));}
       L.sysAll.forEach((y,j)=>{if(j)lyLn.appendChild(svgEl('line',{x1:0,y1:y,x2:L.W,y2:y,stroke:'#26262b','stroke-width':1}));});});
     LAY=Object.assign({},L.tr[SONG.ti],{H:L.H,W:L.W,all:L});}
@@ -1475,11 +1590,12 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
     (s.ghost||[]).forEach(xx=>lyLn.appendChild(svgEl('line',{x1:xx,y1:s.top,x2:xx,y2:s.bot,stroke:'#c9c9d1','stroke-width':1.5,opacity:.55})));
   });
   const numOn=opt.num&&P.nums!==false; const mNum=[]; {let mm=1; it.forEach((x,k)=>{if(x.k==='bar'){if(k===0){mNum[k]=0; return;} mNum[k]=mm; mm++;}});}
-  if(numOn&&sys[0]&&it.length>1&&it[0].k!=='bar'&&!(T.isBeat(it[0])&&isTail(0)))lyTop.appendChild(svgEl('text',{x:sys[0].x0+g.u*.18,y:sys[0].top-g.u*.58,'font-size':g.u*.5,'font-weight':700,fill:'#6b6b75','font-family':'system-ui'},'1'));
+  if(numOn&&sys[0]&&it.length>1&&it[0].k!=='bar'&&!(T.isBeat(it[0])&&isTail(0)))lyTop.appendChild(svgEl('text',{x:sys[0].x0+g.u*.18,y:sys[0].at-g.u*.58,'font-size':g.u*.5,'font-weight':700,fill:'#6b6b75','font-family':'system-ui'},'1'));
   const HID=simHidden(it);
   HID.forEach(key=>{if(typeof key!=='string')return; const [x,y]=key.slice(1).split(':').map(Number); const ks=[]; for(let k=x;k<=y;k++)ks.push(k); const s=sys[pos[x].si], xa=pos[x].x, xb=pos[y].x+pos[y].w, ym=(s.top+s.bot)/2;
     lyN.appendChild(svgEl('text',{x:(xa+xb)/2,y:ym+g.u*.7,'text-anchor':'middle','font-size':g.u*2,'font-weight':800,fill:'#c9c9d1','font-family':'Georgia,serif'},'%'));});
   if(g.rh){drawRhythm(svg,{g,sys,pos,it,ry,noteX,lyBg,lyLn,lyN,lyTop,HID,opt});}
+  if(g.st)drawNotation(svg,{g,sys,pos,it,ry,noteX,lyBg,lyLn,lyN,lyTop,HID,opt});
   // sélection
   if(active&&SEL){sys.forEach(s=>{const ks=s.idx.filter(k=>k>=SEL.a&&k<=SEL.b); if(!ks.length)return; const x1=pos[ks[0]].x+2, x2=pos[ks[ks.length-1]].x+pos[ks[ks.length-1]].w-2;
     lyBg.appendChild(svgEl('rect',{x:x1,y:ry(s,SEL.r1)-g.rg*.45,width:x2-x1,height:(SEL.r2-SEL.r1)*g.rg+g.rg*.9,rx:8,fill:'rgba(251,146,60,.13)',stroke:'#fb923c','stroke-width':1.6,'stroke-dasharray':'6 4'}));});}
@@ -1489,7 +1605,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
   drawFxBands(lyTop,{g,sys,pos,it,noteX,HID});
   it.forEach((x,k)=>{const p=pos[k], s=sys[p.si];
     if(HID.has(k))return;
-    if(x.k==='bar'){drawBar(lyLn,x,p,s,g); if(numOn&&k<it.length-1&&!(k===it.length-2&&isTail(it.length-1)&&!RH()))lyTop.appendChild(svgEl('text',{x:p.x+p.w/2+g.u*.18,y:s.top-g.u*.58,'font-size':g.u*.5,'font-weight':700,fill:'#6b6b75','font-family':'system-ui'},String(mNum[k]+1))); if(x.mk)lyTop.appendChild(svgEl('text',{x:p.x+p.w/2,y:s.top-g.u*1.05-g.fxr*g.u*.62,'text-anchor':'middle','font-size':g.u*.82,'font-style':'italic','font-weight':700,fill:'#c4b5fd','font-family':'Georgia,serif'},x.mk.split(' ').map(T.markTxt).join(' ')));return;}
+    if(x.k==='bar'){drawBar(lyLn,x,p,s,g); if(numOn&&k<it.length-1&&!(k===it.length-2&&isTail(it.length-1)&&!RH()))lyTop.appendChild(svgEl('text',{x:p.x+p.w/2+g.u*.18,y:s.at-g.u*.58,'font-size':g.u*.5,'font-weight':700,fill:'#6b6b75','font-family':'system-ui'},String(mNum[k]+1))); if(x.mk)lyTop.appendChild(svgEl('text',{x:p.x+p.w/2,y:s.at-g.u*1.05-g.fxr*g.u*.62,'text-anchor':'middle','font-size':g.u*.82,'font-style':'italic','font-weight':700,fill:'#c4b5fd','font-family':'Georgia,serif'},x.mk.split(' ').map(T.markTxt).join(' ')));return;}
     const xl=noteX(k);
     if(D.drum){x.n.forEach((n,r)=>{if(!n)return; const y=ry(s,r), m=D.tun[r], cym=T.DRUM_CYM.has(m), xc=xl+g.cw/2, rr=g.u*.34*(n.ac?1.2:1), col=n.g?'#8f8f99':cym?'#bae6fd':'#f4f4f6';
         lyN.appendChild(svgEl('rect',{x:xc-rr-2,y:y-rr-2,width:rr*2+4,height:rr*2+4,rx:3,fill:PRINT?'#000':'#0e0e10'}));
@@ -1520,7 +1636,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
         else{const up=lc!=='\\'; lyFx.appendChild(svgEl('line',{x1:xr+g.u*.05,y1:y+(up?g.u*.32:-g.u*.32),x2:xe-g.u*.05,y2:y+(up?-g.u*.32:g.u*.32),stroke:'#7dd3fc','stroke-width':1.8,'stroke-linecap':'round'}));}}
     });
     // accord, brush, repère au-dessus
-    let yt=s.top-g.u*1.05-g.fxr*g.u*.62;
+    let yt=s.at-g.u*1.05-g.fxr*g.u*.62;
     if(x.sec){const w=g.u*(.9+x.sec.length*.5), ys=yt-(x.ch||x.br||guessOf(x)?g.u*1.05:0)-g.u*.25-(P.diag&&x.ch?g.u*2.9:0); lyTop.appendChild(svgEl('rect',{x:xl-g.u*.2,y:ys-g.u*.78,width:w,height:g.u*1.02,rx:4,fill:'#2dd4bf',opacity:.18,stroke:'#2dd4bf','stroke-width':1}));
       lyTop.appendChild(svgEl('text',{x:xl-g.u*.2+w/2,y:ys,'text-anchor':'middle','font-size':g.u*.68,'font-weight':800,fill:'#5eead4','font-family':'system-ui'},x.sec));}
     if(x.ch&&P.diag)drawDiag(lyTop,x.ch,xl,yt-g.u*1.25,g);
@@ -1531,6 +1647,12 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
       let d=`M${xb},${x.br==='↑'?yb:ya}`; const steps=Math.max(2,Math.round((yb-ya)/(g.u*.6))), dy=(yb-ya)/steps*(x.br==='↑'?-1:1); for(let q=0;q<steps;q++)d+=` q${q%2?g.u*.22:-g.u*.22},${dy/2} 0,${dy}`;
       lyFx.appendChild(svgEl('path',{d,fill:'none',stroke:'#fdba74','stroke-width':1.4,'marker-end':'url(#te-ab)'}));}}
   });
+  // paroles : une syllabe sous chaque note, trait d'union centré entre deux syllabes d'un mot
+  if(g.ly){const yl=s=>s.bot+(g.rh?g.u*3.95:g.u*1.75); let prev=null;
+    it.forEach((x,k)=>{if(x.k!=='beat'||!x.ly||HID.has(k))return; const p=pos[k], s=sys[p.si], xc=noteX(k)+g.cw/2, hy=/-$/.test(x.ly), txt=hy?x.ly.slice(0,-1):x.ly;
+      lyTop.appendChild(svgEl('text',{x:xc,y:yl(s),'text-anchor':'middle','font-size':g.u*.8,'font-weight':500,fill:'#e4e4e7','font-family':'Georgia,"Times New Roman",serif'},txt));
+      if(prev&&prev.hy&&prev.si===p.si)lyTop.appendChild(svgEl('text',{x:(prev.x+xc)/2,y:yl(s),'text-anchor':'middle','font-size':g.u*.8,fill:'#9b9ba6'},'-'));
+      prev={x:xc,hy,si:p.si};});}
   // curseur : tout le temps en largeur, quelle que soit la note
   if(active&&!SEL&&!PRINT){const s=sys[pos[C.i].si], b=beatBand(C.i), y=ry(s,C.s);
     lyCur.appendChild(svgEl('rect',{x:b.x,y:y-g.rg*.42,width:b.w,height:g.rg*.84,rx:7,fill:'rgba(251,146,60,.16)',stroke:'#fb923c','stroke-width':2}));
@@ -1563,7 +1685,7 @@ function hit(cx,cy,pick){
   let s=sys.find(q=>y>=q.y&&y<q.bot+g.bot+g.gap/2); if(!s)s=y<sys[0].y?sys[0]:sys[sys.length-1];
   if(LAY.all){let bd=1e9; sys.forEach(q=>{const d=Math.abs(y-(q.top+q.bot)/2); if(d<bd){bd=d; s=q;}});}
   const si=sys.indexOf(s); let k=s.idx.length?s.idx[0]:items().length-1; for(const q of s.idx){if(x>=pos[q].x)k=q;}
-  const zone=y<s.top-g.rg*.55?'top':'staff';
+  const zone=y<(s.at!=null?s.at:s.top)-g.rg*.2||(!g.st&&y<s.top-g.rg*.55)?'top':'staff';
   return {i:k,s:clamp(Math.round((y-s.top)/g.rg),0,S()-1),zone,si};}
 
 /* ---------- interactions sur la portée ---------- */
@@ -1704,6 +1826,25 @@ function secDlg(){const b=curBeat(); if(!b)return;
   d.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t)return; e.stopPropagation();
     if(t.dataset.sp)ok(t.dataset.sp); else if(t.hasAttribute('data-sok'))ok(inp.value.trim()); else if(t.hasAttribute('data-sdel'))ok(''); else if(t.hasAttribute('data-x'))closeDlg();});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); ok(inp.value.trim());}});}
+const lyBeat=(it,i)=>T.isBeat(it[i])&&!isTail(i)&&it[i].n.some(n=>n&&!n.ti); // une syllabe par note attaquée
+function lyricsText(){const it=items(); const toks=[]; let started=false, pend=0;
+  it.forEach((x,i)=>{if(!lyBeat(it,i))return; if(x.ly){if(started)for(let q=0;q<pend;q++)toks.push('_'); pend=0; started=true; toks.push(x.ly);} else if(started)pend++;});
+  let s=''; toks.forEach(tk=>{s+=s&&!/-$/.test(s)?' '+tk:tk;}); return s;}
+function lyricsDlg(){const it=items(), hasCur=it.slice(0,C.i).some((x,i)=>lyBeat(it,i));
+  const d=dlg(`<h3>Paroles · ${esc(trName(SONG.ti))} <button class="ic" data-x>✕</button></h3>
+    <p style="margin:0;color:var(--mu);font-size:12.5px">Une syllabe va sous chaque note jouée. Coupe les mots avec un tiret (<b>chan-son</b>), tape <b>_</b> pour passer une note.</p>
+    <textarea data-lt rows="7" style="width:100%;font:15px/1.5 Georgia,serif" placeholder="Il é-tait un pe-tit na-vi-re…">${esc(lyricsText())}</textarea>
+    <div class="te-seg" role="group"><button data-lf="0" aria-pressed="${!hasCur}">Depuis le début</button><button data-lf="1" aria-pressed="${hasCur}">Depuis le curseur</button></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button data-lclr style="color:#fca5a5">Effacer les paroles</button><span style="flex:1"></span><button class="te-ok" data-lok>Placer</button></div>`);
+  let from=hasCur?1:0; const ta=d.querySelector('[data-lt]'); setTimeout(()=>ta.focus(),30);
+  d.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; e.stopPropagation();
+    if(b.dataset.lf!=null){from=+b.dataset.lf; d.querySelectorAll('[data-lf]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+    else if(b.hasAttribute('data-x'))closeDlg();
+    else if(b.hasAttribute('data-lclr')){snap('Paroles'); items().forEach(x=>{delete x.ly;}); closeDlg(); render(); toast('Paroles effacées');}
+    else if(b.hasAttribute('data-lok')){const syl=[]; ta.value.trim().split(/\s+/).filter(Boolean).forEach(w=>{if(w==='_')return syl.push(null); const parts=w.split('-'); parts.forEach((q,k)=>{if(q==='_'){syl.push(null); return;} if(q||k<parts.length-1)syl.push(q+(k<parts.length-1?'-':''));});});
+      snap('Paroles'); const it2=items(), i0=from?C.i:0; it2.forEach((x,i)=>{if(i>=i0&&x.ly)delete x.ly;}); let q=0, last=-1;
+      for(let i=i0;i<it2.length&&q<syl.length;i++){if(!lyBeat(it2,i))continue; const sy=syl[q++]; if(sy)it2[i].ly=sy; last=i;}
+      if(P.lyr===false){P.lyr=true; savePrefs();} closeDlg(); render(); toast(q<syl.length?'Plus de syllabes que de notes : '+(syl.length-q)+' en trop':'Paroles placées',2600);}});}
 function sectionList(){ // sections de toutes les pistes, par numéro de mesure
   const out=[]; SONG.tracks.forEach(tr=>{let m=0; tr.items.forEach(x=>{if(x.k==='bar')m++; else if(x.sec&&!out.some(o=>o.m===m&&o.n===x.sec))out.push({m,n:x.sec});});});
   return out.sort((a,b)=>a.m-b.m);}
@@ -1736,9 +1877,9 @@ function autoFill(){ // en sortant d'une mesure incomplète, on la complète par
   const ms2=T.measures(D); LASTM={tr:key,m:ms2.findIndex(m=>C.i>=m.a&&C.i<=m.b)};}
 function viewPop(btn){const R0=btn.getBoundingClientRect();
   const tg=(k,l,on,ti)=>`<button data-vo="${k}" aria-pressed="${on}" title="${ti||''}">${l}</button>`;
-  const p=popAt(`<div class="te-lab">Affichage</div><div class="te-grid" style="grid-template-columns:1fr">${tg('diag','▦ Diagrammes d’accords',!!P.diag,'Au-dessus des noms d’accords')}${tg('nums','# Numéros de mesure',P.nums!==false)}${tg('sim','% Mesures identiques en « % »',P.sim!==false)}</div>`,R0.left+R0.width/2,R0.bottom+4);
-  p.addEventListener('click',e=>{const b=e.target.closest('[data-vo]'); if(!b)return; e.stopPropagation(); const k=b.dataset.vo;
-    if(k==='diag')P.diag=!P.diag; else P[k]=P[k]===false?true:false; b.setAttribute('aria-pressed',k==='diag'?!!P.diag:P[k]!==false); savePrefs(); render();});}
+  const p=popAt(`<div class="te-lab">Affichage</div><div class="te-grid" style="grid-template-columns:1fr">${tg('diag','▦ Diagrammes d’accords',!!P.diag,'Au-dessus des noms d’accords')}${tg('nums','# Numéros de mesure',P.nums!==false)}${tg('sim','% Mesures identiques en « % »',P.sim!==false)}${tg('lyr','♪ Paroles sous la tab',P.lyr!==false)}${tg('staff','𝄞 Portée (notes)',!!P.staff,'Les notes sur une portée au-dessus de la tab')}</div><div class="te-grid" style="grid-template-columns:1fr"><button data-lyrdlg>✎ Écrire les paroles…</button></div>`,R0.left+R0.width/2,R0.bottom+4);
+  p.addEventListener('click',e=>{if(e.target.closest('[data-lyrdlg]')){closePop(); return lyricsDlg();} const b=e.target.closest('[data-vo]'); if(!b)return; e.stopPropagation(); const k=b.dataset.vo;
+    if(k==='diag'||k==='staff')P[k]=!P[k]; else P[k]=P[k]===false?true:false; b.setAttribute('aria-pressed',k==='diag'||k==='staff'?!!P[k]:P[k]!==false); savePrefs(); render();});}
 function playMode(on){P.pm=!!on; root.classList.toggle('te-pmode',!!on); closePop(); render(); if(on)toast('Mode jouer : Espace pour écouter, Échap pour revenir',2600);}
 const TOUR=[
   ['.te-staff','Écrire','Clique une case et tape le numéro de case. <b>Appui long</b> sur une note (ou au-dessus d’un temps) : effets, accord, section, technique.'],
@@ -1855,7 +1996,7 @@ function beatPop(){const b=curBeat(); const [x,y]=cellXY();
   const gl=(g,sz)=>`<b style="font:800 ${sz||17}px Georgia,'Times New Roman',serif;line-height:1">${g}</b>`;
   const gs=guessOf(b);
   const p=popAt(`<div class="te-lab">Ce temps</div>
-    <div class="te-fx">${tile('data-a="chord"',b.ch?gl(esc(b.ch),b.ch.length>4?11:14):BI.chord,b.ch?'Accord':'Accord…','#fb923c',null,'Choisir ou changer l’accord (A)')}${!b.ch&&gs?tile('data-a="guess"',gl(esc(gs)+'?',gs.length>4?11:14),'Nommer','#fb923c',null,'Nom deviné d’après les notes'):''}${tile('data-a="sec"',BI.sec,b.sec?esc(b.sec):'Section','#2dd4bf',!!b.sec,'Intro, Couplet, Refrain…')}${tile('data-a="rep"',gl('%'),'Recopier','#c9c9d1',null,'Recopier la mesure précédente (%)')}${tile('data-a="ins"',BI.ins,'Insérer','#7dd3fc',null,'Insérer un temps avant')}${tile('data-a="bar"',BI.bar,'Barre','#c9c9d1',null,'Barre de mesure après ce temps')}${tile('data-a="del"',BI.del,'Supprimer','#fca5a5',null,'Supprimer ce temps')}</div>
+    <div class="te-fx">${tile('data-a="chord"',b.ch?gl(esc(b.ch),b.ch.length>4?11:14):BI.chord,b.ch?'Accord':'Accord…','#fb923c',null,'Choisir ou changer l’accord (A)')}${!b.ch&&gs?tile('data-a="guess"',gl(esc(gs)+'?',gs.length>4?11:14),'Nommer','#fb923c',null,'Nom deviné d’après les notes'):''}${tile('data-a="sec"',BI.sec,b.sec?esc(b.sec):'Section','#2dd4bf',!!b.sec,'Intro, Couplet, Refrain…')}${tile('data-a="lyr"',gl('♪',17),b.ly?esc(b.ly):'Paroles','#e4e4e7',!!b.ly,'Paroles sous les notes')}${tile('data-a="rep"',gl('%'),'Recopier','#c9c9d1',null,'Recopier la mesure précédente (%)')}${tile('data-a="ins"',BI.ins,'Insérer','#7dd3fc',null,'Insérer un temps avant')}${tile('data-a="bar"',BI.bar,'Barre','#c9c9d1',null,'Barre de mesure après ce temps')}${tile('data-a="del"',BI.del,'Supprimer','#fca5a5',null,'Supprimer ce temps')}</div>
     ${b.ch?`<div class="te-lab">Jeu de l’accord ${esc(b.ch)}</div><div class="te-fx">${[['','▮','Plaqué'],['↓','↓','Brush bas'],['↑','↑','Brush haut'],['⋰','⋰','Arpège']].map(([v,g,l])=>tile(`data-br="${v}"`,gl(g,18),l,'#fdba74',(b.br||'')===v,l+({'↓':' (Ctrl+D)','↑':' (Ctrl+U)','⋰':' (Ctrl+Maj+D)'}[v]||''))).join('')}</div>`:''}
     <div class="te-lab">Jeu</div>
     <div class="te-fx">${tile('data-a="pm"',BI.pm,'Étouffé P.M.','#fda4af',b.pm,'Palm mute (P)')}${tile('data-a="lr"',BI.lr,'Laisser sonner','#86efac',b.lr,'Let ring (I)')}${[['⊓','⊓','Médiator ↓','Coup de médiator vers le bas'],['V','V','Médiator ↑','Coup de médiator vers le haut'],['S','S','Slap','Slap (pouce)'],['P','P','Pop','Pop (corde tirée)'],['R','rasg','Rasgueado','Rasgueado']].map(([v,g,l,ti])=>tile(`data-tq="${v}"`,gl(g,v==='R'?13:18),l,'#f9a8d4',b.tq===v,ti)).join('')}</div>
@@ -1867,6 +2008,7 @@ function beatPop(){const b=curBeat(); const [x,y]=cellXY();
     if(t.dataset.a==='guess'){snap(); bb.ch=guessOf(bb); closePop(); render(); return;}
     if(t.dataset.a==='rep'){closePop(); repeatMeasure(); return;}
     if(t.dataset.a==='sec'){closePop(); secDlg(); return;}
+    if(t.dataset.a==='lyr'){closePop(); lyricsDlg(); return;}
     if(t.dataset.tq){snap(); bb.tq=bb.tq===t.dataset.tq?undefined:t.dataset.tq; if(!bb.tq)delete bb.tq; render(); beatPop(); return;}
     if(t.dataset.a==='chord'){closePop(); chordDlg();} else if(t.dataset.a==='ins'){closePop(); insBeat();} else if(t.dataset.a==='bar'){closePop(); insBar('|');} else if(t.dataset.a==='del'){closePop(); delBeat();}
     else if(t.dataset.br!=null){snap(); if(t.dataset.br)bb.br=t.dataset.br; else delete bb.br; render(); beatPop();}
@@ -2158,7 +2300,7 @@ G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get song(){return
 </script>
 <script>
 /* morceau de démonstration de l'éditeur de tablature (généré par demo/gen-demo.js) */
-(window.TabEditorDemo={title:"Rue des Trois Étangs (démo)",text:"4/4 ♩=96\n[Piste: Rythmique]\n     [Intro]                                                                  [Couplet]                                                                                                                                        [Refrain]                                                                       [Pont]                                                                    [Solo]                                                                   [Outro]\n     Am                F                 C                 G               x2 A5 §              F5                C5                G5                A5                F5                C5                G5      E5         F↓ ⊕ ↓ ↑ ↑ ↓ ↓    G↓  ↓ ↑ ↑ ↓ ↓     Am  ↓  ↑  ↓  ↓         ↓       G↓           Dm                Am                E 1.               E 2.               Am                F                 C                 G       E↓      D.S.al⊕ Am↑ ⊕                 Fine\n                                                                              PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-----                                                                                                                                                                              PM                PM                PM\n     LR-------------------------------------------------------------------                                                                                                                                                                                                      LR                             LR-----------------------------------                                                                                                              LR------------------------\n                                                                              ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V                              V                 V         rasg\ne||:-------0-------0-|-------1-------1-|-------0-------0-|-------3-------3-:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------||-1---1-1-1-1-1---|-3---3-3-3-3-3---|-0---0--0--0--0-------|-0-------3-------|||:-1-------_1------|-0-----------0---|-0---------------:|-0---------------||-0-----0-0---0---|-1-----1-1---1---|-0-----0-0---0---|-3-------0-------||-0-------_0------|-<12>-------------||\nB||:-----1---1---1---|-----1---1---1---|-----1---1---1---|-----0---0---0---:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------||-1---1-1-1-1-1---|-0---0-0-0-0-0---|-1---1--1--1--1-------|-1-------0-------|||:-3-------_3------|-1-------1-------|-0---------------:|-0---------------||-1-----1-1---1---|-1-----1-1---1---|-1-----1-1---1---|-0-------0-------||-1-------_1------|-<12>-------------||\nG||:---2-------2-----|---2-------2-----|---0-------0-----|---0-------0-----:|-----------------|-----------------|-5-5-x-5-5-x-5-5-|-----------------|-----------------|-----------------|-5-5-x-5-5-x-5-5-|-----------------||-2---2-2-2-2-2---|-0---0-0-0-0-0---|-2---2--2--2--2-------|-2-------0-------|||:-2-------_2------|-2-------2-------|-1---------------:|-1---------------||-2-----2-2---2---|-2-----2-2---2---|-0-----0-0---0---|-0-------1-------||-2-------_2------|-<12>-------------||\nD||:-----------------|-3---------------|-----------------|-----------------:|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-5-5-x-5-5-x-5-5-|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-5-5-5-5-2-------||-3---3-3-3-3-3---|-0---0-0-0-0-0---|-2---2--2--2--2-------|-2-------0-------|||:-0-------_0------|-2-----------2---|-2---------------:|-2-------2~--_2--||-2-----2-2---2---|-3-----3-3---3---|-2-----2-2---2---|-0-------2-------||-2-------_2------|------<7>---------||\nA||:-0---------------|-----------------|-3---------------|-----------------:|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-3-3-x-3-3-x-3-3-|-5-5-5-5-2-------||-3---3-3-3-3-3---|-2---2-2-2-2-2---|-0---0--0--0--0-------|-0-------2-------|||:-----------------|-0-------0-------|-2---------------:|-2---------------||-0-----0-0---0---|-3-----3-3---3---|-3-----3-3---3---|-2-------2-------||-0-------_0------|------<7>---------||\nE||:-----------------|-----------------|-----------------|-3---------------:|-5-5-x-5-5-x-5-5-|-1-1-x-1-1-x-1-1-|-----------------|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-1-1-x-1-1-x-1-1-|-----------------|-3-3-3-3-0-------||-1---1-1-1-1-1---|-3---3-3-3-3-3---|----------------------|---------3-------|||:-----------------|-----------------|-0---------------:|-0-------0---_0--||-----------------|-1-----1-1---1---|-----------------|-3-------0-------||-----------------|----------0-------||\n     E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E    E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E Q   Q      Q   E E E E Q     Q   E E E E Q     Q   E3 E3 E3 H         H       H            H       H         H       Q   Q     W                  H       Q   Q      Q   E E Q   Q     Q   E E Q   Q     Q   E E Q   Q     H       H          H       H         Q    Q   H\n\n[Piste: Solo]\n     [Intro]                                                                                              [Couplet]                                                                                                                                          [Refrain]                                                                                [Pont]                                                                                                              [Solo]                                                                                                                [Outro]\n                                                                                                                                                                                                                                                                                                                                                                                                                                    1.                 2.\n     LR-------------                                                                           LR                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    LR-----------------------------\ne||:-<12>------------|-----------------|-t12p8p5h8-t12p8p5h8-t15p10p7h10-t15p10p7h10-|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|------------------|-----------------||---------5h8-5~--|----------------------------|-8b11-_8--10p8------|-----------------|||:-5--7--8--7--5--------------------5~------|-5--7--8--10-8--7--5--------------|-----------------:|-----------------||-17b19-17-17p15-13p12--------------|---------------------------------|--------------------------|-12b14-_12-<12>----||-<12>------------|-5~--------------||\nB||:-<12>------------|-----------------|---------------------------------------------|-3b5-3~----------:|-----------------|-----------------|---------(5)-5---|-8~--8/10-10~-----|-----------------|-----------------|------------------|-----------------||-6b8-8~----------|-8b9-6p-5-------------------|---------------10p8-|-10~-------------|||:----------------6--8--10-8--6--5----------|----------------------6b7-5-------|-----------------:|-----------------||----------------------15b18~-13/15-|----------13-15-13p12------------|-------------x-x-(12)-13~-|-------------------||---------<12>----|-----------------||\nG||:---------<7>-----|-----------------|---------------------------------------------|---------0-------:|-----------------|-----------------|-----5/7---------|------------------|-----------------|-----------------|-----9h10-9p7-----|-----------------||-----------------|-----------7p-5-----7b9~----|--------------------|-------9\\7~------|||:------------------------------------------|----------------------------------|-9~--------------:|-9b11----7~------||-----------------------------------|-14-12h14-------------14-14~-----|-12/14-14b16--------------|-------------------||-----------------|-----------------||\nD||:-------------<5>-|-----------------|---------------------------------------------|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|--------------(7)-|-9---7/--9-------||-----------------|-----------------7----------|--------------------|-----------------|||:------------------------------------------|----------------------------------|-----------------:|-----------------||-----------------------------------|---------------------------------|--------------------------|-------------------||-----------------|-----------------||\nA||:-----------------|-----------------|---------------------------------------------|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|------------------|-----------------||-----------------|----------------------------|--------------------|-----------------|||:------------------------------------------|----------------------------------|-----------------:|-----------------||-----------------------------------|---------------------------------|--------------------------|-------------------||-----------------|-----------------||\nE||:-----------------|-----------------|---------------------------------------------|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|------------------|-----------------||-----------------|----------------------------|--------------------|-----------------|||:------------------------------------------|----------------------------------|-----------------:|-----------------||-----------------------------------|---------------------------------|--------------------------|-------------------||-----------------|-----------------||\n     H       Q   Q     W                 S   S S S S   S S S S   S  S S  S   S  S S    Q   Q   H          W                 W                 Q   E E Q   Q     Q   E E  H         W                 W                 Q   E E  E E Q     Q   Q   H          Q   Q   E E Q     E3  E3 E3 E3 E3 E3 H         Q    Q   E  E E  E   Q.    E H            S5 S5 S5 S5 S5 S6 S6 S6 S6 S6 S6 H         S7 S7 S7 S7 S7 S7 S7 Q   H         W                  H       H          E     E  S  S  S  S  Q      E  E    S  S  S  S  S  S  S  S  H         E  E  E     E E E    Q     Q.    E   H          H       H         W\n\n[Piste: Basse]\n     [Intro]                                                                  [Couplet]                                                                                                                                          [Refrain]                                                                      [Pont]                                                                    [Solo]                                                                   [Outro]\n                                                                                                                                                                                                                                                                                                                                                    1.                 2.\n                                                                                                                                                                                                                                                                                                                                                                                                                                                                   LR-------------------\n                                                                                                                                                                                                                                                                                                                S P S P S   S P   S P S P\nG||:-----------------|-----------------|-----------------|-----------------:|-----------------|-----------------|-----------------|-----------------|-------------------|-----------------|-----------------|-----------------||-----------------|-----------------|-----------2---------|-----------------|||:---7---7-------7-|-----------------|-----------------:|-----------------||-----------------|-----------------|-----------------|-----------------||-----------------|-----------------||\nD||:-----------------|-----------------|-------------2---|-----------------:|-----------------|-----------------|-----------------|-----------------|-------------2-2h4-|-----------------|-----------------|-----------------||-----------------|-----------------|-------2-2-----------|-----------------|||:-0---0---0---0---|---7---7---------|-----------------:|-----------------||-----------------|-----------------|---------2-------|-----------------||-----------------|-<7>-------------||\nA||:-0---------------|-----------------|-3-------3-------|-----------------:|-0-0-0-0-0-0-0-0-|-----------------|-3-3-3-3-3-3-3-3-|-----------------|-0-(0)-0-x-0-------|-----------------|-3-3-3-3-3-3-3-3-|-----------------||---------3-------|---------5-------|-0-0-0-------0~------|-0---------------|||:-----------x-----|-0---0---0---2h--|-----------------:|-----------------||-0---0-0-2---3---|---------3---2/--|-3---3-3-----3---|-----------------||-0---------------|-----------------||\nE||:-----------------|-1-------_1------|-----------------|-3-------3---2/--:|-----------------|-1-1-1-1-1-1-1-1-|-----------------|-3-3-3-3-3-3-3-3-|-------------------|-1-1-1-1-1-1-1-1-|-----------------|-3---3---0---0~--||-1-----1-----1---|-3-----3-----3---|---------------------|---------3---3/--|||:-----------------|-----------------|-0---------------:|-0-------0-------||-----------------|-1---1-1---------|-----------------|-3-------0---(0)-||-----------------|-----------------||\n     W                 H       H         H       Q   Q     H       Q   Q      E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E   E E E E E E   E E E E E E E E   E E E E E E E E   Q   Q   Q   Q      Q.    E Q   Q     Q.    E Q   Q     S S E S S E H         H       Q   Q        E E E E E E E E   E E E E Q   Q     W                  H       H          Q   E E Q   Q     Q   E E Q   Q     Q   E E Q   Q     H       Q   Q      W                 W\n\n[Piste: Batterie]\n      [Intro]                                                                       [Couplet]                                                                                                                                                [Refrain]                                                                            [Pont]                                                                             [Solo]                                                                           [Outro]\n                                                                                                                                                                                                                                                                                                                                                                      1.                 2.\nC ||:-----------------|-----------------|-----------------|----------------------:|-X---------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-------------------------||-X---------------|-----------------|-----------------|-----------------------X---|||:-----------------|-----------------|-x---------------:|-X--------------------X---||-X---------------|-----------------|-----------------|-------------------------||-X---------------|-------------X---||\nR ||:-x---x---x---x---|-x---x---x---x---|-x---x---x---x---|-x---x----------------:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-------------------------||---x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|---------------------------|||:-----------------|-----------------|-----------------:|--------------------------||-----------------|-----------------|-----------------|-------------------------||-----------------|-x---x---x-------||\nHH||:-----------------|-----------------|-----------------|----------------------:|---x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-----------------||-----------------|-----------------|-----------------|---------------------------|||:-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-----------------:|--------------------------||---X-x-X-x-X-x-X-|-x-X-x-X-x-X-x-X-|-x-X-x-X-x-X-x-X-|-x-x-x-x-----------------||-----------------|-----------------||\nSD||:-----------------|-----------------|-----------------|---------o--o--o------:|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o---o-o---------O-o-||-----o-------o---|-----o-------o---|-----o-------o---|----------o--------O-------|||:---------O-------|---------O-------|---------o-o-----:|-----o-o-o-o--------------||-----o-------o---|-----o-------o---|-----o-------o---|-----o---o-o---------O-o-||-----------------|-----------------||\nT1||:-----------------|-----------------|-----------------|------------------o---:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-------------o-o---------||-----------------|-----------------|-----------------|-o--o--------o-------------|||:-----------------|-----------------|-------------o---:|-------------o--o---------||-----------------|-----------------|-----------------|-------------o-o---------||-----------------|-----------------||\nFT||:-----------------|-----------------|-----------------|--------------------o-:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------o-o-----||-----------------|-----------------|-----------------|-------o--------o----------|||:-----------------|-----------------|---------------o-:|-------------------o------||-----------------|-----------------|-----------------|-----------------o-o-----||-----------------|-----------------||\nBD||:-o-------o-------|-o-------o-------|-o-------o-------|-o--------------------:|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-----------------||-o-------o-o-----|-o-------o-o-----|-o-------o-o-----|-------------------o---o---|||:-o-------------o-|-o-------------o-|-o---------------:|-o--------------------o---||-o-------o-o-----|-o-------o-o-----|-o-------o-o-----|-o-----o-----------------||-o---------------|-------------o---||\n      Q   Q   Q   Q     Q   Q   Q   Q     Q   Q   Q   Q     Q   Q   E3 E3 E3 E E    E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E S S S S S S S S    E E E E E E E E   E E E E E E E E   E E E E E E E E   E3 E3 E3 E3 E3 E3 Q   Q        E E E E E E E E   E E E E E E E E   H       E E E E    Q   S S S S E3 E3 E3 Q      E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E S S S S S S S S    W                 Q   Q   Q   Q"});
+(window.TabEditorDemo={title:"Rue des Trois Étangs (démo)",text:"4/4 ♩=96\n[Piste: Rythmique]\n     [Intro]                                                                  [Couplet]                                                                                                                                        [Refrain]                                                                       [Pont]                                                                    [Solo]                                                                   [Outro]\n     Am                F                 C                 G               x2 A5 §              F5                C5                G5                A5                F5                C5                G5      E5         F↓ ⊕ ↓ ↑ ↑ ↓ ↓    G↓  ↓ ↑ ↑ ↓ ↓     Am  ↓  ↑  ↓  ↓         ↓       G↓           Dm                Am                E 1.               E 2.               Am                F                 C                 G       E↓      D.S.al⊕ Am↑ ⊕                 Fine\n                                                                              PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-   PM-         PM-----                                                                                                                                                                              PM                PM                PM\n     LR-------------------------------------------------------------------                                                                                                                                                                                                      LR                             LR-----------------------------------                                                                                                              LR------------------------\n                                                                              ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V   ⊓ ⊓ V ⊓ ⊓ V ⊓ V                              V                 V         rasg\ne||:-------0-------0-|-------1-------1-|-------0-------0-|-------3-------3-:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------||-1---1-1-1-1-1---|-3---3-3-3-3-3---|-0---0--0--0--0-------|-0-------3-------|||:-1-------_1------|-0-----------0---|-0---------------:|-0---------------||-0-----0-0---0---|-1-----1-1---1---|-0-----0-0---0---|-3-------0-------||-0-------_0------|-<12>-------------||\nB||:-----1---1---1---|-----1---1---1---|-----1---1---1---|-----0---0---0---:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------||-1---1-1-1-1-1---|-0---0-0-0-0-0---|-1---1--1--1--1-------|-1-------0-------|||:-3-------_3------|-1-------1-------|-0---------------:|-0---------------||-1-----1-1---1---|-1-----1-1---1---|-1-----1-1---1---|-0-------0-------||-1-------_1------|-<12>-------------||\nG||:---2-------2-----|---2-------2-----|---0-------0-----|---0-------0-----:|-----------------|-----------------|-5-5-x-5-5-x-5-5-|-----------------|-----------------|-----------------|-5-5-x-5-5-x-5-5-|-----------------||-2---2-2-2-2-2---|-0---0-0-0-0-0---|-2---2--2--2--2-------|-2-------0-------|||:-2-------_2------|-2-------2-------|-1---------------:|-1---------------||-2-----2-2---2---|-2-----2-2---2---|-0-----0-0---0---|-0-------1-------||-2-------_2------|-<12>-------------||\nD||:-----------------|-3---------------|-----------------|-----------------:|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-5-5-x-5-5-x-5-5-|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-5-5-5-5-2-------||-3---3-3-3-3-3---|-0---0-0-0-0-0---|-2---2--2--2--2-------|-2-------0-------|||:-0-------_0------|-2-----------2---|-2---------------:|-2-------2~--_2--||-2-----2-2---2---|-3-----3-3---3---|-2-----2-2---2---|-0-------2-------||-2-------_2------|------<7>---------||\nA||:-0---------------|-----------------|-3---------------|-----------------:|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-7-7-x-7-7-x-7-7-|-3-3-x-3-3-x-3-3-|-3-3-x-3-3-x-3-3-|-5-5-5-5-2-------||-3---3-3-3-3-3---|-2---2-2-2-2-2---|-0---0--0--0--0-------|-0-------2-------|||:-----------------|-0-------0-------|-2---------------:|-2---------------||-0-----0-0---0---|-3-----3-3---3---|-3-----3-3---3---|-2-------2-------||-0-------_0------|------<7>---------||\nE||:-----------------|-----------------|-----------------|-3---------------:|-5-5-x-5-5-x-5-5-|-1-1-x-1-1-x-1-1-|-----------------|-3-3-x-3-3-x-3-3-|-5-5-x-5-5-x-5-5-|-1-1-x-1-1-x-1-1-|-----------------|-3-3-3-3-0-------||-1---1-1-1-1-1---|-3---3-3-3-3-3---|----------------------|---------3-------|||:-----------------|-----------------|-0---------------:|-0-------0---_0--||-----------------|-1-----1-1---1---|-----------------|-3-------0-------||-----------------|----------0-------||\n     E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E    E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E Q   Q      Q   E E E E Q     Q   E E E E Q     Q   E3 E3 E3 H         H       H            H       H         H       Q   Q     W                  H       Q   Q      Q   E E Q   Q     Q   E E Q   Q     Q   E E Q   Q     H       H          H       H         Q    Q   H\n\n[Piste: Solo]\n     [Intro]                                                                                              [Couplet]                                                                                                                                          [Refrain]                                                                                                        [Pont]                                                                                                              [Solo]                                                                                                                [Outro]\n                                                                                                                                                                                                                                                                                                                                                                                                                                                            1.                 2.\n     LR-------------                                                                           LR                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            LR-----------------------------\ne||:-<12>------------|-----------------|-t12p8p5h8-t12p8p5h8-t15p10p7h10-t15p10p7h10-|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|------------------|-----------------||---------5h----8--5~----|-------------------------------------|-8b11-_8--10p8------------|-------------------|||:-5--7--8--7--5--------------------5~------|-5--7--8--10-8--7--5--------------|-----------------:|-----------------||-17b19-17-17p15-13p12--------------|---------------------------------|--------------------------|-12b14-_12-<12>----||-<12>------------|-5~--------------||\nB||:-<12>------------|-----------------|---------------------------------------------|-3b5-3~----------:|-----------------|-----------------|---------(5)-5---|-8~--8/10-10~-----|-----------------|-----------------|------------------|-----------------||-6b8-8~-----------------|-8b9-6p-5----------------------------|------------------10p-8---|-10~---------------|||:----------------6--8--10-8--6--5----------|----------------------6b7-5-------|-----------------:|-----------------||----------------------15b18~-13/15-|----------13-15-13p12------------|-------------x-x-(12)-13~-|-------------------||---------<12>----|-----------------||\nG||:---------<7>-----|-----------------|---------------------------------------------|---------0-------:|-----------------|-----------------|-----5/7---------|------------------|-----------------|-----------------|-----9h10-9p7-----|-----------------||------------------------|------------7p----5----------7b9~----|--------------------------|-------9\\--7~------|||:------------------------------------------|----------------------------------|-9~--------------:|-9b11----7~------||-----------------------------------|-14-12h14-------------14-14~-----|-12/14-14b16--------------|-------------------||-----------------|-----------------||\nD||:-------------<5>-|-----------------|---------------------------------------------|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|--------------(7)-|-9---7/--9-------||------------------------|-----------------------7-------------|--------------------------|-------------------|||:------------------------------------------|----------------------------------|-----------------:|-----------------||-----------------------------------|---------------------------------|--------------------------|-------------------||-----------------|-----------------||\nA||:-----------------|-----------------|---------------------------------------------|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|------------------|-----------------||------------------------|-------------------------------------|--------------------------|-------------------|||:------------------------------------------|----------------------------------|-----------------:|-----------------||-----------------------------------|---------------------------------|--------------------------|-------------------||-----------------|-----------------||\nE||:-----------------|-----------------|---------------------------------------------|-----------------:|-----------------|-----------------|-----------------|------------------|-----------------|-----------------|------------------|-----------------||------------------------|-------------------------------------|--------------------------|-------------------|||:------------------------------------------|----------------------------------|-----------------:|-----------------||-----------------------------------|---------------------------------|--------------------------|-------------------||-----------------|-----------------||\n     H       Q   Q     W                 S   S S S S   S S S S   S  S S  S   S  S S    Q   Q   H          W                 W                 Q   E E Q   Q     Q   E E  H         W                 W                 Q   E E  E E Q     Q   Q   H          Q   Q   E     E  Q       E3  E3 E3  E3    E3   E3    H         Q    Q   E  E    E   E     Q.    E   H            S5 S5 S5 S5 S5 S6 S6 S6 S6 S6 S6 H         S7 S7 S7 S7 S7 S7 S7 Q   H         W                  H       H          E     E  S  S  S  S  Q      E  E    S  S  S  S  S  S  S  S  H         E  E  E     E E E    Q     Q.    E   H          H       H         W\n♪                                                                                                                                                                                                                                                            Rue des Trois É- tangs   on  y  re- vient tou- jours au        bout     du che- min qui   nous  at- tend\n\n[Piste: Basse]\n     [Intro]                                                                  [Couplet]                                                                                                                                          [Refrain]                                                                      [Pont]                                                                    [Solo]                                                                   [Outro]\n                                                                                                                                                                                                                                                                                                                                                    1.                 2.\n                                                                                                                                                                                                                                                                                                                                                                                                                                                                   LR-------------------\n                                                                                                                                                                                                                                                                                                                S P S P S   S P   S P S P\nG||:-----------------|-----------------|-----------------|-----------------:|-----------------|-----------------|-----------------|-----------------|-------------------|-----------------|-----------------|-----------------||-----------------|-----------------|-----------2---------|-----------------|||:---7---7-------7-|-----------------|-----------------:|-----------------||-----------------|-----------------|-----------------|-----------------||-----------------|-----------------||\nD||:-----------------|-----------------|-------------2---|-----------------:|-----------------|-----------------|-----------------|-----------------|-------------2-2h4-|-----------------|-----------------|-----------------||-----------------|-----------------|-------2-2-----------|-----------------|||:-0---0---0---0---|---7---7---------|-----------------:|-----------------||-----------------|-----------------|---------2-------|-----------------||-----------------|-<7>-------------||\nA||:-0---------------|-----------------|-3-------3-------|-----------------:|-0-0-0-0-0-0-0-0-|-----------------|-3-3-3-3-3-3-3-3-|-----------------|-0-(0)-0-x-0-------|-----------------|-3-3-3-3-3-3-3-3-|-----------------||---------3-------|---------5-------|-0-0-0-------0~------|-0---------------|||:-----------x-----|-0---0---0---2h--|-----------------:|-----------------||-0---0-0-2---3---|---------3---2/--|-3---3-3-----3---|-----------------||-0---------------|-----------------||\nE||:-----------------|-1-------_1------|-----------------|-3-------3---2/--:|-----------------|-1-1-1-1-1-1-1-1-|-----------------|-3-3-3-3-3-3-3-3-|-------------------|-1-1-1-1-1-1-1-1-|-----------------|-3---3---0---0~--||-1-----1-----1---|-3-----3-----3---|---------------------|---------3---3/--|||:-----------------|-----------------|-0---------------:|-0-------0-------||-----------------|-1---1-1---------|-----------------|-3-------0---(0)-||-----------------|-----------------||\n     W                 H       H         H       Q   Q     H       Q   Q      E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E   E E E E E E   E E E E E E E E   E E E E E E E E   Q   Q   Q   Q      Q.    E Q   Q     Q.    E Q   Q     S S E S S E H         H       Q   Q        E E E E E E E E   E E E E Q   Q     W                  H       H          Q   E E Q   Q     Q   E E Q   Q     Q   E E Q   Q     H       Q   Q      W                 W\n\n[Piste: Batterie]\n      [Intro]                                                                       [Couplet]                                                                                                                                                [Refrain]                                                                            [Pont]                                                                             [Solo]                                                                           [Outro]\n                                                                                                                                                                                                                                                                                                                                                                      1.                 2.\nC ||:-----------------|-----------------|-----------------|----------------------:|-X---------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-------------------------||-X---------------|-----------------|-----------------|-----------------------X---|||:-----------------|-----------------|-x---------------:|-X--------------------X---||-X---------------|-----------------|-----------------|-------------------------||-X---------------|-------------X---||\nR ||:-x---x---x---x---|-x---x---x---x---|-x---x---x---x---|-x---x----------------:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-------------------------||---x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|---------------------------|||:-----------------|-----------------|-----------------:|--------------------------||-----------------|-----------------|-----------------|-------------------------||-----------------|-x---x---x-------||\nHH||:-----------------|-----------------|-----------------|----------------------:|---x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-x-x-x-x-----------------||-----------------|-----------------|-----------------|---------------------------|||:-x-x-x-x-x-x-x-x-|-x-x-x-x-x-x-x-x-|-----------------:|--------------------------||---X-x-X-x-X-x-X-|-x-X-x-X-x-X-x-X-|-x-X-x-X-x-X-x-X-|-x-x-x-x-----------------||-----------------|-----------------||\nSD||:-----------------|-----------------|-----------------|---------o--o--o------:|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o-------o---|-----o---o-o---------O-o-||-----o-------o---|-----o-------o---|-----o-------o---|----------o--------O-------|||:---------O-------|---------O-------|---------o-o-----:|-----o-o-o-o--------------||-----o-------o---|-----o-------o---|-----o-------o---|-----o---o-o---------O-o-||-----------------|-----------------||\nT1||:-----------------|-----------------|-----------------|------------------o---:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-------------o-o---------||-----------------|-----------------|-----------------|-o--o--------o-------------|||:-----------------|-----------------|-------------o---:|-------------o--o---------||-----------------|-----------------|-----------------|-------------o-o---------||-----------------|-----------------||\nFT||:-----------------|-----------------|-----------------|--------------------o-:|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------|-----------------o-o-----||-----------------|-----------------|-----------------|-------o--------o----------|||:-----------------|-----------------|---------------o-:|-------------------o------||-----------------|-----------------|-----------------|-----------------o-o-----||-----------------|-----------------||\nBD||:-o-------o-------|-o-------o-------|-o-------o-------|-o--------------------:|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-o-------|-o-----o-----------------||-o-------o-o-----|-o-------o-o-----|-o-------o-o-----|-------------------o---o---|||:-o-------------o-|-o-------------o-|-o---------------:|-o--------------------o---||-o-------o-o-----|-o-------o-o-----|-o-------o-o-----|-o-----o-----------------||-o---------------|-------------o---||\n      Q   Q   Q   Q     Q   Q   Q   Q     Q   Q   Q   Q     Q   Q   E3 E3 E3 E E    E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E S S S S S S S S    E E E E E E E E   E E E E E E E E   E E E E E E E E   E3 E3 E3 E3 E3 E3 Q   Q        E E E E E E E E   E E E E E E E E   H       E E E E    Q   S S S S E3 E3 E3 Q      E E E E E E E E   E E E E E E E E   E E E E E E E E   E E E E S S S S S S S S    W                 Q   Q   Q   Q"});
 
 </script>
 <script>

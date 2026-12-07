@@ -153,7 +153,7 @@ function toAscii(doc,opt){
   const items=doc.items.slice(); while(items.length&&isEmpty(items[items.length-1]))items.pop();
   if(!items.length){const e=labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|'); if(rhOn(doc)&&!(opt&&opt.noHead))e.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90)); return e;}
   const lead=isBeat(items[0])?'-':'';
-  const rows=new Array(S).fill(lead); const ann=[], rhy=[], secs=[], tqs=[], fxr={pm:[],lr:[]}; let col=lead.length; const RH=rhOn(doc);
+  const rows=new Array(S).fill(lead); const ann=[], rhy=[], secs=[], tqs=[], lys=[], fxr={pm:[],lr:[]}; let col=lead.length; const RH=rhOn(doc);
   items.forEach((it,idx)=>{
     if(it.k==='bar'){
       if(it.mk)ann.push([col,it.mk]);
@@ -161,7 +161,8 @@ function toAscii(doc,opt){
       if(idx<items.length-1&&items[idx+1].k!=='bar'){for(let r=0;r<S;r++)rows[r]+='-'; col++;}
       return;
     }
-    const w=beatW(it), sp=RH?Math.max(1,colsOf(it.d)-w,durTok(it.d||{v:8}).length+1-w):Math.max(1,it.sp|0||1);
+    const w=beatW(it), sp=Math.max(RH?Math.max(1,colsOf(it.d)-w,durTok(it.d||{v:8}).length+1-w):Math.max(1,it.sp|0||1),it.ly?it.ly.length+1-w:0);
+    if(it.ly)lys.push([col,it.ly]);
     const lab=(it.ch||'')+(it.br||''); if(lab)ann.push([col,lab]); if(it.mk)ann.push([col,it.mk]);
     if(it.sec)secs.push([col,'['+it.sec+']']); if(it.tq)tqs.push([col,it.tq==='R'?'rasg':it.tq]);
     ['pm','lr'].forEach(k=>{if(it[k]){const R=fxr[k], L=R[R.length-1]; if(L&&L.open)L.e=col+w; else R.push({s:col,e:col+w,open:true});} else {const R=fxr[k]; if(R.length)R[R.length-1].open=false;}});
@@ -179,6 +180,7 @@ function toAscii(doc,opt){
   if(secs.length)out.unshift(line(secs,''));
   if(RH&&!(opt&&opt.noHead))out.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90));
   if(RH&&rhy.length)out.push(line(rhy,''));
+  if(lys.length){const l=line(lys,''); out.push('♪'+l.slice(1));}
   return out;
 }
 
@@ -217,6 +219,7 @@ function parseBlock(lines,blk){
   if(annLine&&isHead(annLine)){headLine=annLine; annLine=null;}
   else{if(hi>=0&&isSecLine(lines[hi])){secLine=lines[hi]; hi--;} if(hi>=0&&isHead(lines[hi]))headLine=lines[hi];}
   const ri2=blk[blk.length-1]+1, rhyLine=ri2<lines.length&&isRhyLine(lines[ri2])?lines[ri2]:null;
+  const li2=ri2+(rhyLine!=null?1:0), lyLine=li2<lines.length&&/^♪/.test(lines[li2]||'')?' '+lines[li2].slice(1):null;
   const labs=[]; let cont=[]; let pre=null;
   blk.forEach((li,k)=>{const l=lines[li], m=ROW_RE.exec(l); labs.push(m[2]); const st=m[0].length; if(k===0)pre=st; cont.push((m[4]===':'?':':'')+l.slice(st));});
   // fin de portée : un « | » final simple
@@ -283,10 +286,11 @@ function parseBlock(lines,blk){
   // PM / LR : chaque temps dont la colonne tombe dans un segment
   const near=(cc)=>{let best=null, bd=1e9; all.forEach(it=>{if(it.k!=='beat')return; const d=Math.abs(it.s-cc); if(d<bd){bd=d; best=it;}}); return bd<=4?best:null;};
   if(secLine)secLine.replace(/\[([^\]]+)\]/g,(m0,nm,p)=>{const b=near(p-pre); if(b)b.sec=nm.trim(); return m0;});
+  if(lyLine)lyLine.replace(/\S+/g,(tk,p)=>{const cc=p-pre; let best=null, bd=1e9; all.forEach(it=>{if(it.k!=='beat')return; const d=Math.abs(it.s-cc); if(d<bd){bd=d; best=it;}}); if(best&&bd<=2&&!best.ly)best.ly=tk; return tk;});
   fxLines.filter(isTqLine).forEach(l=>l.replace(/\S+/g,(tk,p)=>{const b=near(p-pre); if(b)b.tq=/^rasg/.test(tk)?'R':tk; return tk;}));
   fxLines.filter(l=>!isTqLine(l)).forEach(l=>{l.replace(/(PM|P\.M\.|LR|let ring)([-\s]*-)?/gi,(m0,lab,dash,p)=>{const k=/^l/i.test(lab)?'lr':'pm', s=p-pre, e=s+m0.replace(/\s+$/,'').length;
     all.forEach(it=>{if(it.k==='beat'&&it.s>=s-1&&it.s<e)it[k]=1;}); return m0;});});
-  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; if(it.sec)o.sec=it.sec; if(it.tq)o.tq=it.tq; return o;});
+  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; if(it.sec)o.sec=it.sec; if(it.tq)o.tq=it.tq; if(it.ly)o.ly=it.ly; return o;});
   const doc={tun,capo:0,items}; if(rh)doc.rh=rh; if(drum)doc.drum=1;
   return doc;
 }
