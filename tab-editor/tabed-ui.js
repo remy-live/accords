@@ -742,7 +742,9 @@ function drawRhythm(svg,{g,sys,pos,it,ry,noteX,lyBg,lyLn,lyN,lyTop,HID,opt}){ op
       tri.push(k); triStart=tri[0]; triAcc+=T.ticksOf({v:d.v,dot:d.dot})/triTarget; if(triAcc>=tn-1e-6)flushTri();}
     else flushTri();
     if(T.isEmpty(x)||!x.n.some(Boolean)){ // silence
-      flush(); key=null; const xc=stemX(k), ym=(s.top+s.bot)/2;
+      flush(); key=null; let xc=stemX(k); const ym=(s.top+s.bot)/2;
+      {const a=barStart(k), e=barEnd(k), only=it.slice(a,e+1).filter((q,ii)=>T.isBeat(q)&&!isTail(a+ii)); // silence seul dans sa mesure : centré
+       if(only.length===1&&only[0]===x){const nb=it[e+1]&&it[e+1].k==='bar'?e+1:-1, xe=nb>=0&&pos[nb].si===pos[k].si?pos[nb].x:pos[k].x+pos[k].w; xc=(pos[a].x+xe)/2;}}
       if(d.v===1)lyN.appendChild(svgEl('rect',{x:xc-u*.35,y:ym-u*.8,width:u*.7,height:u*.3,fill:'#c9c9d1'}));
       else if(d.v===2)lyN.appendChild(svgEl('rect',{x:xc-u*.35,y:ym-u*.3,width:u*.7,height:u*.3,fill:'#c9c9d1'}));
       else if(d.v===4)lyN.appendChild(svgEl('path',{d:`M${xc-u*.12},${ym-u*.9} l${u*.3},${u*.42} l${-u*.3},${u*.34} l${u*.3},${u*.42} q${-u*.5},${-u*.2} ${-u*.15},${u*.5}`,fill:'none',stroke:'#c9c9d1','stroke-width':2.2,'stroke-linejoin':'round'}));
