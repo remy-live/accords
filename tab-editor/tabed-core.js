@@ -63,6 +63,7 @@ function tok(n){
   if(!n)return '';
   if(n.f==='x')return 'x';
   if(n.ti)return '_'+n.f;
+  if(n.tp)return 't'+n.f+(n.lg?'':'');
   let t=String(n.f); if(n.b)t+='b'+(n.f+n.b); if(n.v)t+='~';
   if(n.ha)t='<'+t+'>'; else if(n.g)t='('+t+')';
   return t;
@@ -143,7 +144,7 @@ function toAscii(doc,opt){
   const items=doc.items.slice(); while(items.length&&isEmpty(items[items.length-1]))items.pop();
   if(!items.length){const e=labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|'); if(rhOn(doc)&&!(opt&&opt.noHead))e.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90)); return e;}
   const lead=isBeat(items[0])?'-':'';
-  const rows=new Array(S).fill(lead); const ann=[], rhy=[], fxr={pm:[],lr:[]}; let col=lead.length; const RH=rhOn(doc);
+  const rows=new Array(S).fill(lead); const ann=[], rhy=[], secs=[], tqs=[], fxr={pm:[],lr:[]}; let col=lead.length; const RH=rhOn(doc);
   items.forEach((it,idx)=>{
     if(it.k==='bar'){
       if(it.mk)ann.push([col,it.mk]);
@@ -153,6 +154,7 @@ function toAscii(doc,opt){
     }
     const w=beatW(it), sp=RH?Math.max(1,colsOf(it.d)-w,durTok(it.d||{v:8}).length+1-w):Math.max(1,it.sp|0||1);
     const lab=(it.ch||'')+(it.br||''); if(lab)ann.push([col,lab]); if(it.mk)ann.push([col,it.mk]);
+    if(it.sec)secs.push([col,'['+it.sec+']']); if(it.tq)tqs.push([col,it.tq==='R'?'rasg':it.tq]);
     ['pm','lr'].forEach(k=>{if(it[k]){const R=fxr[k], L=R[R.length-1]; if(L&&L.open)L.e=col+w; else R.push({s:col,e:col+w,open:true});} else {const R=fxr[k]; if(R.length)R[R.length-1].open=false;}});
     if(RH&&it.d)rhy.push([col,durTok(it.d)]);
     const nb=nextBeatIdx(items,idx);
@@ -162,8 +164,10 @@ function toAscii(doc,opt){
   const closed=items[items.length-1].k==='bar';
   const out=rows.map((x,r)=>labs[r].padEnd(lw)+'|'+x+(closed?'':'|'));
   const pre=lw+1, line=(arr,head)=>{let s=head||''; arr.sort((a,b)=>a[0]-b[0]).forEach(([c,t])=>{let p=pre+c; if(s.length&&p<=s.length)p=s.length+1; s=s.padEnd(p)+t;}); return s;};
+  if(tqs.length)out.unshift(line(tqs,''));
   [['lr','LR'],['pm','PM']].forEach(([k,lab])=>{if(!fxr[k].length)return; let s=''; fxr[k].forEach(r=>{let p=pre+r.s; if(p<s.length)p=s.length; s=s.padEnd(p)+(lab+'-'.repeat(Math.max(0,r.e-r.s-2)));}); out.unshift(s);});
   if(ann.length)out.unshift(line(ann,''));
+  if(secs.length)out.unshift(line(secs,''));
   if(RH&&!(opt&&opt.noHead))out.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90));
   if(RH&&rhy.length)out.push(line(rhy,''));
   return out;
@@ -177,7 +181,11 @@ function isAnnLine(l){if(!l||!l.trim()||isTabRow(l))return false; return l.trim(
 function isRhyLine(l){if(!l||!l.trim())return false; return l.trim().split(/\s+/).every(t=>DUR_TOK_RE.test(t));}
 function isTabRow(l){return ROW_RE.test(l)&&/[-0-9]/.test(l.replace(ROW_RE,''));}
 const FX_LINE_RE=/^\s*((PM|LR|P\.M\.|let ring)[-\s]*)+$/i;
-const isFxLine=l=>!!l&&!!l.trim()&&FX_LINE_RE.test(l)&&!isTabRow(l);
+const TQ_TOK=/^(⊓|V|S|P|rasg\.?)$/;
+const isTqLine=l=>!!l&&!!l.trim()&&!isTabRow(l)&&l.trim().split(/\s+/).every(x=>TQ_TOK.test(x));
+const isFxLine=l=>!!l&&!!l.trim()&&!isTabRow(l)&&(FX_LINE_RE.test(l)||isTqLine(l));
+const SEC_LINE_RE=/^\s*(\[[^\]]+\]\s*)+$/;
+const isSecLine=l=>!!l&&SEC_LINE_RE.test(l)&&!/^\s*\[Piste\s*:/i.test(l);
 function fromAscii(input){
   let lines=(Array.isArray(input)?input:String(input).split('\n')).map(l=>String(l).replace(/\t/g,'    ').replace(/\s+$/,''));
   const ri=[]; lines.forEach((l,i)=>{if(isTabRow(l))ri.push(i);});
@@ -196,7 +204,9 @@ function parseBlock(lines,blk){
   let ai=blk[0]-1; const fxLines=[]; while(ai>=0&&isFxLine(lines[ai])){fxLines.push(lines[ai]); ai--;}
   let annLine=ai>=0&&isAnnLine(lines[ai])?lines[ai]:null;
   const isHead=l=>!!l&&!!l.trim()&&l.trim().split(/\s+/).every(x=>SIG_RE.test(x)||TEMPO_RE.test(x));
-  let headLine=null; if(annLine&&isHead(annLine)){headLine=annLine; annLine=null;} else if(annLine&&ai>0&&isHead(lines[ai-1]))headLine=lines[ai-1];
+  let headLine=null, secLine=null; let hi=annLine?ai-1:ai;
+  if(annLine&&isHead(annLine)){headLine=annLine; annLine=null;}
+  else{if(hi>=0&&isSecLine(lines[hi])){secLine=lines[hi]; hi--;} if(hi>=0&&isHead(lines[hi]))headLine=lines[hi];}
   const ri2=blk[blk.length-1]+1, rhyLine=ri2<lines.length&&isRhyLine(lines[ri2])?lines[ri2]:null;
   const labs=[]; let cont=[]; let pre=null;
   blk.forEach((li,k)=>{const l=lines[li], m=ROW_RE.exec(l); labs.push(m[2]); const st=m[0].length; if(k===0)pre=st; cont.push((m[4]===':'?':':'')+l.slice(st));});
@@ -222,6 +232,7 @@ function parseBlock(lines,blk){
       if(isBarAt(c)){c++; last=null; continue;}
       const rest=row.slice(c); let m, n=null, len=1;
       if((m=/^_(\d{1,2})/.exec(rest))){n={f:+m[1],ti:1}; len=m[0].length;}
+      else if((m=/^t(\d{1,2})/.exec(rest))){n={f:+m[1],tp:1}; len=m[0].length;}
       else if((m=/^<(\d{1,2})>/.exec(rest))){n={f:+m[1],ha:1}; len=m[0].length;}
       else if((m=/^\((\d{1,2})\)/.exec(rest))){n={f:+m[1],g:1}; len=m[0].length;}
       else if((m=/^(\d{1,2})(b(\d{1,2})?)?(r\d{1,2})?(~)?/.exec(rest))){const f=Math.min(MAXF,+m[1]); n={f}; if(m[2]){const tg=m[3]!=null?+m[3]:f+2; n.b=Math.max(1,Math.min(3,tg-f));} if(m[5])n.v=1; len=m[0].length;}
@@ -261,9 +272,12 @@ function parseBlock(lines,blk){
       return tk;});
   }
   // PM / LR : chaque temps dont la colonne tombe dans un segment
-  fxLines.forEach(l=>{l.replace(/(PM|P\.M\.|LR|let ring)([-\s]*-)?/gi,(m0,lab,dash,p)=>{const k=/^l/i.test(lab)?'lr':'pm', s=p-pre, e=s+m0.replace(/\s+$/,'').length;
+  const near=(cc)=>{let best=null, bd=1e9; all.forEach(it=>{if(it.k!=='beat')return; const d=Math.abs(it.s-cc); if(d<bd){bd=d; best=it;}}); return bd<=4?best:null;};
+  if(secLine)secLine.replace(/\[([^\]]+)\]/g,(m0,nm,p)=>{const b=near(p-pre); if(b)b.sec=nm.trim(); return m0;});
+  fxLines.filter(isTqLine).forEach(l=>l.replace(/\S+/g,(tk,p)=>{const b=near(p-pre); if(b)b.tq=/^rasg/.test(tk)?'R':tk; return tk;}));
+  fxLines.filter(l=>!isTqLine(l)).forEach(l=>{l.replace(/(PM|P\.M\.|LR|let ring)([-\s]*-)?/gi,(m0,lab,dash,p)=>{const k=/^l/i.test(lab)?'lr':'pm', s=p-pre, e=s+m0.replace(/\s+$/,'').length;
     all.forEach(it=>{if(it.k==='beat'&&it.s>=s-1&&it.s<e)it[k]=1;}); return m0;});});
-  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; return o;});
+  const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; if(it.sec)o.sec=it.sec; if(it.tq)o.tq=it.tq; return o;});
   const doc={tun,capo:0,items}; if(rh)doc.rh=rh;
   return doc;
 }
@@ -297,6 +311,42 @@ function guessChord(tun,capo,beat){
   for(const r of roots)for(const q of GUESS_Q){if(q==='5'&&pcs.length!==2)continue; const set=new Set(QUAL[q].map(x=>(r+x)%12));
     if(set.size===pcs.length&&pcs.every(p=>set.has(p)))return nm(r)+q+(r!==bass?'/'+nm(bass):'');}
   return null;}
+
+/* --- ligne de basse générée depuis les accords ---
+   segs = [{t0,t1,ch,sec?}] en ticks ; motifs : root1 (une note par accord), root4 (noires), root8 (croches), r5 (fondamentale-quinte),
+   oct (fondamentale-octave en croches), walk (marche : notes de l'accord + note d'approche) */
+function chordSegs(items,rh){ // depuis une piste : un segment par changement d'accord
+  const segs=[]; let t=0, cur=null, sec=null;
+  items.forEach((x,i)=>{if(x.k!=='beat'||isTailAt(items,i))return; if(x.sec)sec=x.sec; if(x.ch&&parseChord(x.ch)){if(cur)cur.t1=t; cur={t0:t,ch:x.ch}; if(sec){cur.sec=sec; sec=null;} segs.push(cur);} t+=ticksOf(x.d);});
+  if(cur)cur.t1=Math.max(t,cur.t0+measTicks(rh.sig)); return segs;}
+function gridSegs(g,sig){ // depuis une grille de basse : {secs:[{n,bars:[[accords]]}], form:[…]} ; case vide, « % », « / » ou « - » = l'accord continue
+  const M=measTicks(sig), segs=[]; let t=0;
+  (g.form&&g.form.length?g.form:g.secs.map((_,i)=>i)).forEach(si=>{const sc=g.secs[si]; if(!sc)return; let pend=sc.n||null;
+    (sc.bars||[]).forEach(bar=>{const cs=bar&&bar.length?bar:['']; const each=M/cs.length;
+      cs.forEach((c,k)=>{const name=String(c||'').trim(), a=t+each*k, b=a+each, prev=segs[segs.length-1];
+        if(!name||/^[%/\-–.]+$/.test(name)||!parseChord(name)){if(prev&&prev.t1===a)prev.t1=b;}
+        else{const s={t0:a,t1:b,ch:name}; if(pend){s.sec=pend; pend=null;} segs.push(s);}});
+      t+=M;});});
+  return segs;}
+function genBass(segs,pat,tun,sig){
+  const M=measTicks(sig), Q=TPQ, E=TPQ/2, S=tun.length;
+  const lowM=Math.min(...tun), place=(m,prev)=>{let best=null; tun.forEach((o,s)=>{const f=m-o; if(f<0||f>MAXF)return; const sc=f+(prev?Math.abs(f-prev.f)*.6:0)+(f>7?4:0); if(!best||sc<best.sc)best={s,f,sc};}); return best;};
+  const rootOf=c=>{const P=parseChord(c); const pc=P.bass; let m=lowM+((pc-lowM%12)+12)%12; if(m>lowM+9&&m-12>=lowM-0)m-=0; return {m,P};};
+  const items=[]; let prev=null;
+  const note=(m,d,extra)=>{const b={k:'beat',n:new Array(S).fill(null),sp:1,d}; const p=place(m,prev)||place(m-12,prev)||place(m+12,prev); if(p){b.n[p.s]={f:p.f}; prev=p;} Object.assign(b,extra||{}); items.push(b);};
+  const fill=(len,step,fn,extra)=>{let t=0, k=0; while(t<len){const dl=Math.min(step,len-t); const ds=ticksToDurs(dl)||[{v:16}]; const tk=ticksOf(ds[0]); fn(k,ds[0],t===0?extra:null,t,dl); t+=tk; k++;}};
+  segs.forEach((sg,si)=>{const len=sg.t1-sg.t0; if(len<=0)return; const {m:r,P}=rootOf(sg.ch); const third=P.q==='m'||/^m(?!aj)/.test(P.q)||/dim/.test(P.q)?3:4, fifth=/dim|b5/.test(P.q)?6:/aug|\+/.test(P.q)?8:7;
+    const nx=segs[si+1]?rootOf(segs[si+1].ch).m:null; const extra={ch:sg.ch}; if(sg.sec)extra.sec=sg.sec;
+    if(pat==='root1'){fill(len,len,(k,d,ex)=>note(r,d,ex),extra);}
+    else if(pat==='root4'){fill(len,Q,(k,d,ex)=>note(r,d,ex),extra);}
+    else if(pat==='root8'){fill(len,E,(k,d,ex)=>note(r,d,ex),extra);}
+    else if(pat==='oct'){fill(len,E,(k,d,ex)=>note(k%2?r+12:r,d,ex),extra);}
+    else if(pat==='r5'){fill(len,Q*2>len?Q:Q*2,(k,d,ex)=>note(k%2?(r+fifth>lowM+16?r+fifth-12:r+fifth):r,d,ex),extra);}
+    else{ // marche
+      const n=Math.max(1,Math.round(len/Q)); fill(len,Q,(k,d,ex,t,dl)=>{let m;
+        if(k===0)m=r; else if(k===n-1&&nx!=null){const tgt=nx+(nx-r>6?-12:r-nx>6?12:0); m=tgt+(tgt>r?-1:1);} else m=[r,r+third,r+fifth,r+(k%2?7:12)][k%4];
+        note(m,d,ex);},extra);}});
+  return items;}
 
 /* --- export MIDI (fichier .mid, une piste par piste du morceau) --- */
 function toMidi(song,opt){
@@ -365,5 +415,5 @@ function shapeSearch(tun,name){
   return best?best.map(f=>f<0?null:f):null;
 }
 
-G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch,ticksToDurs,rebar,tuOf,TU_IN,TU_N,songToAscii,songFromAscii,guessChord,toMidi,QUAL,isFxLine};
+G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch,ticksToDurs,rebar,tuOf,TU_IN,TU_N,songToAscii,songFromAscii,guessChord,toMidi,QUAL,isFxLine,chordSegs,gridSegs,genBass};
 })(typeof window!=='undefined'?window:globalThis);

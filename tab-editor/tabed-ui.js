@@ -110,6 +110,11 @@ const CSS=`
 .te-chip[aria-pressed=true]{border-color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 16%,var(--s2))!important;color:var(--tx)}
 .te-add{color:var(--mu)!important;border-style:dashed!important}
 .te-zoom2{display:none!important}
+.te-bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.te-bgrid button{display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left;padding:8px 10px!important;gap:2px;min-height:54px}
+.te-bgrid small{font-size:11.5px;font-weight:500;opacity:.7;line-height:1.25;white-space:normal}
+.te-bgrid button{white-space:normal;min-width:0}
+@media (max-width:560px){.te-bgrid{grid-template-columns:1fr}}
 #tabed .te-printhead{display:none}
 #tabed.te-printing .te-staff{flex:none;width:1000px;overflow:visible}
 @media print{
@@ -214,11 +219,12 @@ function updTracks(){const bar=$('.te-trk',root); if(!bar)return; const n=SONG.t
   bar.innerHTML=(n>1?`<div class="te-seg" role="group"><button data-view="all" aria-pressed="${P.view==='all'}" title="Toutes les pistes">Tout</button><button data-view="one" aria-pressed="${P.view!=='all'}" title="Seulement la piste choisie">Piste</button></div>`:'')
     +SONG.tracks.map((tr,k)=>`<button class="te-chip" data-trk="${k}" aria-pressed="${k===SONG.ti}" title="${k===SONG.ti?'Réglages de la piste':'Éditer cette piste'}"><b>${esc(trName(k))}</b><i>${esc((T.presetOf(tr.tun)||{n:tr.tun.length+' cordes'}).n)}</i>${tr.mute?'<span>🔇</span>':''}</button>`).join('')
     +`<button class="te-chip te-add" data-addtrk title="Ajouter une piste">＋ Piste</button>`
+    +`<button class="te-chip" data-secs title="Aller à une section"><b>§</b><i>${sectionList().length?sectionList().length+' sections':'Sections'}</i></button>`
     +`<span style="flex:1"></span><div class="te-seg" role="group" title="Affichage"><button data-flow="wrap" aria-pressed="${P.flow!=='scroll'}" title="Revenir à la ligne">↩ Lignes</button><button data-flow="scroll" aria-pressed="${P.flow==='scroll'}" title="Une seule ligne qui défile (parchemin)">⟷ Parchemin</button></div>`
     +`<div class="te-seg te-zoom2"><button data-z="-1" title="Dézoomer">−</button><b>${Math.round(P.zoom*100)}%</b><button data-z="1" title="Zoomer">＋</button></div>`;}
 function addTrackPop(btn){const R0=btn.getBoundingClientRect();
-  const p=popAt(`<div class="te-lab">Nouvelle piste</div><div class="te-grid" style="grid-template-columns:1fr 1fr">${INSTR.map(([l,id])=>`<button data-ni="${id}">${l}</button>`).join('')}<button data-ni="custom" style="grid-column:span 2">✎ Autre : cordes et accordage au choix…</button></div>`,R0.left+R0.width/2,R0.bottom+4);
-  p.addEventListener('click',e=>{const b=e.target.closest('[data-ni]'); if(!b)return; e.stopPropagation(); closePop(); const k=b.dataset.ni; addTrack(k==='custom'?'std':k,k==='custom'?'Instrument':null); if(k==='custom')tuneDlg();});}
+  const p=popAt(`<div class="te-lab">Nouvelle piste</div><div class="te-grid" style="grid-template-columns:1fr 1fr">${INSTR.map(([l,id])=>`<button data-ni="${id}">${l}</button>`).join('')}<button data-ni="custom" style="grid-column:span 2">✎ Autre : cordes et accordage au choix…</button><button data-ni="genbass" style="grid-column:span 2">🎵 Ligne de basse depuis les accords…</button></div>`,R0.left+R0.width/2,R0.bottom+4);
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-ni]'); if(!b)return; e.stopPropagation(); closePop(); const k=b.dataset.ni; if(k==='genbass')return bassDlg(); addTrack(k==='custom'?'std':k,k==='custom'?'Instrument':null); if(k==='custom')tuneDlg();});}
 function trackDlg(){const k=SONG.ti, tr=D;
   const d=dlg(`<h3>Piste <button class="ic" data-x>✕</button></h3>
     <label class="te-lab" style="display:block">Nom</label><input data-nm value="${esc(tr.name||'')}" placeholder="${esc(trName(k))}" style="width:100%">
@@ -403,7 +409,11 @@ function audition(s,f){const a=ac(); if(!a)return; sound(D.tun[s]+f+(D.capo||0),
 function beatSound(b,t,dest){
   const ns=[]; b.n.forEach((n,s)=>{if(n)ns.push([s,n]);}); // de l'aiguë à la grave
   const br=b.br; const ord=br==='↑'?ns:br?ns.slice().reverse():ns; const gap=br==='⋰'?.11:br?.025:0;
-  ord.forEach(([s,n],k)=>{const tt=t+k*gap; if(n.ti)return; if(n.f==='x')return muteClick(tt,dest); sound(midiOf(s,n),tt,(n.g?.12:.3)*(b.pm?.85:1),n.b||0,b.pm,dest);});}
+  const gain=b.tq==='S'||b.tq==='P'?1.5:1;
+  if(b.tq==='S'||b.tq==='P')muteClick(t,dest);
+  const pass=(t0,o,gm)=>o.forEach(([s,n],k)=>{const tt=t0+k*gap; if(n.ti)return; if(n.f==='x')return muteClick(tt,dest); sound(midiOf(s,n),tt,(n.g?.12:.3)*(b.pm?.85:1)*gain*gm,n.b||0,b.pm,dest);});
+  if(b.tq==='R'){const o=ns.slice().reverse(); [0,1,2,3].forEach(q=>{const g2=q===3?1:.55; o.forEach(([s,n],k)=>{if(n.ti||n.f==='x')return; sound(midiOf(s,n),t+q*.045+k*.008,.3*g2,0,false,dest);});});}
+  else pass(t,ord,1);}
 /* ---------- jouer pour écrire (micro, une note à la fois) ---------- */
 let MIC=null;
 function yin(buf,sr){const N=buf.length, half=N>>1; let rms=0; for(let i=0;i<N;i++)rms+=buf[i]*buf[i]; rms=Math.sqrt(rms/N); if(rms<.008)return {f:0,rms};
@@ -525,6 +535,34 @@ function printTab(){
   const done=()=>{G.removeEventListener('afterprint',done); PRINT=false; root.classList.remove('te-printing'); P.flow=keep.flow; P.zoom=keep.zoom; render();};
   G.addEventListener('afterprint',done); setTimeout(()=>{try{G.print();}catch(e){done();}},60);}
 
+/* ---------- ligne de basse générée ---------- */
+const BPAT=[['root1','Fondamentale tenue','Une note par accord, tenue'],['root4','Noires','La fondamentale à chaque temps'],['root8','Croches','La fondamentale en croches, façon rock'],['r5','Fondamentale – quinte','Blanches qui alternent fondamentale et quinte'],['oct','Octaves','Fondamentale et octave en croches, façon disco'],['walk','Marche','Notes de l’accord et une note d’approche vers l’accord suivant']];
+function chordTrack(){let best=null, n=0; SONG.tracks.forEach(tr=>{const c=tr.items.filter(x=>x.k==='beat'&&x.ch).length; if(c>n){n=c; best=tr;}}); return best;}
+function bassDlg(){const hasGrid=!!(O.grid&&O.grid.secs&&O.grid.secs.length), ct=chordTrack();
+  if(!hasGrid&&!ct)return toast('Écris d’abord des noms d’accords au-dessus de la tab (touche A)',3000);
+  let src=hasGrid?'grid':'tab', pat=P.bpat||'root4', str=4;
+  const d=dlg(`<h3>Ligne de basse <button class="ic" data-x>✕</button></h3>
+    <div class="te-lab">À partir de</div><div class="te-mode">${hasGrid?'<button data-src="grid">La grille de basse du morceau</button>':''}${ct?'<button data-src="tab">Les accords de la tab</button>':''}</div>
+    <div class="te-lab">Motif</div><div class="te-bgrid">${BPAT.map(([id,l,ti])=>`<button data-bp="${id}" title="${esc(ti)}"><b>${esc(l)}</b><small>${esc(ti)}</small></button>`).join('')}</div>
+    <div class="te-lab">Basse</div><div class="te-mode"><button data-str="4">4 cordes</button><button data-str="5">5 cordes</button></div>
+    <p style="margin:0;color:var(--mu);font-size:12.5px">Crée une piste « Basse (générée) », ou la remplace si elle existe déjà. Les sections et les accords sont recopiés. Tout reste modifiable ensuite.</p>
+    <div style="display:flex;justify-content:flex-end"><button class="te-ok" data-bok>Créer la ligne de basse</button></div>`);
+  const upd=()=>{$$('[data-src]',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===src)); $$('[data-bp]',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.bp===pat)); $$('[data-str]',d).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.str===str));}; upd();
+  d.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; e.stopPropagation();
+    if(b.dataset.src)src=b.dataset.src; else if(b.dataset.bp)pat=b.dataset.bp; else if(b.dataset.str)str=+b.dataset.str; else if(b.hasAttribute('data-x'))return closeDlg();
+    else if(b.hasAttribute('data-bok')){closeDlg(); P.bpat=pat; savePrefs(); makeBass(src,pat,str); return;} upd();});}
+function makeBass(src,pat,str){
+  const g=O.grid; snap();
+  if(!SONG.rh||!SONG.rh.on){const sig=src==='grid'&&g.meter?[+g.meter||4,4]:[4,4]; SONG.tracks.forEach(tr=>tr.items.forEach(x=>{if(T.isBeat(x)&&!x.d)x.d=T.durFromCols(T.beatW(x)+Math.max(1,x.sp||1));})); SONG.rh={on:true,sig,tempo:(SONG.rh&&SONG.rh.tempo)||O.tempo||90}; link(); SONG.tracks.forEach(tr=>{tr.rh=SONG.rh; T.normBars(tr,P.dur);});}
+  const sig=SONG.rh.sig, segs=src==='grid'?T.gridSegs(g,sig):T.chordSegs(chordTrack().items,SONG.rh);
+  if(!segs.length){H.pop(); return toast('Aucun accord reconnu');}
+  const tun=(T.PRESETS.find(p=>p.id===(str===5?'bass5':'bass4'))).m.slice();
+  const items=T.genBass(segs,pat,tun,sig);
+  let tr=SONG.tracks.find(x=>x.gen);
+  if(!tr){tr={name:'Basse (générée)',named:1,gen:1,tun,capo:0,items:[]}; SONG.tracks.push(tr); SONG.tracks.forEach(t2=>{if(t2.name)t2.named=1;}); if(!SONG.tracks[0].name)SONG.tracks[0].name='Guitare';}
+  tr.tun=tun; tr.items=items; link(); ensureTail(tr); setTrack(SONG.tracks.indexOf(tr)); P.view='all'; savePrefs(); render();
+  toast('Ligne de basse créée : '+BPAT.find(x=>x[0]===pat)[1].toLowerCase()+(src==='grid'?', depuis la grille':''),2600);}
+
 /* ---------- lecture et mode travail ---------- */
 const WK_DEF={loop:false,metro:false,count:false,speed:100,prog:false,drums:false,bass:false};
 const WK=()=>Object.assign({},WK_DEF,P.work||{});
@@ -595,7 +633,7 @@ function workPop(btn){const R0=btn.getBoundingClientRect(); const W=WK();
     else if(b.dataset.ws){W.speed=clamp(W.speed+(+b.dataset.ws),30,120); p.querySelector('[data-wv]').textContent=W.speed+' %'; p.querySelector('[data-wr]').value=W.speed; save();}});
   p.querySelector('[data-wr]').addEventListener('input',e=>{W.speed=+e.target.value; p.querySelector('[data-wv]').textContent=W.speed+' %'; save();});}
 /* ---------- mise en page de la portée ---------- */
-function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0); return {u,fxr,cw:u*.62,rg:u*1.6,lw:u*1.9,top:u*(2.7+fxr*.62),bot:rh?u*3.4:u*1.2,gap:u*1.1,np:u*.55,rh};}
+function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0)+(D.items.some(x=>x.sec)?1.4:0); return {u,fxr,cw:u*.62,rg:u*1.6,lw:u*1.9,top:u*(2.7+fxr*.62),bot:rh?u*3.4:u*1.2,gap:u*1.1,np:u*.55,rh};}
 function itemW(it,g){
   if(it.k==='bar')return {'|':g.u*.95,'||':g.u*1.15,'|:':g.u*1.5,':|':g.u*1.5,':|:':g.u*2.1}[it.t]||g.u;
   if(g.rh)return T.beatW(it)*g.cw+g.u*(.72+1.05*Math.sqrt(T.ticksOf(it.d||P.dur)/T.TPQ));
@@ -624,8 +662,10 @@ function simHidden(it){const H=new Set(); if(P.sim===false)return H;
     for(let k=x;k<=y;k++)H.add(k); H.add('m'+x+':'+y);}
   return H;}
 function drawFxBands(ly,{g,sys,pos,it,noteX,HID}){if(!g.fxr)return; const u=g.u;
+  const hasTq=it.some(x=>x.tq);
+  if(hasTq)it.forEach((x,i)=>{if(x.k!=='beat'||!x.tq||isTail(i)||HID.has(i))return; const s=sys[pos[i].si], y=s.top-u*.62; ly.appendChild(svgEl('text',{x:noteX(i)+g.cw/2,y,'text-anchor':'middle','font-size':u*(x.tq==='R'?.5:.62),'font-weight':800,fill:x.tq==='S'||x.tq==='P'?'#f9a8d4':'#d4d4d8','font-family':'system-ui'},x.tq==='R'?'rasg.':x.tq));});
   const kinds=[['lr','let ring','#86efac'],['pm','P.M.','#fda4af']].filter(([k])=>it.some(x=>x[k]));
-  kinds.forEach(([k,lab,col],ri)=>{let run=null; const flush=()=>{if(!run)return; const s=sys[run.si], y=s.top-u*(.72+ri*.62);
+  kinds.forEach(([k,lab,col],ri)=>{let run=null; const flush=()=>{if(!run)return; const s=sys[run.si], y=s.top-u*(.72+(ri+(hasTq?1:0))*.62);
       ly.appendChild(svgEl('text',{x:run.x1,y:y+u*.2,'font-size':u*.56,'font-weight':800,fill:col,'font-style':'italic'},lab));
       const xs=run.x1+u*(k==='pm'?1.5:2.3); if(run.x2>xs+u*.2){ly.appendChild(svgEl('line',{x1:xs,y1:y,x2:run.x2,y2:y,stroke:col,'stroke-width':1.3,'stroke-dasharray':'4 3'})); ly.appendChild(svgEl('line',{x1:run.x2,y1:y-u*.22,x2:run.x2,y2:y+u*.22,stroke:col,'stroke-width':1.3}));}
       run=null;};
@@ -767,6 +807,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
       if(n.ha){lyN.appendChild(svgEl('path',{d:`M${xl-g.u*.18},${y} L${xl+tw/2},${y-g.u*.62} L${xl+tw+g.u*.18},${y} L${xl+tw/2},${y+g.u*.62} Z`,fill:'#0e0e10',stroke:'#fde68a','stroke-width':1.4}));}
       else lyN.appendChild(svgEl('rect',{x:xl-g.u*.14,y:y-g.u*.52,width:tw+g.u*.28,height:g.u*1.04,rx:3,fill:'#0e0e10'}));
       const col=n.f==='x'?'#fca5a5':n.ti?'#9b9ba6':n.g?'#8f8f99':n.ha?'#fde68a':'#f4f4f6';
+      if(n.tp)lyTop.appendChild(svgEl('text',{x:xl+tw/2,y:y-g.u*.62,'text-anchor':'middle','font-size':g.u*.5,'font-weight':900,fill:'#fbbf24'},'T'));
       if(n.ti){let j=T.prevBeatIdx(it,k); while(j>=0&&!it[j].n[r])j=T.prevBeatIdx(it,j); const same=j>=0&&pos[j].si===p.si, xa=same?noteX(j)+String(it[j].n[r].f).length*g.cw/2:s.x0+g.u*.2, xb=xl+tw/2, yb=y+g.u*.55;
         lyFx.appendChild(svgEl('path',{d:`M${xa},${yb} Q${(xa+xb)/2},${yb+g.u*.55} ${xb},${yb}`,fill:'none',stroke:'#d4d4d8','stroke-width':1.5,'stroke-linecap':'round'}));}
       lyN.appendChild(svgEl('text',{x:xl,y:y+g.u*.36,'font-size':g.u*1.02,'font-weight':700,fill:col,'font-family':'system-ui,-apple-system,Segoe UI,sans-serif','style':'font-variant-numeric:tabular-nums'},t));
@@ -785,6 +826,8 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
     });
     // accord, brush, repère au-dessus
     let yt=s.top-g.u*1.05-g.fxr*g.u*.62;
+    if(x.sec){const w=g.u*(.9+x.sec.length*.5), ys=yt-(x.ch||x.br||guessOf(x)?g.u*1.05:0)-g.u*.25; lyTop.appendChild(svgEl('rect',{x:xl-g.u*.2,y:ys-g.u*.78,width:w,height:g.u*1.02,rx:4,fill:'#2dd4bf',opacity:.18,stroke:'#2dd4bf','stroke-width':1}));
+      lyTop.appendChild(svgEl('text',{x:xl-g.u*.2+w/2,y:ys,'text-anchor':'middle','font-size':g.u*.68,'font-weight':800,fill:'#5eead4','font-family':'system-ui'},x.sec));}
     if(x.ch||x.br){lyTop.appendChild(svgEl('text',{x:xl,y:yt,'font-size':g.u*.95,'font-weight':800,fill:'#fb923c','font-family':'system-ui'},(x.ch||'')+(x.br?' '+x.br:''))); yt-=g.u*1.05;}
     else if(!PRINT){const gs=guessOf(x); if(gs){lyTop.appendChild(svgEl('text',{x:xl,y:yt,'font-size':g.u*.85,'font-weight':700,'font-style':'italic',fill:'#fb923c',opacity:.42,'font-family':'system-ui'},gs+' ?')); yt-=g.u*1.05;}}
     if(x.mk)lyTop.appendChild(svgEl('text',{x:xl,y:yt,'font-size':g.u*.82,'font-style':'italic','font-weight':700,fill:'#c4b5fd','font-family':'Georgia,serif'},x.mk.split(' ').map(T.markTxt).join(' ')));
@@ -953,6 +996,23 @@ function repeatMeasure(){ // % : recopie la mesure précédente (ou double la me
   if(filled){const end=b+1<it.length&&it[b+1].k==='bar'?b+1:b; const ins=[...(it[end].k==='bar'?[]:[{k:'bar',t:'|'}]),...copy]; if(isTail(end)){it.splice(end,0,{k:'bar',t:'|'},...copy);} else {it.splice(end+1,0,...copy,...(it[end+1]&&it[end+1].k==='bar'?[]:[{k:'bar',t:'|'}]));} C.i=it.indexOf(copy[0]);}
   else{const rm=it.slice(a,b+1).filter((q,k)=>T.isBeat(q)&&!isTail(a+k)).length; it.splice(a,rm,...copy); C.i=a;}
   tail(); fixCursor(); render(); toast('Mesure recopiée');}
+const SEC_P=['Intro','Couplet','Pré-refrain','Refrain','Pont','Solo','Break','Outro','Fin'];
+function secDlg(){const b=curBeat(); if(!b)return;
+  const d=dlg(`<h3>Section <button class="ic" data-x>✕</button></h3><div class="te-chips">${SEC_P.map(s=>`<button data-sp="${esc(s)}" aria-pressed="${b.sec===s}">${esc(s)}</button>`).join('')}</div>
+    <input data-sn value="${esc(b.sec||'')}" placeholder="Ou un nom libre : Couplet 2, Riff…" style="width:100%">
+    <div style="display:flex;gap:8px;justify-content:flex-end">${b.sec?'<button data-sdel style="color:#fca5a5">Retirer</button>':''}<button class="te-ok" data-sok>OK</button></div>`);
+  const inp=d.querySelector('[data-sn]'); setTimeout(()=>inp.focus(),30);
+  const ok=v=>{closeDlg(); snap(); if(v)b.sec=v; else delete b.sec; render();};
+  d.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t)return; e.stopPropagation();
+    if(t.dataset.sp)ok(t.dataset.sp); else if(t.hasAttribute('data-sok'))ok(inp.value.trim()); else if(t.hasAttribute('data-sdel'))ok(''); else if(t.hasAttribute('data-x'))closeDlg();});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); ok(inp.value.trim());}});}
+function sectionList(){ // sections de toutes les pistes, par numéro de mesure
+  const out=[]; SONG.tracks.forEach(tr=>{let m=0; tr.items.forEach(x=>{if(x.k==='bar')m++; else if(x.sec&&!out.some(o=>o.m===m&&o.n===x.sec))out.push({m,n:x.sec});});});
+  return out.sort((a,b)=>a.m-b.m);}
+function jumpMeasure(m){const it=items(); let k=0, i=0; while(i<it.length&&k<m){if(it[i].k==='bar')k++; i++;} jumpTo(Math.min(i,it.length-1),false);}
+function secPop(btn){const R0=btn.getBoundingClientRect(), L=sectionList();
+  const p=popAt(`<div class="te-lab">Sections</div><div class="te-grid" style="grid-template-columns:1fr">${L.map(s=>`<button data-jm="${s.m}"><b>${esc(s.n)}</b> <small style="color:var(--mu)">mesure ${s.m+1}</small></button>`).join('')||'<span style="color:var(--mu);font-size:13px">Aucune section : appui long au-dessus d’un temps, puis « Nommer une section ».</span>'}</div>`,R0.left+R0.width/2,R0.bottom+4);
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-jm]'); if(!b)return; e.stopPropagation(); closePop(); jumpMeasure(+b.dataset.jm);});}
 function barStart(i){const it=items(); let j=i; while(j>0&&it[j-1].k!=='bar')j--; return j;}
 function barEnd(i){const it=items(); let j=i; while(j<it.length-1&&it[j+1].k!=='bar')j++; return j;}
 function jumpTo(i,ext){const it=items(), from={...C}; if(!T.isBeat(it[i])){const j=T.nextBeatIdx(it,i); i=j>=0?j:T.prevBeatIdx(it,i);} if(i<0)return;
@@ -1038,9 +1098,10 @@ function notePop(){const n=curNote(); if(!n)return; const [x,y]=cellXY();
   const p=popAt(`<div class="te-lab">Note ${esc(n.f==='x'?'×':n.f)} · corde ${esc(T.labelsOf(D.tun)[C.s])}</div>
     <div class="te-fx">${FX.map(([k,l,,c])=>`<button data-fx="${k}" style="--fxc:${c}" aria-pressed="${fxOn(n,k)}">${fxIcon(k)}<small>${l}</small></button>`).join('')}<button data-act="del" style="--fxc:#fca5a5">⌫<small>Effacer</small></button></div>
     ${n.b?`<div class="te-lab">Bend</div><div class="te-grid">${[[1,'½ ton'],[2,'1 ton'],[3,'1 ton ½']].map(([v,l])=>`<button data-bend="${v}" aria-pressed="${n.b===v}">${l}</button>`).join('')}</div>`:''}
-    <div class="te-grid"><button data-act="dn">− ½ ton</button><button data-act="up">＋ ½ ton</button><button data-act="beat">Temps…</button></div>`,x,y);
+    <div class="te-grid"><button data-act="tp" aria-pressed="${!!n.tp}" title="Note tapée (main droite sur le manche)">T Tapping</button><button data-act="dn">− ½ ton</button><button data-act="up">＋ ½ ton</button><button data-act="beat">Temps…</button></div>`,x,y);
   p.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return;
     if(b.dataset.fx){toggleFx(b.dataset.fx); notePop();}
+    else if(b.dataset.act==='tp'){snap(); if(n.tp)delete n.tp; else{n.tp=1; delete n.ti;} render(); notePop();}
     else if(b.dataset.bend){snap(); curNote().b=+b.dataset.bend; render(); notePop();}
     else if(b.dataset.act==='del'){snap(); curBeat().n[C.s]=null; closePop(); render();}
     else if(b.dataset.act==='up'){transpose(1); notePop();} else if(b.dataset.act==='dn'){transpose(-1); notePop();}
@@ -1049,13 +1110,16 @@ function beatPop(){const b=curBeat(); const [x,y]=cellXY();
   const p=popAt(`<div class="te-lab">Temps</div>
     <div class="te-grid"><button data-a="chord">Accord…</button><button data-a="ins">＋ Avant</button><button data-a="bar">| Mesure</button><button data-a="del">− Temps</button></div>
     ${b.ch?`<div class="te-lab">Jeu de l’accord ${esc(b.ch)}</div><div class="te-grid">${[['','Plaqué'],['↓','Brush ↓'],['↑','Brush ↑'],['⋰','Arpège']].map(([v,l])=>`<button data-br="${v}" title="${({'↓':'Ctrl+D','↑':'Ctrl+U','⋰':'Ctrl+Maj+D'})[v]||''}" aria-pressed="${(b.br||'')===v}">${l}</button>`).join('')}</div>`:''}
-    <div class="te-grid"><button data-a="pm" aria-pressed="${!!b.pm}" title="P">P.M. palm mute</button><button data-a="lr" aria-pressed="${!!b.lr}" title="I">Let ring</button>${!b.ch&&guessOf(b)?`<button data-a="guess" title="Nom deviné d’après les notes">Nommer « ${esc(guessOf(b))} »</button>`:''}<button data-a="rep" title="%">% Recopier la mesure</button></div>
+    <div class="te-grid"><button data-a="pm" aria-pressed="${!!b.pm}" title="P">P.M. palm mute</button><button data-a="lr" aria-pressed="${!!b.lr}" title="I">Let ring</button>${!b.ch&&guessOf(b)?`<button data-a="guess" title="Nom deviné d’après les notes">Nommer « ${esc(guessOf(b))} »</button>`:''}<button data-a="rep" title="%">% Recopier la mesure</button><button data-a="sec" title="Intro, Couplet, Refrain…">§ ${b.sec?'Section : '+esc(b.sec):'Nommer une section…'}</button></div>
+    <div class="te-lab">Technique</div><div class="te-grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[['⊓','⊓ Aller','Coup de médiator vers le bas'],['V','V Retour','Coup de médiator vers le haut'],['S','S Slap','Slap (pouce)'],['P','P Pop','Pop (corde tirée)'],['R','Rasg.','Rasgueado']].map(([v,l,ti])=>`<button data-tq="${v}" aria-pressed="${b.tq===v}" title="${ti}">${l}</button>`).join('')}</div>
     <div class="te-lab">Repère</div><div class="te-grid te-mk">${T.MARKS.map(([m,l])=>`<button data-mk="${esc(m)}" title="${esc(l)}" aria-pressed="${(b.mk||'').split(' ').includes(m)}">${esc(T.markTxt(m))}</button>`).join('')}<button data-mk="" style="font-style:normal;color:var(--mu)">Aucun</button></div>
     ${RH()?'':'<div class="te-lab">Espace après</div><div class="te-grid"><button data-sp="-1">− serré</button><button data-sp="1">＋ large</button></div>'}`,x,y);
   p.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t)return; const bb=curBeat();
     if(t.dataset.a==='pm'||t.dataset.a==='lr'){beatFlag(t.dataset.a); beatPop(); return;}
     if(t.dataset.a==='guess'){snap(); bb.ch=guessOf(bb); closePop(); render(); return;}
     if(t.dataset.a==='rep'){closePop(); repeatMeasure(); return;}
+    if(t.dataset.a==='sec'){closePop(); secDlg(); return;}
+    if(t.dataset.tq){snap(); bb.tq=bb.tq===t.dataset.tq?undefined:t.dataset.tq; if(!bb.tq)delete bb.tq; render(); beatPop(); return;}
     if(t.dataset.a==='chord'){closePop(); chordDlg();} else if(t.dataset.a==='ins'){closePop(); insBeat();} else if(t.dataset.a==='bar'){closePop(); insBar('|');} else if(t.dataset.a==='del'){closePop(); delBeat();}
     else if(t.dataset.br!=null){snap(); if(t.dataset.br)bb.br=t.dataset.br; else delete bb.br; render(); beatPop();}
     else if(t.dataset.mk!=null){snap(); const m=t.dataset.mk; let L=(bb.mk||'').split(' ').filter(Boolean); if(!m)L=[]; else if(L.includes(m))L=L.filter(x=>x!==m); else L.push(m); if(L.length)bb.mk=L.join(' '); else delete bb.mk; render(); beatPop();}
@@ -1273,6 +1337,7 @@ function build(){
     else if(b.hasAttribute('data-keys'))keysDlg();
     else if(ds.trk!=null){const k=+ds.trk; if(k===SONG.ti)trackDlg(); else{setTrack(k); render();}}
     else if(b.hasAttribute('data-addtrk'))addTrackPop(b);
+    else if(b.hasAttribute('data-secs'))secPop(b);
     else if(ds.view){P.view=ds.view; savePrefs(); render();}
     else if(ds.flow){P.flow=ds.flow; savePrefs(); render();}
     else if(ds.i){({chord:chordDlg,bar:()=>insBar('|'),ins:insBeat,del:delBeat,mark:beatPop,mic:micToggle})[ds.i]();}
@@ -1320,5 +1385,5 @@ function finish(save){
   if(O.keepOpen)return;
   root.hidden=true;
 }
-G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get song(){return SONG;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,getSel:()=>SEL,tuPop,importFile,songFromScore,setSong,exportMidi,printTab,micToggle,get mic(){return MIC;},addTrack,setTrack:k=>{setTrack(k); render();},setView:v=>{P.view=v; render();},playToggle,get play(){return play;},setWork:w=>{P.work=Object.assign({},P.work||{},w);},get P(){return P;}}};
+G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get song(){return SONG;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,getSel:()=>SEL,secDlg,makeBass,bassDlg,jumpMeasure,sectionList,tuPop,importFile,songFromScore,setSong,exportMidi,printTab,micToggle,get mic(){return MIC;},addTrack,setTrack:k=>{setTrack(k); render();},setView:v=>{P.view=v; render();},playToggle,get play(){return play;},setWork:w=>{P.work=Object.assign({},P.work||{},w);},get P(){return P;}}};
 })(window);
