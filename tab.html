@@ -659,13 +659,29 @@ const CSS=`
 .te-diag{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .te-diag svg{flex:none}
 .te-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147480020;background:#2a2a30;border:1px solid #3a3a42;color:var(--tx);padding:9px 16px;border-radius:12px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
+/* tablette et petit écran : en-tête sans débordement */
+@media (max-width:1300px){
+  .te-hd{gap:6px;padding:6px 10px}
+  .te-hd button{padding:0 11px}
+  .te-ttl small{display:none}
+  .te-ttl{min-width:120px}
+  .te-hd .te-zoom,.te-hd [data-redo]{display:none}
+  .te-micb .te-hide-s{display:none}
+  .te-zoom2{display:inline-flex!important}
+  .te-dock{width:290px;padding:10px;gap:12px}
+}
+@media (pointer:coarse){
+  .te-kbh{display:none}
+  .te-trk{flex-wrap:wrap;overflow-x:visible}
+  .te-trk>span[style*="flex:1"]{display:none}
+}
 /* téléphone / tablette portrait : panneau en bas */
 @media (max-width:900px),(orientation:portrait) and (max-width:1100px){
   .te-body{flex-direction:column}
-  .te-dock{width:auto;border-left:0;border-top:1px solid #26262b;max-height:48dvh;padding:8px 10px;gap:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+  .te-dock{width:auto;border-left:0;border-top:1px solid #26262b;max-height:42dvh;padding:8px 10px;gap:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
   .te-dock .te-lab{display:none}
   .te-dock .te-sec.te-wide{grid-column:1/-1}
-  .te-keys button{min-height:42px;font-size:18px}
+  .te-keys button{min-height:40px;font-size:18px}
   .te-arrows button{min-height:40px}
   .te-fx{grid-template-columns:repeat(8,minmax(0,1fr))}
   .te-fx button{min-height:42px}.te-fx button small{font-size:8.5px}
@@ -679,9 +695,11 @@ const CSS=`
   .te-zoom2{display:inline-flex!important}
   .te-selbar{bottom:10px}
 }
-@media (max-width:560px){
+@media (max-width:900px){
   .te-hd{flex-wrap:wrap;gap:6px;padding:6px 8px}
   .te-hd>*{order:3}.te-hd>[data-close]{order:0}.te-ttl{order:1;flex:1 1 calc(100% - 150px)}.te-hd>.te-ok{order:2}
+}
+@media (max-width:560px){
   .te-hd button{min-height:32px;padding:0 10px;font-size:13px}.te-tun{padding:1px 10px!important}
   .te-ttl input{font-size:15px;min-height:28px}
   .te-fx button small{display:none}
@@ -799,7 +817,8 @@ function layoutAll(){
   systems.forEach((ms,si)=>{sysAll.push(y-g.gap*.6); sysSec.push(secAt(ms[0]));
     const xs0=x0+g.u*.35+(si===0?sigW:0), tot=ms.reduce((a,m)=>a+WM[m],0); let sc=Math.min(1,(avail-(si===0?sigW:0))/tot);
     if(PRINT){const fit=(avail-(si===0?sigW:0))/tot, short=si===systems.length-1&&(PL.per?ms.filter(hasB).length<PL.per:tot<avail*.7); sc=short?Math.min(scPrev,fit):fit; if(!short)scPrev=sc;}
-    TR.forEach((tr,k)=>{const gk=GS[k], s={y,top:y+gk.top,at:y+gk.top-gk.stH,idx:[],x0,ghost:[]}; s.bot=s.top+(tr.tun.length-1)*gk.rg; let x=xs0;
+    TR.forEach((tr,k)=>{const gk=GS[k], ks=[]; ms.forEach(m=>{const r=MS[k][m]; if(r)for(let i=r[0];i<=r[1];i++)ks.push(i);}); D=tr; const A=sysTop(gk,tr.items,ks,k>0); D=act;
+      const tp=y+A.top+(si===0&&k===0&&gk.rh?g.u*.4:0), s=Object.assign(A,{y,top:tp,at:tp-gk.stH,idx:[],x0,ghost:[]}); s.bot=s.top+(tr.tun.length-1)*gk.rg; let x=xs0;
       ms.forEach(m=>{const r=MS[k][m], wm=WM[m]*sc, xm=x;
         if(!(r&&tr.items[r[1]].k==='bar')&&barEnd[m])s.ghost.push(xm+wm-g.u*.47);
         if(r&&COL[m]){const c=COL[m], scl=sc, colX=[]; let cx=xm+g.u*.3*scl; c.on.forEach((o,j)=>{colX.push(cx); cx+=c.cw[j]*scl;}); const endX=cx;
@@ -1364,13 +1383,17 @@ function workPop(btn){const R0=btn.getBoundingClientRect(); const W=WK();
 const DENS={compact:{rg:1.22,h:.86,gap:.55,rb:3.05,l:'Compact'},normal:{rg:1.42,h:1,gap:1,rb:3.3,l:'Normal'},large:{rg:1.68,h:1.15,gap:1.45,rb:3.5,l:'Aéré'}};
 const densOf=()=>DENS[(PRINT&&PL.dens)||P.dens]||DENS.normal;
 let NOSEC=false; // vue « Tout » : le nom des sections n'est écrit qu'au-dessus de la première piste
-function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, dn=densOf(), rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0)+(D.items.some(x=>x.sec)&&!NOSEC?1.4:0); const diagH=P.diag&&D.items.some(x=>x.ch)?3:0, ly=P.lyr!==false&&D.items.some(x=>x.ly)?1.5:0, st=!!P.staff&&!D.drum, sp=u*.5, stA=sp*6.5, stH=st?stA+4*sp+sp*5:0; return {u,fxr,ly,st,sp,stA,stH,dn,cw:u*.62,rg:u*dn.rg,lw:u*1.9,top:u*(2.7+fxr*.62+diagH)+stH,bot:(rh?u*dn.rb:u*1.2)+ly*u,gap:u*1.1*dn.gap,np:u*.55,rh};}
+function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, dn=densOf(), rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0);  const secH=D.items.some(x=>x.sec)&&!NOSEC?1:0; const diagH=P.diag&&D.items.some(x=>x.ch)?3:0, ly=P.lyr!==false&&D.items.some(x=>x.ly)?1.5:0, st=!!P.staff&&!D.drum, sp=u*.5, stA=sp*6.5, stH=st?stA+4*sp+sp*5:0; return {u,fxr,ly,st,sp,stA,stH,dn,cw:u*.62,rg:u*dn.rg,lw:u*1.9,top:u*(2.7+fxr*.62+secH*1.1+diagH)+stH,bot:(rh?u*dn.rb:u*1.2)+ly*u,gap:u*1.1*dn.gap,np:u*.55,rh};}
 function itemW(it,g){
   if(it.k==='bar')return {'|':g.u*.95,'||':g.u*1.15,'|:':g.u*1.5,':|':g.u*1.5,':|:':g.u*2.1}[it.t]||g.u;
   if(g.rh&&MIC)return Math.max(g.u*.9,T.ticksOf(it.d||P.dur)/T.TPQ*g.u*3.4);
   const hf=g.dn?g.dn.h:1;
   if(g.rh)return T.beatW(it)*g.cw+g.u*(.72+1.05*Math.sqrt(T.ticksOf(it.d||P.dur)/T.TPQ))*hf;
   return T.beatW(it)*g.cw+(g.np*2+(Math.max(1,it.sp||1)-1)*g.u*.42)*hf;}
+function sysTop(g,it,ks,nosec){let tq=0,pm=0,lr=0,sec=0,ch=0,dg=0;
+  for(const k of ks){const x=it[k]; if(!x)continue; if(x.k==='bar'){if(x.mk)ch=1; continue;} if(x.tq)tq=1; if(x.pm)pm=1; if(x.lr)lr=1; if(x.sec&&!nosec)sec=1;
+    if(x.ch||x.br||x.mk){ch=1; if(x.ch&&P.diag)dg=1;} else if(!PRINT&&!ch&&guessOf(x))ch=1;}
+  return {tq,pm,lr,fx:tq+pm+lr,sec,top:g.u*(1.35+(ch?1.15:0)+(tq+pm+lr)*.72+(tq+pm+lr?.75:0)+(sec?1.2:0)+(dg?2.9:0))+g.stH};}
 let PL={}; // mise en page papier : per (mesures par ligne), secLine (section à la ligne)
 function layout(){
   const g=geom(), el=$('.te-staff',root), SC=P.flow==='scroll'&&!PRINT, W0=Math.max(260,el.clientWidth-24), x0=g.lw+g.u*.3, avail=SC?1e9:W0-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
@@ -1387,7 +1410,7 @@ function layout(){
     cur.nm++; i=j;}
   if(cur.idx.length)sys.push(cur);
   const pos=[]; let y=4, fPrev=1;
-  sys.forEach((s,si)=>{s.y=y; s.top=y+g.top; s.at=s.top-g.stH; s.bot=s.top+(S()-1)*g.rg; s.x0=x0; const xs=x0+g.u*.35+(si===0?sigW:0)+(it[s.idx[0]].br?g.u*.5:0);
+  sys.forEach((s,si)=>{s.y=y; const A=sysTop(g,it,s.idx,false); Object.assign(s,A); s.top=y+A.top+(si===0&&g.rh?g.u*.4:0); s.at=s.top-g.stH; s.bot=s.top+(S()-1)*g.rg; s.x0=x0; const xs=x0+g.u*.35+(si===0?sigW:0)+(it[s.idx[0]].br?g.u*.5:0);
     let f=1; if(PRINT&&!SC){const room=x0+avail-xs-g.u*.2; let fixed=0, flex=0; s.idx.forEach(k=>{const w=itemW(it[k],g); if(it[k].k==='bar')fixed+=w; else flex+=w;});
       const fit=flex?(room-fixed)/flex:1, last=si===sys.length-1, short=last&&(PL.per?s.nm<PL.per:fixed+flex<room*.7); f=short?Math.min(fPrev,fit):fit; f=Math.max(.5,f); if(!short)fPrev=f;}
     let x=xs; s.idx.forEach(k=>{const w=itemW(it[k],g)*(it[k].k==='bar'?1:f); pos[k]={x,w,si}; x+=w;}); const lk=s.idx[s.idx.length-1]; s.endBar=it[lk].k==='bar'; s.x1=s.endBar?pos[lk].x+pos[lk].w/2+(it[lk].t===':|'||it[lk].t==='||'?g.u*.34:0):x+g.u*.2;
@@ -1415,10 +1438,9 @@ function simHidden(it){const H=new Set(); if(P.sim===false)return H;
     for(let k=x;k<=y;k++)H.add(k); H.add('m'+x+':'+y);}
   return H;}
 function drawFxBands(ly,{g,sys,pos,it,noteX,HID}){if(!g.fxr)return; const u=g.u;
-  const hasTq=it.some(x=>x.tq);
-  if(hasTq)it.forEach((x,i)=>{if(x.k!=='beat'||!x.tq||isTail(i)||HID.has(i))return; const s=sys[pos[i].si], y=s.at-u*.62; ly.appendChild(svgEl('text',{x:noteX(i)+g.cw/2,y,'text-anchor':'middle','font-size':u*(x.tq==='R'?.5:.62),'font-weight':800,fill:x.tq==='S'||x.tq==='P'?'#f9a8d4':'#d4d4d8','font-family':'system-ui'},x.tq==='R'?'rasg.':x.tq));});
+  it.forEach((x,i)=>{if(x.k!=='beat'||!x.tq||isTail(i)||HID.has(i))return; const s=sys[pos[i].si], y=s.at-u*1.05; ly.appendChild(svgEl('text',{x:noteX(i)+g.cw/2,y,'text-anchor':'middle','font-size':u*(x.tq==='R'?.5:.62),'font-weight':800,fill:x.tq==='S'||x.tq==='P'?'#f9a8d4':'#d4d4d8','font-family':'system-ui'},x.tq==='R'?'rasg.':x.tq));});
   const kinds=[['lr','let ring','#86efac'],['pm','P.M.','#fda4af']].filter(([k])=>it.some(x=>x[k]));
-  kinds.forEach(([k,lab,col],ri)=>{let run=null; const flush=()=>{if(!run)return; const s=sys[run.si], y=s.at-u*(.72+(ri+(hasTq?1:0))*.62);
+  kinds.forEach(([k,lab,col])=>{let run=null; const flush=()=>{if(!run)return; const s=sys[run.si], ri=k==='pm'&&s.lr?1:0, y=s.at-u*(1.5+(ri+(s.tq?1:0))*.72);
       ly.appendChild(svgEl('text',{x:run.x1,y:y+u*.2,'font-size':u*.56,'font-weight':800,fill:col,'font-style':'italic'},lab));
       const xs=run.x1+u*(k==='pm'?1.5:2.3); if(run.x2>xs+u*.2){ly.appendChild(svgEl('line',{x1:xs,y1:y,x2:run.x2,y2:y,stroke:col,'stroke-width':1.3,'stroke-dasharray':'4 3'})); ly.appendChild(svgEl('line',{x1:run.x2,y1:y-u*.22,x2:run.x2,y2:y+u*.22,stroke:col,'stroke-width':1.3}));}
       run=null;};
@@ -1626,7 +1648,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
   drawFxBands(lyTop,{g,sys,pos,it,noteX,HID});
   it.forEach((x,k)=>{const p=pos[k], s=sys[p.si];
     if(HID.has(k))return;
-    if(x.k==='bar'){drawBar(lyLn,x,p,s,g); if(numOn&&k<it.length-1&&!(k===it.length-2&&isTail(it.length-1)&&!RH()))lyTop.appendChild(svgEl('text',{x:p.x+p.w/2+g.u*.18,y:s.at-g.u*.58,'font-size':g.u*.5,'font-weight':700,fill:'#6b6b75','font-family':'system-ui'},String(mNum[k]+1))); if(x.mk)lyTop.appendChild(svgEl('text',{x:p.x+p.w/2,y:s.at-g.u*1.05-g.fxr*g.u*.62,'text-anchor':'middle','font-size':g.u*.82,'font-style':'italic','font-weight':700,fill:'#c4b5fd','font-family':'Georgia,serif'},x.mk.split(' ').map(T.markTxt).join(' ')));return;}
+    if(x.k==='bar'){drawBar(lyLn,x,p,s,g); if(numOn&&k<it.length-1&&!(k===it.length-2&&isTail(it.length-1)&&!RH()))lyTop.appendChild(svgEl('text',{x:p.x+p.w/2+g.u*.18,y:s.at-g.u*.58,'font-size':g.u*.5,'font-weight':700,fill:'#6b6b75','font-family':'system-ui'},String(mNum[k]+1))); if(x.mk)lyTop.appendChild(svgEl('text',{x:p.x+p.w/2,y:s.at-g.u*1.05-(s.fx?s.fx*.72+.7:0)*g.u,'text-anchor':'middle','font-size':g.u*.82,'font-style':'italic','font-weight':700,fill:'#c4b5fd','font-family':'Georgia,serif'},x.mk.split(' ').map(T.markTxt).join(' ')));return;}
     const xl=noteX(k);
     if(D.drum){x.n.forEach((n,r)=>{if(!n)return; const y=ry(s,r), m=D.tun[r], cym=T.DRUM_CYM.has(m), xc=xl+g.cw/2, rr=g.u*.34*(n.ac?1.2:1), col=n.g?'#8f8f99':cym?'#bae6fd':'#f4f4f6';
         lyN.appendChild(svgEl('rect',{x:xc-rr-2,y:y-rr-2,width:rr*2+4,height:rr*2+4,rx:3,fill:PRINT?'#000':'#0e0e10'}));
@@ -1657,7 +1679,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
         else{const up=lc!=='\\'; lyFx.appendChild(svgEl('line',{x1:xr+g.u*.05,y1:y+(up?g.u*.32:-g.u*.32),x2:xe-g.u*.05,y2:y+(up?-g.u*.32:g.u*.32),stroke:'#7dd3fc','stroke-width':1.8,'stroke-linecap':'round'}));}}
     });
     // accord, brush, repère au-dessus
-    let yt=s.at-g.u*1.05-g.fxr*g.u*.62;
+    let yt=s.at-g.u*1.05-(s.fx?s.fx*.72+.7:0)*g.u;
     if(x.sec&&!opt.nosec){const w=g.u*(.9+x.sec.length*.5), ys=yt-(x.ch||x.br||guessOf(x)?g.u*1.05:0)-g.u*.25-(P.diag&&x.ch?g.u*2.9:0); lyTop.appendChild(svgEl('rect',{x:xl-g.u*.2,y:ys-g.u*.78,width:w,height:g.u*1.02,rx:4,fill:'#2dd4bf',opacity:.18,stroke:'#2dd4bf','stroke-width':1}));
       lyTop.appendChild(svgEl('text',{x:xl-g.u*.2+w/2,y:ys,'text-anchor':'middle','font-size':g.u*.68,'font-weight':800,fill:'#5eead4','font-family':'system-ui'},x.sec));}
     if(x.ch&&P.diag)drawDiag(lyTop,x.ch,xl,yt-g.u*1.25,g);
@@ -2198,7 +2220,7 @@ function updSelBar(){const bar=$('.te-selbar',root); if(!SEL){bar.hidden=true; r
 function updStatus(){const st=$('.te-status',root); if(!st)return; const b=curBeat(), n=curNote(), labs=T.labelsFor(D);
   const nb=items().filter(T.isBeat).length, bi=items().slice(0,C.i+1).filter(T.isBeat).length;
   let mtxt=''; if(RH()){let m=1; for(let q=0;q<C.i;q++)if(items()[q].k==='bar')m++; const d=(b&&b.d)||P.dur; mtxt=`<span>Mesure <b>${m}</b></span><span><b>${T.DUR_N[d.v]}${d.dot?' pointée':''}${T.tuOf(d)?' ('+T.TU_N[T.tuOf(d)].toLowerCase()+')':''}</b></span>`;}
-  st.innerHTML=(RH()?`<button class="te-autob" data-autobar aria-pressed="${SONG.rh.auto!==false}" title="Découpe automatique des mesures : les barres se replacent selon la signature. Désactivée, les barres restent en place."><i></i>Découpe auto</button><button class="te-autob" data-afill aria-pressed="${!!P.afill}" title="En sortant d’une mesure incomplète, elle est complétée par des silences"><i></i>Compléter auto</button>`:'')+mtxt+`<span>Temps <b>${bi}</b>/${nb}</span><span>Corde <b>${esc(labs[C.s])}</b></span>${n?`<span>Note <b>${esc(n.f==='x'?'×':n.f)}</b>${n.f!=='x'?' · '+T.noteName(midiOf(C.s,n)):''}</span>`:''}${b&&b.ch?`<span>Accord <b>${esc(b.ch)}</b></span>`:''}<span style="margin-left:auto"><span class="k">R</span> silence · <span class="k">+</span><span class="k">−</span> ${RH()?'durée':'espace'} · <span class="k">${IS_MAC?'⌘':'Ctrl'}+←→</span> mesure · <span class="k">Espace</span> écouter <button class="te-help" data-keys title="Tous les raccourcis (?)">⌨ Raccourcis</button></span>`;}
+  st.innerHTML=(RH()?`<button class="te-autob" data-autobar aria-pressed="${SONG.rh.auto!==false}" title="Découpe automatique des mesures : les barres se replacent selon la signature. Désactivée, les barres restent en place."><i></i>Découpe auto</button><button class="te-autob" data-afill aria-pressed="${!!P.afill}" title="En sortant d’une mesure incomplète, elle est complétée par des silences"><i></i>Compléter auto</button>`:'')+mtxt+`<span>Temps <b>${bi}</b>/${nb}</span><span>Corde <b>${esc(labs[C.s])}</b></span>${n?`<span>Note <b>${esc(n.f==='x'?'×':n.f)}</b>${n.f!=='x'?' · '+T.noteName(midiOf(C.s,n)):''}</span>`:''}${b&&b.ch?`<span>Accord <b>${esc(b.ch)}</b></span>`:''}<span class="te-kbh" style="margin-left:auto"><span class="k">R</span> silence · <span class="k">+</span><span class="k">−</span> ${RH()?'durée':'espace'} · <span class="k">${IS_MAC?'⌘':'Ctrl'}+←→</span> mesure · <span class="k">Espace</span> écouter <button class="te-help" data-keys title="Tous les raccourcis (?)">⌨ Raccourcis</button></span>`;}
 
 /* ---------- construction ---------- */
 function build(){
