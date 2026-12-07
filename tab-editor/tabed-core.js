@@ -64,20 +64,22 @@ function linkChar(n,nn){
 
 /* --- rythme ---
    doc.rh = { on:true, sig:[4,4], tempo:90 } (absent ou on:false = mode libre, barres posées à la main)
-   beat.d = { v:1|2|4|8|16|32 (ronde…triple croche), dot?:1, tri?:1 } ; 48 ticks par noire */
-const TPQ=48, DUR_V=[1,2,4,8,16,32], DUR_L={1:'W',2:'H',4:'Q',8:'E',16:'S',32:'T'}, DUR_N={1:'Ronde',2:'Blanche',4:'Noire',8:'Croche',16:'Double croche',32:'Triple croche'};
-const ticksOf=d=>d?Math.round(TPQ*4/d.v*(d.dot?1.5:1)*(d.tri?2/3:1)):0;
+   beat.d = { v:1|2|4|8|16|32 (ronde…triple croche), dot?:1, tu?:3|5|6|7 (n-olet) } ; 1680 ticks par noire (divisible par 3, 5 et 7) */
+const TPQ=1680, DUR_V=[1,2,4,8,16,32], DUR_L={1:'W',2:'H',4:'Q',8:'E',16:'S',32:'T'}, DUR_N={1:'Ronde',2:'Blanche',4:'Noire',8:'Croche',16:'Double croche',32:'Triple croche'};
+const TU_IN={3:2,5:4,6:4,7:4}, TU_N={3:'Triolet',5:'Quintolet',6:'Sextolet',7:'Septolet'};
+const tuOf=d=>d?(d.tu||(d.tri?3:0)):0;
+const ticksOf=d=>{if(!d)return 0; const n=tuOf(d); return Math.round(TPQ*4/d.v*(d.dot?1.5:1)*(n?TU_IN[n]/n:1));};
 const measTicks=sig=>Math.round(sig[0]*TPQ*4/sig[1]);
 const rhOn=doc=>!!(doc&&doc.rh&&doc.rh.on);
-const durTok=d=>DUR_L[d.v]+(d.dot?'.':'')+(d.tri?'3':'');
-const DUR_TOK_RE=/^([WHQESTwhqest])(\.?)(3?)$/;
-function durFromTok(s){const m=DUR_TOK_RE.exec(s); if(!m)return null; const v=+Object.keys(DUR_L).find(k=>DUR_L[k]===m[1].toUpperCase()); const d={v}; if(m[2])d.dot=1; if(m[3])d.tri=1; return d;}
+const durTok=d=>DUR_L[d.v]+(d.dot?'.':'')+(tuOf(d)?String(tuOf(d)):'');
+const DUR_TOK_RE=/^([WHQESTwhqest])(\.?)([3567]?)$/;
+function durFromTok(s){const m=DUR_TOK_RE.exec(s); if(!m)return null; const v=+Object.keys(DUR_L).find(k=>DUR_L[k]===m[1].toUpperCase()); const d={v}; if(m[2])d.dot=1; if(m[3])d.tu=+m[3]; return d;}
 function durFromCols(cols){ // espacement ASCII (1 colonne = 1 double croche) -> durée la plus proche
   const C=[[1,{v:16}],[2,{v:8}],[3,{v:8,dot:1}],[4,{v:4}],[6,{v:4,dot:1}],[8,{v:2}],[12,{v:2,dot:1}],[16,{v:1}]];
   let best=C[0]; C.forEach(c=>{if(Math.abs(c[0]-cols)<Math.abs(best[0]-cols))best=c;}); return Object.assign({},best[1]);}
-const DUR_ALL=[[288,{v:1,dot:1}],[192,{v:1}],[144,{v:2,dot:1}],[96,{v:2}],[72,{v:4,dot:1}],[48,{v:4}],[36,{v:8,dot:1}],[24,{v:8}],[18,{v:16,dot:1}],[12,{v:16}],[6,{v:32}]];
+const DUR_ALL=[[288,{v:1,dot:1}],[192,{v:1}],[144,{v:2,dot:1}],[96,{v:2}],[72,{v:4,dot:1}],[48,{v:4}],[36,{v:8,dot:1}],[24,{v:8}],[18,{v:16,dot:1}],[12,{v:16}],[6,{v:32}]].map(([k,d])=>[k*TPQ/48,d]);
 function ticksToDurs(t){const out=[]; for(const [k,d] of DUR_ALL){while(t>=k){out.push(Object.assign({},d)); t-=k;}} return t===0?out:null;}
-const colsOf=d=>Math.max(1,Math.round(ticksOf(d)/12));
+const colsOf=d=>Math.max(1,Math.round(ticksOf(d)/(TPQ/4)));
 const isTailAt=(items,i)=>i===items.length-1&&isEmpty(items[i]);
 /* barres automatiques : les barres « | » simples sans repère sont recalculées ; les autres (‖, reprises, repères) restent et ouvrent une nouvelle mesure */
 function normBars(doc,defDur){
@@ -90,7 +92,7 @@ function normBars(doc,defDur){
     if(!x.d)x.d=Object.assign({},defDur||{v:8});
     if(isTailAt(it,i))break;
     const tk=ticksOf(x.d);
-    if(acc<M&&acc+tk>M&&!x.d.tri){ // la note déborde : coupée en notes liées de part et d'autre de la barre
+    if(acc<M&&acc+tk>M&&!tuOf(x.d)){ // la note déborde : coupée en notes liées de part et d'autre de la barre
       const p1=ticksToDurs(M-acc), p2=ticksToDurs(acc+tk-M);
       if(p1&&p2&&p1.length+p2.length>1){const parts=[...p1,...p2], out=[x], last=x.n.map(n=>n);
         for(let q=1;q<parts.length;q++){const nb={k:'beat',n:x.n.map(n=>!n||n.f==='x'?null:Object.assign({f:n.f,ti:1},n.v?{v:1}:{},n.g?{g:1}:{},n.ha?{ha:1}:{})),sp:1,d:parts[q]};
@@ -104,6 +106,14 @@ function normBars(doc,defDur){
   }
 }
 /* mesures : début, fin, durée remplie (sans le temps vide final) */
+function rebar(doc,defDur){ // enlève les barres simples, recolle les notes liées, puis repose les barres selon la mesure
+  const it=doc.items; for(let i=it.length-1;i>=0;i--){const x=it[i]; if(x.k==='bar'&&x.t==='|'&&!x.mk)it.splice(i,1); else if(x.k==='bar')delete x.man;}
+  for(let i=0;i<it.length-1;i++){const a=it[i], b=it[i+1]; if(!isBeat(a)||!isBeat(b)||isTailAt(it,i+1)||!a.d||!b.d||tuOf(a.d)||tuOf(b.d))continue;
+    const na=a.n.filter(Boolean), nb=b.n.filter(Boolean); if(!na.length&&!nb.length){ /* deux silences */ } else if(!nb.length||!nb.every(n=>n.ti)||!b.n.every((n,s)=>(!n&&!a.n[s])||(n&&a.n[s]&&a.n[s].f===n.f)))continue;
+    if(b.ch||b.mk||b.br)continue;
+    const d=ticksToDurs(ticksOf(a.d)+ticksOf(b.d)); if(!d||d.length!==1)continue;
+    a.d=d[0]; b.n.forEach((n,s)=>{if(n&&a.n[s]){if(n.lg)a.n[s].lg=1; if(n.sl)a.n[s].sl=1;}}); it.splice(i+1,1); i--;}
+  normBars(doc,defDur);}
 function measures(doc){
   const it=doc.items, out=[]; let cur={a:0,ticks:0,beats:0};
   for(let i=0;i<it.length;i++){const x=it[i];
@@ -127,7 +137,7 @@ function toAscii(doc,opt){
       if(idx<items.length-1&&items[idx+1].k!=='bar'){for(let r=0;r<S;r++)rows[r]+='-'; col++;}
       return;
     }
-    const w=beatW(it), sp=RH?Math.max(1,colsOf(it.d)-w):Math.max(1,it.sp|0||1);
+    const w=beatW(it), sp=RH?Math.max(1,colsOf(it.d)-w,durTok(it.d||{v:8}).length+1-w):Math.max(1,it.sp|0||1);
     const lab=(it.ch||'')+(it.br||''); if(lab)ann.push([col,lab]); if(it.mk)ann.push([col,it.mk]);
     ['pm','lr'].forEach(k=>{if(it[k]){const R=fxr[k], L=R[R.length-1]; if(L&&L.open)L.e=col+w; else R.push({s:col,e:col+w,open:true});} else {const R=fxr[k]; if(R.length)R[R.length-1].open=false;}});
     if(RH&&it.d)rhy.push([col,durTok(it.d)]);
@@ -341,5 +351,5 @@ function shapeSearch(tun,name){
   return best?best.map(f=>f<0?null:f):null;
 }
 
-G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch,ticksToDurs,songToAscii,songFromAscii,guessChord,toMidi,QUAL,isFxLine};
+G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch,ticksToDurs,rebar,tuOf,TU_IN,TU_N,songToAscii,songFromAscii,guessChord,toMidi,QUAL,isFxLine};
 })(typeof window!=='undefined'?window:globalThis);
