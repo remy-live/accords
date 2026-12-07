@@ -11,18 +11,32 @@ const NOTEL=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const PCL={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const MAXF=24;
 const PRESETS=[
-  {id:'std',n:'Standard',m:[64,59,55,50,45,40]},
-  {id:'dropd',n:'Drop D',m:[64,59,55,50,45,38]},
-  {id:'half',n:'½ ton bas',m:[63,58,54,49,44,39]},
-  {id:'dropc',n:'Drop C',m:[62,57,53,48,43,36]},
-  {id:'dadgad',n:'DADGAD',m:[62,57,55,50,45,38]},
-  {id:'openg',n:'Open G',m:[62,59,55,50,43,38]},
-  {id:'opend',n:'Open D',m:[62,57,54,50,45,38]},
-  {id:'opene',n:'Open E',m:[64,59,56,52,47,40]},
-  {id:'std7',n:'7 cordes',m:[64,59,55,50,45,40,35]},
-  {id:'bass4',n:'Basse 4',m:[43,38,33,28]},
-  {id:'bass5',n:'Basse 5',m:[43,38,33,28,23]},
-  {id:'uke',n:'Ukulélé',m:[69,64,60,67]}
+  {id:'std',g:'Guitare',n:'Standard',m:[64,59,55,50,45,40]},
+  {id:'dropd',g:'Guitare',n:'Drop D',m:[64,59,55,50,45,38]},
+  {id:'half',g:'Guitare',n:'½ ton bas',m:[63,58,54,49,44,39]},
+  {id:'full',g:'Guitare',n:'1 ton bas',m:[62,57,53,48,43,38]},
+  {id:'dropc',g:'Guitare',n:'Drop C',m:[62,57,53,48,43,36]},
+  {id:'dadgad',g:'Guitare',n:'DADGAD',m:[62,57,55,50,45,38]},
+  {id:'openg',g:'Guitare',n:'Open G',m:[62,59,55,50,43,38]},
+  {id:'opend',g:'Guitare',n:'Open D',m:[62,57,54,50,45,38]},
+  {id:'opene',g:'Guitare',n:'Open E',m:[64,59,56,52,47,40]},
+  {id:'openc',g:'Guitare',n:'Open C',m:[64,60,55,48,43,36]},
+  {id:'nash',g:'Guitare',n:'Nashville',m:[64,59,67,62,57,52]},
+  {id:'bari',g:'Guitare',n:'Baryton',m:[59,54,50,45,40,35]},
+  {id:'std7',g:'Guitare',n:'7 cordes',m:[64,59,55,50,45,40,35]},
+  {id:'std8',g:'Guitare',n:'8 cordes',m:[64,59,55,50,45,40,35,30]},
+  {id:'bass4',g:'Basse',n:'Basse 4',m:[43,38,33,28]},
+  {id:'bassdd',g:'Basse',n:'Basse Drop D',m:[43,38,33,26]},
+  {id:'bass5',g:'Basse',n:'Basse 5',m:[43,38,33,28,23]},
+  {id:'bass6',g:'Basse',n:'Basse 6',m:[48,43,38,33,28,23]},
+  {id:'uke',g:'Autres',n:'Ukulélé',m:[69,64,60,67]},
+  {id:'ukebari',g:'Autres',n:'Ukulélé baryton',m:[64,59,55,50]},
+  {id:'banjo',g:'Autres',n:'Banjo 5 (open G)',m:[62,59,55,50,67]},
+  {id:'mando',g:'Autres',n:'Mandoline',m:[76,69,62,55]},
+  {id:'bouzouki',g:'Autres',n:'Bouzouki irlandais',m:[62,57,50,43]},
+  {id:'tenor',g:'Autres',n:'Guitare ténor',m:[69,62,55,48]},
+  {id:'violon',g:'Autres',n:'Violon',m:[76,69,62,55]},
+  {id:'cello',g:'Autres',n:'Violoncelle',m:[57,50,43,36]}
 ];
 const MARKS=[['§','Segno'],['⊕','Coda'],['D.S.al⊕','D.S. al Coda'],['D.S.alFine','D.S. al Fine'],['D.C.','Da Capo'],['D.C.al⊕','D.C. al Coda'],['D.C.alFine','D.C. al Fine'],['Fine','Fine'],['1.','1re fois'],['2.','2e fois'],['x2','2 fois'],['x3','3 fois'],['x4','4 fois']];
 const MARK_RE=/^(§|⊕|D\.S\.(al⊕|alFine)?|D\.C\.(al⊕|alFine)?|Fine|[1-4]\.|x[2-9])$/;
@@ -294,7 +308,7 @@ function toMidi(song,opt){
   const tracks=[trk(t0)];
   song.tracks.forEach((tr,k)=>{if(tr.mute&&!(opt&&opt.all))return; const ch=k>=9?k+1:k; if(ch>15)return; const evs=[];
     const name=[...(tr.name||('Piste '+(k+1)))].map(c=>c.charCodeAt(0)&127); evs.push({t:0,o:0,b:[0xff,3,...vlq(name.length),...name]});
-    evs.push({t:0,o:0,b:[0xc0|ch,tr.tun.length<=5&&Math.min(...tr.tun)<36?33:25]});
+    {const pr=presetOf(tr.tun), id=pr&&pr.id, prog=id&&/^bass/.test(id)||(!pr&&Math.min(...tr.tun)<36)?33:id==='uke'||id==='ukebari'?24:id==='banjo'?105:id==='violon'?40:id==='cello'?42:id==='mando'||id==='bouzouki'?25:25; evs.push({t:0,o:0,b:[0xc0|ch,prog]});}
     let t=0; const on=new Array(tr.tun.length).fill(null); const it=tr.items;
     it.forEach((b,i)=>{if(b.k!=='beat'||isTailAt(it,i))return; const len=rh?ticksOf(b.d):(beatW(b)+Math.max(1,b.sp||1))*12;
       b.n.forEach((n,s)=>{if(!n||n.f==='x'){if(on[s]&&n){evs.push({t,o:0,b:[0x80|ch,on[s],0]}); on[s]=null;} return;}

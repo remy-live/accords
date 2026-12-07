@@ -131,7 +131,11 @@ const CSS=`
 .te-zoom2 b{font:600 11.5px ui-monospace,monospace;min-width:38px;text-align:center}.te-zoom2 button{padding:0 9px!important}
 .te-chips button{min-height:32px;border-radius:16px;font-weight:700;font-size:13px}
 .te-chips button i{font:600 11px ui-monospace,monospace;font-style:normal;opacity:.65}
-.te-str{display:grid;grid-template-columns:22px 40px 64px 40px 1fr;gap:6px;align-items:center}
+.te-str{display:grid;grid-template-columns:22px 36px auto 36px 1fr;gap:6px;align-items:center}
+.te-nsel{display:inline-flex;gap:4px}.te-nsel select{font:800 15px ui-monospace,monospace;color:var(--te);background:var(--s2);border:1px solid var(--ln);border-radius:8px;padding:4px 4px;min-height:34px}
+.te-xs{min-height:24px!important;width:24px!important;padding:0!important;font-size:11px!important;opacity:.6;margin-left:4px}
+.te-pgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}.te-pgrp>span{width:100%;font-size:11.5px;color:var(--mu);font-weight:700}
+.te-pgrp button i{font:600 10px ui-monospace,monospace;font-style:normal;opacity:.55}
 .te-str b{font:800 17px ui-monospace,monospace;text-align:center;color:var(--te)}
 .te-str span{color:var(--mu);font-size:12px}
 .te-dlg .te-mode button{min-width:0;padding:0 4px;font-size:12.5px;white-space:normal;line-height:1.1}
@@ -200,10 +204,10 @@ const allView=()=>P.view==='all'&&SONG&&SONG.tracks.length>1;
 function ensureTail(tr){const it=tr.items, l=it[it.length-1]; if(!l||!T.isBeat(l)||!T.isEmpty(l))it.push(T.emptyBeat(tr.tun.length)); if(T.rhOn(tr)){const lt=it[it.length-1]; if(!lt.d)lt.d=Object.assign({},P.dur); T.normBars(tr,P.dur);}}
 const CURS=new WeakMap();
 function setTrack(k){if(k===SONG.ti||k<0||k>=SONG.tracks.length)return; CURS.set(D,Object.assign({},C)); SONG.ti=k; link(); const c=CURS.get(D); C=c?Object.assign({},c):{i:Math.max(0,T.nextBeatIdx(D.items,-1)),s:0}; SEL=null; typing=null; closePop(); tail(); fixCursor();}
-const INSTR=[['Guitare','std'],['Basse','bass4'],['Basse 5 cordes','bass5'],['Guitare 7 cordes','std7'],['Ukulélé','uke']];
-function addTrack(kind){const pre=T.PRESETS.find(p=>p.id===kind)||T.PRESETS[0]; snap();
+const INSTR=[['Guitare','std'],['Basse','bass4'],['Basse 5 cordes','bass5'],['Guitare 7 cordes','std7'],['Ukulélé','uke'],['Banjo','banjo'],['Mandoline','mando'],['Violon','violon'],['Violoncelle','cello']];
+function addTrack(kind,label){const pre=T.PRESETS.find(p=>p.id===kind)||T.PRESETS[0]; snap();
   if(SONG.tracks.length===1&&!SONG.tracks[0].name)SONG.tracks[0].name='Guitare';
-  const base=(INSTR.find(x=>x[1]===kind)||['Piste'])[0]; let nm=base, q=2; while(SONG.tracks.some(t=>t.name===nm))nm=base+' '+(q++);
+  const base=label||(INSTR.find(x=>x[1]===kind)||['Piste'])[0]; let nm=base, q=2; while(SONG.tracks.some(t=>t.name===nm))nm=base+' '+(q++);
   const tr={name:nm,named:1,tun:pre.m.slice(),capo:0,items:[]};
   SONG.tracks.push(tr); SONG.tracks.forEach(t=>{if(t.name)t.named=1;}); link(); setTrack(SONG.tracks.length-1); if(SONG.tracks.length===2)P.view='all'; savePrefs(); render(); toast('Piste « '+nm+' » ajoutée');}
 function updTracks(){const bar=$('.te-trk',root); if(!bar)return; const n=SONG.tracks.length;
@@ -213,17 +217,18 @@ function updTracks(){const bar=$('.te-trk',root); if(!bar)return; const n=SONG.t
     +`<span style="flex:1"></span><div class="te-seg" role="group" title="Affichage"><button data-flow="wrap" aria-pressed="${P.flow!=='scroll'}" title="Revenir à la ligne">↩ Lignes</button><button data-flow="scroll" aria-pressed="${P.flow==='scroll'}" title="Une seule ligne qui défile (parchemin)">⟷ Parchemin</button></div>`
     +`<div class="te-seg te-zoom2"><button data-z="-1" title="Dézoomer">−</button><b>${Math.round(P.zoom*100)}%</b><button data-z="1" title="Zoomer">＋</button></div>`;}
 function addTrackPop(btn){const R0=btn.getBoundingClientRect();
-  const p=popAt(`<div class="te-lab">Nouvelle piste</div><div class="te-grid" style="grid-template-columns:1fr">${INSTR.map(([l,id])=>`<button data-ni="${id}">${l}</button>`).join('')}</div>`,R0.left+R0.width/2,R0.bottom+4);
-  p.addEventListener('click',e=>{const b=e.target.closest('[data-ni]'); if(!b)return; e.stopPropagation(); closePop(); addTrack(b.dataset.ni);});}
+  const p=popAt(`<div class="te-lab">Nouvelle piste</div><div class="te-grid" style="grid-template-columns:1fr 1fr">${INSTR.map(([l,id])=>`<button data-ni="${id}">${l}</button>`).join('')}<button data-ni="custom" style="grid-column:span 2">✎ Autre : cordes et accordage au choix…</button></div>`,R0.left+R0.width/2,R0.bottom+4);
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-ni]'); if(!b)return; e.stopPropagation(); closePop(); const k=b.dataset.ni; addTrack(k==='custom'?'std':k,k==='custom'?'Instrument':null); if(k==='custom')tuneDlg();});}
 function trackDlg(){const k=SONG.ti, tr=D;
   const d=dlg(`<h3>Piste <button class="ic" data-x>✕</button></h3>
     <label class="te-lab" style="display:block">Nom</label><input data-nm value="${esc(tr.name||'')}" placeholder="${esc(trName(k))}" style="width:100%">
-    <div class="te-lab">Instrument et accordage</div><div class="te-chips">${T.PRESETS.map(p=>`<button data-pre="${p.id}" aria-pressed="${p.m.join()===tr.tun.join()}">${esc(p.n)}</button>`).join('')}</div>
+    <div class="te-lab">Instrument et accordage</div>${['Guitare','Basse','Autres'].map(gr=>`<div class="te-pgrp"><span>${gr}</span>${T.PRESETS.filter(p=>p.g===gr).map(p=>`<button data-pre="${p.id}" aria-pressed="${p.m.join()===tr.tun.join()}">${esc(p.n)} <i>${p.m.length}</i></button>`).join('')}</div>`).join('')}<button data-custom>✎ Autre : nombre de cordes et accordage corde par corde…</button>
     <div class="te-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button data-mute aria-pressed="${!!tr.mute}">🔇 Muette</button><button data-up ${k?'':'disabled'}>↑ Monter</button><button data-dn ${k<SONG.tracks.length-1?'':'disabled'}>↓ Descendre</button><button data-del ${SONG.tracks.length>1?'':'disabled'} style="color:#fca5a5">Supprimer</button></div>
     <div style="display:flex;justify-content:flex-end"><button class="te-ok" data-tok>OK</button></div>`);
   const nm=d.querySelector('[data-nm]');
   d.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; e.stopPropagation();
     if(b.hasAttribute('data-x'))return closeDlg();
+    if(b.hasAttribute('data-custom')){const v=nm.value.trim(); if(v!==(tr.name||'')){snap(); tr.name=v; tr.named=1;} closeDlg(); tuneDlg(); return;}
     if(b.dataset.pre){const pr=T.PRESETS.find(p=>p.id===b.dataset.pre); setTuning(pr.m); $$('[data-pre]',d).forEach(x=>x.setAttribute('aria-pressed',x===b)); return;}
     if(b.hasAttribute('data-mute')){snap(); tr.mute=tr.mute?undefined:1; b.setAttribute('aria-pressed',!!tr.mute); render(); return;}
     if(b.hasAttribute('data-up')||b.hasAttribute('data-dn')){const j=k+(b.hasAttribute('data-up')?-1:1); snap(); const A=SONG.tracks; [A[k],A[j]]=[A[j],A[k]]; SONG.ti=j; link(); closeDlg(); render(); return;}
@@ -1101,19 +1106,23 @@ function tuneDlg(){
   const d=dlg(`<h3>Accordage <button class="ic" data-x>✕</button></h3><div class="te-lab">Préréglages</div><div class="te-chips" data-pre></div>
     <div style="display:flex;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:250px;display:flex;flex-direction:column;gap:6px"><div class="te-lab">Corde par corde</div><div data-str style="display:flex;flex-direction:column;gap:6px"></div></div>
     <div style="width:190px;display:flex;flex-direction:column;gap:8px"><div class="te-lab">Capo</div><div class="te-step"><button class="ic" data-capo="-1">−</button><b data-capo-v></b><button class="ic" data-capo="1">＋</button></div>
-    <div class="te-lab">Cordes</div><div class="te-step"><button class="ic" data-ns="-1">−</button><b data-ns-v></b><button class="ic" data-ns="1">＋</button></div>
+    <div class="te-lab">Cordes</div><div class="te-step"><button class="ic" data-ns="-1" title="Enlever la plus grave">−</button><b data-ns-v></b><button class="ic" data-ns="1" title="Ajouter une corde grave">＋</button></div><button data-nt="1" title="Ajouter une corde au-dessus de la plus aiguë">＋ corde aiguë</button>
     <div class="te-lab">Écouter</div><button data-open>🔊 Cordes à vide</button></div></div>
     <div style="display:flex;justify-content:flex-end"><button class="te-ok" data-ok>OK</button></div>`);
   const upd=()=>{const labs=T.labelsOf(tun), p=T.presetOf(tun);
-    d.querySelector('[data-pre]').innerHTML=T.PRESETS.filter(x=>x.m.length===tun.length).map(x=>`<button data-p="${x.id}" aria-pressed="${p&&p.id===x.id}">${esc(x.n)} <i>${esc(T.labelsOf(x.m).slice().reverse().join(' '))}</i></button>`).join('')||'<span style="color:var(--mu)">Aucun préréglage pour ce nombre de cordes</span>';
-    d.querySelector('[data-str]').innerHTML=tun.map((m,i)=>`<div class="te-str"><span>${i+1}</span><button class="ic" data-sd="${i}" aria-label="Plus grave">−</button><b>${esc(labs[i])}</b><button class="ic" data-su="${i}" aria-label="Plus aigu">＋</button><span>${i===0?'aiguë':i===tun.length-1?'grave':''}</span></div>`).join('');
+    d.querySelector('[data-pre]').innerHTML=['Guitare','Basse','Autres'].map(gr=>`<div class="te-pgrp"><span>${gr}</span>${T.PRESETS.filter(x=>x.g===gr).map(x=>`<button data-p="${x.id}" aria-pressed="${p&&p.id===x.id}" title="${esc(T.labelsOf(x.m).slice().reverse().join(' '))}">${esc(x.n)} <i>${x.m.length}</i></button>`).join('')}</div>`).join('');
+    const NN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+    d.querySelector('[data-str]').innerHTML=tun.map((m,i)=>`<div class="te-str"><span>${i+1}</span><button class="ic" data-sd="${i}" aria-label="Plus grave">−</button><span class="te-nsel"><select data-sn="${i}" aria-label="Note">${NN.map((n,k)=>`<option value="${k}" ${m%12===k?'selected':''}>${n}</option>`).join('')}</select><select data-so="${i}" aria-label="Octave">${[0,1,2,3,4,5,6].map(o=>`<option ${Math.floor(m/12)-1===o?'selected':''}>${o}</option>`).join('')}</select></span><button class="ic" data-su="${i}" aria-label="Plus aigu">＋</button><span>${i===0?'aiguë':i===tun.length-1?'grave':''}${tun.length>1?` <button class="ic te-xs" data-sx="${i}" title="Enlever cette corde">✕</button>`:''}</span></div>`).join('');
     d.querySelector('[data-capo-v]').textContent=capo; d.querySelector('[data-ns-v]').textContent=tun.length;};
   upd();
+  d.addEventListener('change',e=>{const s=e.target; if(!s.matches('select'))return; const i=+(s.dataset.sn||s.dataset.so); const row=s.closest('.te-str'); const nt=+row.querySelector('[data-sn]').value, oc=+row.querySelector('[data-so]').value; tun[i]=(oc+1)*12+nt; upd(); const a=ac(); if(a)sound(tun[i]+capo,a.currentTime+.02,.3);});
   d.addEventListener('click',e=>{const t=e.target.closest('button'); if(!t)return; const a=ac();
     if(t.dataset.p){tun=T.PRESETS.find(x=>x.id===t.dataset.p).m.slice(); upd();}
     else if(t.dataset.sd||t.dataset.su){const i=+(t.dataset.sd||t.dataset.su); tun[i]+=t.dataset.su?1:-1; upd(); if(a)sound(tun[i]+capo,a.currentTime+.02,.3);}
     else if(t.dataset.capo){capo=clamp(capo+(+t.dataset.capo),0,12); upd();}
-    else if(t.dataset.ns){const n=clamp(tun.length+(+t.dataset.ns),4,8); if(n>tun.length)tun.push(tun[tun.length-1]-5); else tun=tun.slice(0,n); upd();}
+    else if(t.dataset.ns){const n=clamp(tun.length+(+t.dataset.ns),1,12); if(n>tun.length)tun.push(Math.max(12,tun[tun.length-1]-5)); else tun=tun.slice(0,n); upd();}
+    else if(t.dataset.nt){if(tun.length<12){tun.unshift(Math.min(100,tun[0]+5)); upd();}}
+    else if(t.dataset.sx){if(tun.length>1){tun.splice(+t.dataset.sx,1); upd();}}
     else if(t.hasAttribute('data-open')){if(a)tun.slice().reverse().forEach((m,k)=>sound(m+capo,a.currentTime+.05+k*.33,.3));}
     else if(t.hasAttribute('data-x'))closeDlg();
     else if(t.hasAttribute('data-ok')){closeDlg(); const ch=tun.join()!==D.tun.join()||capo!==(D.capo||0); if(ch){setTuning(tun); D.capo=capo; render();}}});}
