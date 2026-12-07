@@ -1203,6 +1203,18 @@ function previewOpen(book){closePop(); PVO=Object.assign({},PV_DEF,P.pv||{}); le
     if(d.pvt){PVO[d.pvt]=!PVO[d.pvt];} P.pv=PVO; savePrefs(); previewBuild();});}
   BOOK=Array.isArray(book)&&book.length?book:null; pv.hidden=false; previewBuild();}
 function previewClose(){const pv=$('.te-preview',root); if(pv)pv.hidden=true; if(BOOK){const b=BOOK; BOOK=null; if(b.onClose)b.onClose();}}
+function coverHtml(){ // page de garde : plan, grille d'accords, diagrammes
+  const ct=chordTrack(), secs=sectionList(); let grid='', diags='';
+  if(ct){const ms=T.measures(Object.assign({},ct,{rh:SONG.rh})); const rows=[]; let prev=null, curSec=null;
+    ms.forEach((m,mi)=>{if(!m.beats)return; const cs=[]; for(let i=m.a;i<m.b;i++){const x=ct.items[i]; if(x&&x.k==='beat'&&x.ch)cs.push(x.ch);}
+      const sc=secs.find(q=>q.m===mi); if(sc||!curSec){curSec={n:sc?sc.n:'',bars:[]}; rows.push(curSec);}
+      const bx=ct.items[m.b], mk=bx&&bx.mk?T.markTxt(bx.mk):''; curSec.bars.push({c:cs.length?cs:[prev?'%':'—'],rs:!!(ct.items[m.a-1]&&/\|:/.test(ct.items[m.a-1].t||'')),re:!!(bx&&/:\|/.test(bx.t||'')),mk}); if(cs.length)prev=cs[cs.length-1];});
+    grid=rows.map(r=>`<div class="te-cg"><div class="te-cgn">${esc(r.n||'')}</div><div class="te-cgb">${r.bars.map(b=>`<span class="${b.rs?'rs ':''}${b.re?'re':''}">${b.c.map(esc).join(' <i>/</i> ')}${b.mk?`<em>${esc(b.mk)}</em>`:''}</span>`).join('')}</div></div>`).join('');
+    const names=[...new Set(ct.items.filter(x=>x.k==='beat'&&x.ch).map(x=>x.ch))];
+    if(!ct.drum)diags=names.map(n=>{const sh=withTrack(ct,()=>shapeOf(n)); return sh?`<figure><figcaption>${esc(n)}</figcaption>${diagSvg(sh)}</figure>`:'';}).join('');}
+  const plan=secs.map(q=>`<span>${esc(q.n)} <small>m. ${q.m+(SONG.tracks.some(tr=>tr.items[0]&&tr.items[0].k==='bar')?0:1)}</small></span>`).join('<i>→</i>');
+  const tr=SONG.tracks.map((x,k)=>`<li><b>${esc(trName(k))}</b> — ${x.drum?'batterie':esc((T.presetOf(x.tun)||{n:x.tun.length+' cordes'}).n+' ('+T.labelsFor(x).slice().reverse().join(' ')+')')}${x.capo?' · capo '+x.capo:''}</li>`).join('');
+  return `<div class="te-cov"><h2>Pistes</h2><ul>${tr}</ul>${plan?`<h2>Plan</h2><div class="te-plan">${plan}</div>`:''}${grid?`<h2>Grille d’accords</h2>${grid}`:''}${diags?`<h2>Accords</h2><div class="te-dg">${diags}</div>`:''}</div>`;}
 function songPages(o,title){ // pages d'un morceau : [{head, cover, svg:{el,a,b,W}}]
   const PW=1000, m=o.margin, cwMm=210-2*m; const {svg,W,br}=pvSnapshot(o,PW+24), ppm=W/cwMm;
   const labs=T.labelsFor(D).slice().reverse().join(' ');
