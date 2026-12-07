@@ -690,7 +690,7 @@ function layoutAll(){
     TR.forEach((tr,k)=>{const r=MS[k][m]; if(!r)return; let tk=0; D=tr; for(let i=r[0];i<=r[1];i++){const x=tr.items[i]; if(x.k==='bar'){barW=Math.max(barW,itemW(x,GS[k])); continue;} const tail=i===tr.items.length-1&&T.isEmpty(x), d=tail?0:T.ticksOf(x.d); bt.push({k,i,tk,d,w:itemW(x,GS[k]),tail}); tk+=d;} D=act;});
     const on=[...new Set(bt.filter(b=>!b.tail).map(b=>b.tk))].sort((a,b)=>a-b); const endT=Math.max(0,...bt.filter(b=>!b.tail).map(b=>b.tk+b.d));
     const cw=on.map((o,j)=>{const nx=j+1<on.length?on[j+1]:endT, gap=nx-o; let w=g.u*1.2; bt.forEach(b=>{if(b.tail||b.d<=0)return; if(b.tk<=o&&b.tk+b.d>o)w=Math.max(w,b.w*gap/b.d);}); return w;});
-    const tailW=Math.max(0,...bt.filter(b=>b.tail).map(b=>b.w));
+    const tailW=Math.max(0,...bt.filter(b=>b.tail&&(b.tk>=endT||!on.length)).map(b=>b.w)); // le temps vide du curseur ne prend de la place qu'après la dernière note
     COL[m]={on,cw,endT,barW,tailW}; WM.push(Math.max(g.u*3,g.u*.3+cw.reduce((a,b)=>a+b,0)+tailW+barW));}
   const systems=[]; let cur=[], cw=0;
   for(let m=0;m<NM;m++){const av=avail-(systems.length?0:sigW); if(cur.length&&cw+WM[m]>av){systems.push(cur); cur=[]; cw=0;} cur.push(m); cw+=WM[m];}
@@ -1838,7 +1838,7 @@ function finish(save){
   if(O.keepOpen)return;
   root.hidden=true;
 }
-G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get song(){return SONG;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,getSel:()=>SEL,toggleAutoBars,secDlg,makeBass,bassDlg,jumpMeasure,sectionList,tuPop,importFile,songFromScore,setSong,exportMidi,printTab,micToggle,get mic(){return MIC;},addTrack,setTrack:k=>{setTrack(k); render();},setView:v=>{P.view=v; render();},playToggle,get play(){return play;},setWork:w=>{P.work=Object.assign({},P.work||{},w);},get P(){return P;}}};
+G.TabEditor={open,close:()=>finish(false),get doc(){return D;},get song(){return SONG;},get cursor(){return C;},_t:{digit,move,clearCell,insBar,insBeat,delBeat,toggleFx,copySel,paste,transpose,undo,redo,advanceRest,setSel:s=>{SEL=s; render();},render,asciiOn,setStep:s=>{P.step=s;},setTuning,applyRh,setDur,durStep,rhDlg,keysDlg,repeatMark,delMeasure,moveBar,restKey,getSel:()=>SEL,get lay(){return LAY;},toggleAutoBars,secDlg,makeBass,bassDlg,jumpMeasure,sectionList,tuPop,importFile,songFromScore,setSong,exportMidi,printTab,micToggle,get mic(){return MIC;},addTrack,setTrack:k=>{setTrack(k); render();},setView:v=>{P.view=v; render();},playToggle,get play(){return play;},setWork:w=>{P.work=Object.assign({},P.work||{},w);},get P(){return P;}}};
 })(window);
 
 </script>
