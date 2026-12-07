@@ -457,7 +457,9 @@ const CSS=`
 .te-trk{flex:none;display:flex;gap:6px;align-items:center;padding:6px 12px;border-bottom:1px solid #1f1f24;overflow-x:auto;scrollbar-width:none}
 .te-trk::-webkit-scrollbar{display:none}
 .te-trk .te-seg button{min-height:30px;font-size:12.5px;padding:0 10px}
-.te-chip{flex:none;min-height:32px;border-radius:16px!important;padding:0 12px!important;display:inline-flex;gap:6px;align-items:baseline;font-size:13px}
+.te-chip{flex:none;height:32px;min-height:32px!important;border-radius:16px!important;padding:0 12px!important;display:inline-flex!important;gap:6px;align-items:center!important;justify-content:center;font-size:13px;line-height:1!important}
+.te-chip b,.te-chip i,.te-chip span{display:block;line-height:1}
+.te-trk .te-seg button{height:32px;line-height:1}
 .te-chip b{font-weight:800}.te-chip i{font:600 10.5px ui-monospace,monospace;font-style:normal;opacity:.6}
 .te-chip[aria-pressed=true]{border-color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 16%,var(--s2))!important;color:var(--tx)}
 .te-add{color:var(--mu)!important;border-style:dashed!important}
