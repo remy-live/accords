@@ -46,6 +46,14 @@ const BARS=['|','||','|:',':|',':|:'];
 const pcOf=s=>{const m=/^([A-Ga-g])([#b♯♭]?)/.exec(s||''); if(!m)return null; return (PCL[m[1].toUpperCase()]+(/[#♯]/.test(m[2])?1:/[b♭]/.test(m[2])?-1:0)+12)%12;};
 const noteName=m=>NOTEL[((m%12)+12)%12];
 function labelsOf(tun){let L=tun.map(noteName); if(L.some(x=>/b$/.test(x))&&L.some(x=>/#/.test(x)))L=L.map(x=>({'C#':'Db','F#':'Gb'}[x]||x)); if(L.length>1&&(L.slice(1).includes(L[0])||L.length>=6))L[0]=L[0].toLowerCase(); return L;}
+/* batterie : une ligne par instrument (comme l'éditeur de batterie d'Accords), note General MIDI de chaque ligne */
+const DRUM_KIT=[[49,'C','Crash'],[51,'R','Ride'],[42,'HH','Charley'],[38,'SD','Caisse claire'],[48,'T1','Tom'],[43,'FT','Tom basse'],[36,'BD','Grosse caisse']];
+const DRUM_TUN=DRUM_KIT.map(x=>x[0]), DRUM_LAB={}; DRUM_KIT.forEach(([m,l])=>DRUM_LAB[m]=l); DRUM_LAB[47]='T2'; DRUM_LAB[45]='T3';
+const DRUM_ALIAS={C:49,CR:49,Cr:49,CC:49,R:51,RD:51,Rd:51,HH:42,Hh:42,SD:38,SN:38,T1:48,HT:48,T2:47,MT:47,T3:45,LT:45,FT:43,BD:36,KD:36};
+const DRUM_STRONG=/^(HH|Hh|SD|SN|BD|KD|T1|T2|T3|HT|MT|LT|FT|CR|Cr|CC|RD|Rd)$/;
+const DRUM_CYM=new Set([49,51,42,46,52,55,57,59,53]);
+const drumChar=(m,n)=>{if(!n)return ''; const c=DRUM_CYM.has(m)?'x':'o'; return n.ac?c.toUpperCase():c;};
+function labelsFor(tr){return tr&&tr.drum?tr.tun.map(m=>DRUM_LAB[m]||String(m)):labelsOf(tr.tun);}
 function presetOf(tun){const p=PRESETS.find(p=>p.m.length===tun.length&&p.m.every((m,i)=>m===tun[i])); return p||null;}
 function tunFromLabels(labs){
   const pcs=labs.map(pcOf); if(!pcs.length||pcs.some(x=>x==null))return PRESETS[0].m.slice();
@@ -141,7 +149,7 @@ function measures(doc){
 
 /* --- export ASCII --- */
 function toAscii(doc,opt){
-  const S=doc.tun.length, labs=labelsOf(doc.tun), lw=Math.max(...labs.map(l=>l.length));
+  const S=doc.tun.length, labs=labelsFor(doc), lw=Math.max(...labs.map(l=>l.length));
   const items=doc.items.slice(); while(items.length&&isEmpty(items[items.length-1]))items.pop();
   if(!items.length){const e=labs.map(l=>l.padEnd(lw)+'|'+'-'.repeat(16)+'|'); if(rhOn(doc)&&!(opt&&opt.noHead))e.unshift(doc.rh.sig.join('/')+' ♩='+(doc.rh.tempo||90)); return e;}
   const lead=isBeat(items[0])?'-':'';
@@ -159,7 +167,7 @@ function toAscii(doc,opt){
     ['pm','lr'].forEach(k=>{if(it[k]){const R=fxr[k], L=R[R.length-1]; if(L&&L.open)L.e=col+w; else R.push({s:col,e:col+w,open:true});} else {const R=fxr[k]; if(R.length)R[R.length-1].open=false;}});
     if(RH&&it.d)rhy.push([col,durTok(it.d)]);
     const nb=nextBeatIdx(items,idx);
-    for(let r=0;r<S;r++){const n=it.n[r]; let cell=tok(n); if(n&&(n.lg||n.sl))cell+=linkChar(n,nb>=0?items[nb].n[r]:null); rows[r]+=cell.padEnd(w+sp,'-');}
+    for(let r=0;r<S;r++){const n=it.n[r]; let cell=doc.drum?drumChar(doc.tun[r],n):tok(n); if(!doc.drum&&n&&(n.lg||n.sl))cell+=linkChar(n,nb>=0?items[nb].n[r]:null); rows[r]+=cell.padEnd(w+sp,'-');}
     col+=w+sp;
   });
   const closed=items[items.length-1].k==='bar';
@@ -175,7 +183,7 @@ function toAscii(doc,opt){
 }
 
 /* --- import ASCII --- */
-const ROW_RE=/^(\s*)([A-Ga-g][#b]?)(\s*)([|:])/;
+const ROW_RE=/^(\s*)([A-Ga-g][#b]?|HH|Hh|SD|SN|BD|KD|T1|T2|T3|HT|MT|LT|FT|CR|Cr|CC|RD|Rd|R)(\s*)([|:])/;
 const SIG_RE=/^(\d{1,2})\/(1|2|4|8|16)$/, TEMPO_RE=/^(?:♩|q|Q)=(\d{2,3})$/;
 const CHORD_TOK_RE=/^(N\.?C\.?|[A-G][#b♯♭]?[^\s/]*(\/[A-G][#b♯♭]?)?)[↓↑⋰]?$/;
 function isAnnLine(l){if(!l||!l.trim()||isTabRow(l))return false; return l.trim().split(/\s+/).every(t=>MARK_RE.test(t)||SIG_RE.test(t)||TEMPO_RE.test(t)||/^[↓↑⋰]$/.test(t)||(CHORD_TOK_RE.test(t)&&!!parseChord(t.replace(/[↓↑⋰]$/,''))));}
@@ -195,7 +203,7 @@ function fromAscii(input){
   const blocks=[]; ri.forEach(i=>{const b=blocks[blocks.length-1]; if(b&&i===b[b.length-1]+1)b.push(i); else blocks.push([i]);});
   const first=parseBlock(lines,blocks[0]); if(!first)return null;
   const doc=first;
-  for(let k=1;k<blocks.length;k++){if(blocks[k].length!==doc.tun.length)continue; const d=parseBlock(lines,blocks[k]); if(!d)continue;
+  for(let k=1;k<blocks.length;k++){if(blocks[k].length!==doc.tun.length)continue; const d=parseBlock(lines,blocks[k]); if(!d||!!d.drum!==!!doc.drum)continue;
     const a=doc.items, b=d.items; if(a.length&&b.length&&a[a.length-1].k!=='bar'&&b[0].k!=='bar')a.push({k:'bar',t:'|'});
     a.push(...b); if(!doc.rh&&d.rh)doc.rh=d.rh;}
   if(doc.rh)normBars(doc,{v:8});
@@ -214,7 +222,7 @@ function parseBlock(lines,blk){
   // fin de portée : un « | » final simple
   if(cont.every(c=>/[^|:]\|$/.test(c)||c==='|'))cont=cont.map(c=>c.slice(0,-1));
   const S=cont.length, L=Math.max(1,...cont.map(c=>c.length)); cont=cont.map(c=>c.padEnd(L,'-'));
-  const tun=tunFromLabels(labs);
+  const drum=labs.some(l=>DRUM_STRONG.test(l)), tun=drum?labs.map(l=>DRUM_ALIAS[l]||38):tunFromLabels(labs);
   // colonnes de barre
   const barC=new Array(L).fill(false), dotC=new Array(L).fill(false);
   for(let c=0;c<L;c++){if(cont.every(x=>x[c]==='|'||x[c]===':')&&cont.some(x=>x[c]==='|'))barC[c]=true;}
@@ -237,7 +245,7 @@ function parseBlock(lines,blk){
       else if((m=/^<(\d{1,2})>/.exec(rest))){n={f:+m[1],ha:1}; len=m[0].length;}
       else if((m=/^\((\d{1,2})\)/.exec(rest))){n={f:+m[1],g:1}; len=m[0].length;}
       else if((m=/^(\d{1,2})(b(\d{1,2})?)?(r\d{1,2})?(~)?/.exec(rest))){const f=Math.min(MAXF,+m[1]); n={f}; if(m[2]){const tg=m[3]!=null?+m[3]:f+2; n.b=Math.max(1,Math.min(3,tg-f));} if(m[5])n.v=1; len=m[0].length;}
-      else if(rest[0]==='x'||rest[0]==='X'){n={f:'x'};}
+      else if(rest[0]==='x'||rest[0]==='X'||(drum&&(rest[0]==='o'||rest[0]==='O'))){n={f:'x'}; if(drum&&(rest[0]==='X'||rest[0]==='O'))n.ac=1;}
       else if('hpHPsS/\\'.includes(rest[0])&&last){links.push({t:last,ch:rest[0].toLowerCase()});}
       else if(rest[0]==='~'&&last&&last.n.f!=='x'){last.n.v=1;}
       if(n){const t={r,s:c,e:c+len,n}; toks.push(t); last=t;}
@@ -279,7 +287,7 @@ function parseBlock(lines,blk){
   fxLines.filter(l=>!isTqLine(l)).forEach(l=>{l.replace(/(PM|P\.M\.|LR|let ring)([-\s]*-)?/gi,(m0,lab,dash,p)=>{const k=/^l/i.test(lab)?'lr':'pm', s=p-pre, e=s+m0.replace(/\s+$/,'').length;
     all.forEach(it=>{if(it.k==='beat'&&it.s>=s-1&&it.s<e)it[k]=1;}); return m0;});});
   const items=all.map(it=>{if(it.k==='bar'){const o={k:'bar',t:it.t}; if(it.mk)o.mk=it.mk; return o;} const o={k:'beat',n:it.n,sp:it.sp}; if(it.d)o.d=it.d; if(it.ch)o.ch=it.ch; if(it.br)o.br=it.br; if(it.mk)o.mk=it.mk; if(it.pm)o.pm=1; if(it.lr)o.lr=1; if(it.sec)o.sec=it.sec; if(it.tq)o.tq=it.tq; return o;});
-  const doc={tun,capo:0,items}; if(rh)doc.rh=rh;
+  const doc={tun,capo:0,items}; if(rh)doc.rh=rh; if(drum)doc.drum=1;
   return doc;
 }
 
@@ -294,10 +302,10 @@ function songToAscii(song){
 function songFromAscii(input){
   const lines=(Array.isArray(input)?input:String(input).split('\n'));
   const idx=[]; lines.forEach((l,i)=>{if(TRACK_RE.test(l))idx.push(i);});
-  if(!idx.length){const d=fromAscii(lines); if(!d)return null; return {rh:d.rh||null,tracks:[{name:'',tun:d.tun,capo:d.capo||0,items:d.items}]};}
+  if(!idx.length){const d=fromAscii(lines); if(!d)return null; const tr={name:'',tun:d.tun,capo:d.capo||0,items:d.items}; if(d.drum){tr.drum=1; tr.name='Batterie'; tr.named=1;} return {rh:d.rh||null,tracks:[tr]};}
   const head=lines.slice(0,idx[0]).filter(l=>l.trim()); const tracks=[]; let rh=null;
   idx.forEach((st,k)=>{const seg=lines.slice(st+1,k+1<idx.length?idx[k+1]:lines.length); const d=fromAscii([...head,...seg]); if(!d)return;
-    if(d.rh&&!rh)rh=d.rh; tracks.push({name:TRACK_RE.exec(lines[st])[1],named:1,tun:d.tun,capo:0,items:d.items});});
+    if(d.rh&&!rh)rh=d.rh; const tr={name:TRACK_RE.exec(lines[st])[1],named:1,tun:d.tun,capo:0,items:d.items}; if(d.drum)tr.drum=1; tracks.push(tr);});
   if(!tracks.length)return null;
   if(rh)tracks.forEach(t=>normBars({items:t.items,rh},{v:8}));
   return {rh,tracks};}
@@ -357,7 +365,13 @@ function toMidi(song,opt){
   const us=Math.round(60e6/tempo), sig=rh?rh.sig:[4,4];
   const t0=[{t:0,o:0,b:[0xff,0x51,3,(us>>16)&255,(us>>8)&255,us&255]},{t:0,o:0,b:[0xff,0x58,4,sig[0],Math.log2(sig[1])|0,24,8]}];
   const tracks=[trk(t0)];
-  song.tracks.forEach((tr,k)=>{if(tr.mute&&!(opt&&opt.all))return; const ch=k>=9?k+1:k; if(ch>15)return; const evs=[];
+  let mel=0;
+  song.tracks.forEach((tr,k)=>{if(tr.mute&&!(opt&&opt.all))return; const evs=[];
+    if(tr.drum){const name=[...(tr.name||'Batterie')].map(c=>c.charCodeAt(0)&127); evs.push({t:0,o:0,b:[0xff,3,...vlq(name.length),...name]}); let t=0;
+      tr.items.forEach((b,i)=>{if(b.k!=='beat'||isTailAt(tr.items,i))return; const len=rh?ticksOf(b.d):(beatW(b)+Math.max(1,b.sp||1))*12;
+        b.n.forEach((n,s)=>{if(!n)return; const m=tr.tun[s]; evs.push({t,o:1,b:[0x99,m,n.ac?120:n.g?45:90]},{t:t+Math.max(1,Math.round(len/2)),o:0,b:[0x89,m,0]});}); t+=len;});
+      tracks.push(trk(evs)); return;}
+    const ch=mel>=9?mel+1:mel; mel++; if(ch>15)return;
     const name=[...(tr.name||('Piste '+(k+1)))].map(c=>c.charCodeAt(0)&127); evs.push({t:0,o:0,b:[0xff,3,...vlq(name.length),...name]});
     {const pr=presetOf(tr.tun), id=pr&&pr.id, prog=id&&/^bass/.test(id)||(!pr&&Math.min(...tr.tun)<36)?33:id==='uke'||id==='ukebari'?24:id==='banjo'?105:id==='violon'?40:id==='cello'?42:id==='mando'||id==='bouzouki'?25:25; evs.push({t:0,o:0,b:[0xc0|ch,prog]});}
     let t=0; const on=new Array(tr.tun.length).fill(null); const it=tr.items;
@@ -416,5 +430,5 @@ function shapeSearch(tun,name){
   return best?best.map(f=>f<0?null:f):null;
 }
 
-G.TabCore={TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch,ticksToDurs,rebar,tuOf,TU_IN,TU_N,songToAscii,songFromAscii,guessChord,toMidi,QUAL,isFxLine,chordSegs,gridSegs,genBass};
+G.TabCore={DRUM_KIT,DRUM_TUN,DRUM_LAB,DRUM_CYM,drumChar,labelsFor,TPQ,DUR_V,DUR_L,DUR_N,ticksOf,measTicks,rhOn,durTok,durFromTok,durFromCols,normBars,measures,isAnnLine,isRhyLine,NOTEL,MAXF,PRESETS,MARKS,MARK_RE,markTxt,BARS,pcOf,noteName,labelsOf,presetOf,tunFromLabels,isBeat,emptyBeat,isEmpty,tok,beatW,nextBeatIdx,prevBeatIdx,linkChar,toAscii,fromAscii,isTabRow,parseChord,shapeSearch,ticksToDurs,rebar,tuOf,TU_IN,TU_N,songToAscii,songFromAscii,guessChord,toMidi,QUAL,isFxLine,chordSegs,gridSegs,genBass};
 })(typeof window!=='undefined'?window:globalThis);
