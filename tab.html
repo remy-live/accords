@@ -583,6 +583,9 @@ const CSS=`
   #tabed .te-printhead{display:block!important;font:700 20px system-ui;margin:0 0 10px;color:#111}
 }
 .te-micbar{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:14px;background:#2a1517;border:1px solid #7f1d1d;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:13px;white-space:nowrap}
+.te-micb{border-color:#7f1d1d!important;color:#fecaca!important}
+#tabed.te-pmode .te-micb{display:none!important}
+.te-micbar.te-flash{background:#4a1d20;border-color:#ef4444}
 .te-micbar b{font:800 18px ui-monospace,monospace;min-width:44px;text-align:center;color:#fca5a5}
 .te-rec{width:10px;height:10px;border-radius:50%;background:#ef4444;animation:te-blink 1s infinite}
 @keyframes te-blink{50%{opacity:.25}}
@@ -919,22 +922,30 @@ async function micStart(){
   const a=ac(); if(!a)return toast('Audio indisponible');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Micro indisponible sur cet appareil');
   let stream; try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){return toast('Micro refusé');}
-  if(play)stopPlay();
+  if(play)stopPlay(); closePop(); SEL=null;
+  if(!RH()){applyRh(true,(SONG.rh&&SONG.rh.sig)||[4,4],(SONG.rh&&SONG.rh.tempo)||90); toast('Mode mesuré activé : le temps est compté pendant que tu joues',2600);}
   const src=a.createMediaStreamSource(stream), an=a.createAnalyser(); an.fftSize=4096; src.connect(an); const an2=a.createAnalyser(); an2.fftSize=8192; an2.smoothingTimeConstant=0; src.connect(an2);
-  const rh=RH(), out=a.createGain(); out.connect(a.destination);
-  snap('Jouer pour écrire'); const it=items(); if(!isTail(C.i)){C.i=Math.max(0,C.i);} // insertion au curseur
-  MIC={stream,an,an2,fbuf:new Float32Array(an2.frequencyBinCount),buf:new Float32Array(an.fftSize),out,rh,last:null,cand:null,candN:0,held:null,prevRms:0,quiet:0,raf:0,ins:C.i,notes:[],t0:0,clickT:0};
-  if(rh){const spd=SONG.rh.tempo, beat=60/spd, bu=beatUnit(SONG.rh.sig), bsec=bu.u/T.TPQ*beat; MIC.bsec=bsec; MIC.n=bu.n; MIC.t0=a.currentTime+.15+bu.n*bsec; MIC.clickT=a.currentTime+.15; MIC.ci=0;}
+  const out=a.createGain(); out.connect(a.destination);
+  snap('Jouer pour écrire');
+  const it=items(); let ins=C.i; if(isTail(ins))ins=it.length-1;
+  const before=it.slice(0,ins), after=it.slice(ins).filter((x,k)=>!(ins+k===it.length-1&&T.isEmpty(x)));
+  let acc0=0; for(let k=before.length-1;k>=0&&before[k].k!=='bar';k--)if(T.isBeat(before[k]))acc0+=T.ticksOf(before[k].d);
+  const spd=SONG.rh.tempo, bu=beatUnit(SONG.rh.sig), bsec=bu.u/T.TPQ*60/spd;
+  MIC={stream,an,an2,fbuf:new Float32Array(an2.frequencyBinCount),buf:new Float32Array(an.fftSize),out,rh:true,last:null,cand:null,candN:0,held:null,prevRms:0,quiet:0,raf:0,notes:[],
+    before,after,acc0,bsec,n:bu.n,ci:0,clickT:a.currentTime+.15,t0:a.currentTime+.15+bu.n*bsec,clicks:[],lastTk:-1};
   showMicBar(); micLoop(); render();}
 function micStop(){if(!MIC)return; cancelAnimationFrame(MIC.raf); try{MIC.stream.getTracks().forEach(x=>x.stop());}catch(e){} try{MIC.out.disconnect();}catch(e){}
-  const m=MIC; MIC=null; micFinish(m); const bar=$('.te-micbar',root); if(bar)bar.remove(); render();}
+  const m=MIC; MIC=null; micBuild(m,null,true); const bar=$('.te-micbar',root); if(bar)bar.remove();
+  toast(m.notes.length?m.notes.length+(m.notes.length>1?' notes ou accords écrits':' note écrite'):'Aucune note entendue'); render();}
 function micLoop(){if(!MIC)return; const a=AC, m=MIC; m.raf=requestAnimationFrame(micLoop);
-  if(m.rh){while(m.clickT<a.currentTime+.25){click(a,m.clickT,m.ci%m.n===0,m.out); m.clickT+=m.bsec; m.ci++;}}
+  while(m.clickT<a.currentTime+.25){if(!P.micVis)click(a,m.clickT,m.ci%m.n===0,m.out); m.clicks.push(m.clickT); if(m.clicks.length>8)m.clicks.shift(); m.clickT+=m.bsec; m.ci++;}
+  {const bar=$('.te-micbar',root); if(bar){const near=m.clicks.some(c=>a.currentTime>=c&&a.currentTime-c<.09); bar.classList.toggle('te-flash',near);}}
   m.an.getFloatTimeDomainData(m.buf); const r=yin(m.buf,a.sampleRate); const now=a.currentTime;
   const midi=r.f?Math.round(69+12*Math.log2(r.f/440)):null;
   const lab=$('.te-micbar b',root); if(lab&&!m.pend)lab.textContent=m.held&&m.held.chord?m.held.chord:midi?T.noteName(midi)+Math.floor(midi/12-1):'…';
   const lv=$('.te-micbar i',root); if(lv)lv.style.width=Math.min(100,r.rms*400)+'%';
-  if(m.rh&&now<m.t0)return; // décompte
+  if(now<m.t0)return; // décompte
+  {const tk=Math.floor((now-m.t0)*T.TPQ*SONG.rh.tempo/60/(T.TPQ/4)); if(tk!==m.lastTk){m.lastTk=tk; micBuild(m,now,false);}}
   const hist=m.hist||(m.hist=[]); const lowR=hist.length?Math.min(...hist):0; const attack=r.rms>.02&&r.rms>Math.max(.004,lowR)*1.55; hist.push(r.rms); if(hist.length>5)hist.shift(); m.prevRms=m.prevRms*.7+r.rms*.3;
   if(attack&&!m.pend&&now-(m.lastOn==null?-1:m.lastOn)>.09)m.pend={t:now,at:now+.18};
   if(r.rms<.012){m.quiet++; if(m.quiet>4&&m.held){m.held.off=now; m.held=null;} m.cand=null; m.pend=null; return;} m.quiet=0;
@@ -949,7 +960,10 @@ function micLoop(){if(!MIC)return; const a=AC, m=MIC; m.raf=requestAnimationFram
   if(!m.held&&m.candN>=3)micCommit(m,m.cand.t,{midi}); // attaque douce
   else if(m.held&&!m.held.chord&&m.held.midi!==midi&&m.candN>=5&&now-m.lastOn>.12)micCommit(m,m.cand.t,{midi}); // note liée (hammer, glissé)
   else if(m.held&&m.held.chord&&r.conf>.9&&m.candN>=6&&now-m.lastOn>.2)micCommit(m,m.cand.t,{midi});} // note seule après un accord // note liée (hammer, glissé)
-function micCommit(m,t,ev){if(m.held)m.held.off=t; const n=Object.assign({t,off:null},ev); m.notes.push(n); m.held=n; m.lastOn=t; micWrite(m);}
+function micCommit(m,t,ev){
+  const nearClick=!P.micVis&&m.clicks.some(c=>Math.abs(t-c)<.07);
+  if(nearClick&&m.held&&((ev.midi!=null&&m.held.midi===ev.midi)||(ev.chord&&m.held.chord===ev.chord)))return; // le clic du métronome, pas une nouvelle attaque
+  if(m.held)m.held.off=t; const n=Object.assign({t,off:null},ev); m.notes.push(n); m.held=n; m.lastOn=t; micBuild(m,AC.currentTime,false);}
 const CH_Q={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'sus4':[0,5,7],'sus2':[0,2,7],'dim':[0,3,6],'5':[0,7]};
 function chromaChord(m){ // profil des 12 notes (pics du spectre entre 70 Hz et 1,3 kHz) comparé aux accords connus
   const a=AC, sp=m.fbuf; m.an2.getFloatFrequencyData(sp); const N=sp.length, bin=a.sampleRate/2/N; let mx=-1e9; for(let k=0;k<N;k++)if(sp[k]>mx)mx=sp[k];
@@ -960,34 +974,39 @@ function chromaChord(m){ // profil des 12 notes (pics du spectre entre 70 Hz et 
   for(let r0=0;r0<12;r0++)for(const q in CH_Q){let s=0; CH_Q[q].forEach(x=>{s+=c[(r0+x)%12];}); s=s/nrm/Math.sqrt(CH_Q[q].length)*(CH_Q[q].length>3?.94:q==='5'?.85:1); if(!b||s>b.s)b={s,name:T.NOTEL[r0]+q};}
   return b&&b.s>.75?b.name:null;}
 function placeChord(name){const sh=T.shapeSearch(D.tun.map(x=>x+(D.capo||0)),name); return sh?sh.map((f,s)=>f==null?null:{s,f}).filter(Boolean):[];}
-function micWrite(m){ // écrit la note ou l'accord au fil de l'eau
-  const it=items(); const n=m.notes[m.notes.length-1]; const b=T.emptyBeat(S()); b._mic=1;
-  if(n.chord){const pos=placeChord(n.chord); if(!pos.length)return; pos.forEach(p=>{b.n[p.s]={f:p.f};}); b.ch=n.chord; C.s=pos[0].s; m.last=null;}
-  else{const pos=pickPos(n.midi,m.last); if(!pos)return; m.last=pos; b.n[pos.s]={f:pos.f}; C.s=pos.s;}
-  if(m.rh)b.d=Object.assign({},P.dur);
-  const at=m.ins; it.splice(at,0,b); m.ins++; C.i=m.ins; n.b=b; tail(); render();}
-function micFinish(m){ // mode mesuré : durées quantifiées à la double croche d'après les attaques (jeu lié ; un silence d'au moins un temps devient un silence)
-  if(!m.rh&&m.notes.length){const gaps=m.notes.slice(1).map((n,k)=>n.t-m.notes[k].t), unit=Math.max(.08,Math.min(...gaps.filter(g=>g>.06),9)/2||.15);
-    m.notes.forEach((n,k)=>{if(!n.b)return; const nx=m.notes[k+1], g=nx?nx.t-n.t:unit*2; n.b.sp=clamp(Math.round(g/unit)-T.beatW(n.b)+1,1,8);});}
-  if(!m.rh||!m.notes.length){items().forEach(b=>delete b._mic); if(m.notes.length)toast(m.notes.length+(m.notes.length>1?' notes ou accords écrits':' note écrite')); return;}
-  const tps=T.TPQ*SONG.rh.tempo/60, q=T.TPQ/4, lat=.045, Q=(x,g)=>Math.max(0,Math.round(x*tps/(g||q))*(g||q));
-  const it=items();
-  m.notes.forEach(n=>{n.on=Q(n.t-lat-m.t0); n.of=n.off!=null?Q(n.off-lat-m.t0):null;});
-  const mk=d=>({k:'beat',n:new Array(S()).fill(null),sp:1,d});
-  m.notes.forEach((n,k)=>{const b=n.b; if(!b)return; const i=it.indexOf(b); if(i<0)return;
-    const nx=m.notes[k+1], next=nx?Math.max(nx.on,n.on+q):null; let len, rest=0;
-    if(next!=null){len=next-n.on; if(n.of!=null&&next-n.of>=T.TPQ){len=Math.max(q,Math.round((n.of-n.on)/(2*q))*2*q||q); rest=next-n.on-len;}}
-    else len=n.of!=null?Math.max(q,Math.round((n.of-n.on)/(2*q))*2*q||q):T.TPQ;
-    if(nx&&nx.on<n.on+q)nx.on=n.on+q;
-    const ds=T.ticksToDurs(len)||[{v:16}], parts=[]; b.d=ds[0];
-    for(let j=1;j<ds.length;j++)parts.push({k:'beat',n:b.n.map(x=>x?{f:x.f,ti:1}:null),sp:1,d:ds[j]});
-    const rs=rest>=q?(T.ticksToDurs(Math.round(rest/q)*q)||[]).map(mk):[];
-    it.splice(i+1,0,...parts,...rs);
-    if(k===0&&n.on>=q)it.splice(i,0,...(T.ticksToDurs(n.on)||[]).map(mk));});
-  it.forEach(b=>delete b._mic); toast(m.notes.length+' note'+(m.notes.length>1?'s écrites':' écrite'));}
-function showMicBar(){const b=document.createElement('div'); b.className='te-micbar'; b.innerHTML=`<span class="te-rec"></span><span>${MIC.rh?'Décompte, puis joue au tempo':'Joue : notes ou accords'}</span><b>…</b><span class="te-lvl"><i></i></span><button data-micstop>■ Arrêter</button>`;
+function micBuild(m,now,final){ // reconstruit la partie enregistrée : notes à leur place dans le temps, silences, barres de mesure
+  const tps=T.TPQ*SONG.rh.tempo/60, q=T.TPQ/4, lat=.045, M=T.measTicks(SONG.rh.sig), S2=S();
+  const Q=x=>Math.max(0,Math.round(x*tps/q)*q);
+  const nowTk=now!=null?Math.max(0,Math.floor((now-m.t0)*tps/q)*q):null;
+  const evs=m.notes.map(n=>({n,on:Q(n.t-lat-m.t0),of:n.off!=null?Q(n.off-lat-m.t0):null}));
+  for(let k=1;k<evs.length;k++)if(evs[k].on<evs[k-1].on+q)evs[k].on=evs[k-1].on+q;
+  const spans=[]; // [début, fin, événement ou null]
+  let tcur=0;
+  evs.forEach((e,k)=>{if(e.on>tcur)spans.push([tcur,e.on,null]); const nx=evs[k+1]; let end=nx?nx.on:(e.of!=null?Math.max(e.on+q,e.of):(nowTk!=null?Math.max(e.on+q,nowTk):e.on+T.TPQ));
+    if(nx&&e.of!=null&&nx.on-e.of>=T.TPQ)end=Math.max(e.on+q,Math.round((e.of-e.on)/(2*q))*2*q||q);
+    if(!nx&&final&&e.of==null)end=Math.max(e.on+q,Math.round((end-e.on)/(2*q))*2*q);
+    spans.push([e.on,end,e]); tcur=end;});
+  if(nowTk!=null&&nowTk>tcur&&!final&&!(m.held))spans.push([tcur,nowTk,null]);
+  // découpe aux barres de mesure (en partant de la position dans la mesure où l'on a commencé)
+  const seg=[]; let pos=m.acc0;
+  const beatOf=(e,cont)=>{const b=T.emptyBeat(S2); if(!e)return b; const n=e.n;
+    if(!n.pos){if(n.chord){n.pos=placeChord(n.chord);} else {const p=pickPos(n.midi,m.last); n.pos=p?[p]:[]; if(p)m.last=p;}}
+    n.pos.forEach(p=>{b.n[p.s]=cont?{f:p.f,ti:1}:{f:p.f};}); if(n.chord&&!cont)b.ch=n.chord; return b;};
+  spans.forEach(([a0,b0,e])=>{let len=b0-a0, first=true;
+    while(len>0){const room=M-(pos%M), take=Math.min(len,room), ds=T.ticksToDurs(take)||[];
+      ds.forEach(d=>{const b=beatOf(e,!first); b.d=d; seg.push(b); first=false;});
+      pos+=take; len-=take; if(pos%M===0)seg.push({k:'bar',t:'|',man:1});}});
+  const tl=T.emptyBeat(S2); tl.d=Object.assign({},P.dur);
+  const it=D.items; it.length=0; it.push(...m.before,...seg);
+  if(final){it.forEach(x=>{if(x.k==='bar'&&x.man&&seg.includes(x))delete x.man;}); if(it.length&&it[it.length-1].k==='bar'&&m.after.length&&m.after[0].k==='bar')it.pop(); it.push(...m.after); tail(); C.i=m.before.length+seg.length; fixCursor();}
+  else{const rem=(M-(pos%M))%M; let ci=-1; // le reste de la mesure en cours est montré (silences provisoires) : on voit le temps avancer dedans
+    if(rem){(T.ticksToDurs(rem)||[]).forEach(d=>{const b=T.emptyBeat(S2); b.d=d; if(ci<0)ci=it.length; it.push(b);}); it.push({k:'bar',t:'|',man:1});}
+    it.push(tl); C.i=ci>=0?ci:it.length-1; const last=m.notes[m.notes.length-1]; if(last&&last.pos&&last.pos[0])C.s=last.pos[0].s;}
+  render();}
+function showMicBar(){const b=document.createElement('div'); b.className='te-micbar'; b.innerHTML=`<span class="te-rec"></span><span>${MIC.rh?'Décompte, puis joue au tempo':'Joue : notes ou accords'}</span><b>…</b><span class="te-lvl"><i></i></span><button data-micvis title="Métronome sonore ou seulement visuel (évite que le micro entende le clic)">${P.micVis?'👁 clic visuel':'🔔 clic sonore'}</button><button data-micstop>■ Arrêter</button>`;
   $('.te-main',root).appendChild(b); b.querySelector('[data-micstop]').addEventListener('click',e=>{e.stopPropagation(); micStop();});
-  if(MIC.rh)setTimeout(()=>{const s=b.querySelector('span:nth-child(2)'); if(s&&MIC)s.textContent='Joue ! (notes ou accords)';},Math.max(0,(MIC.t0-AC.currentTime)*1000));}
+  b.querySelector('[data-micvis]').addEventListener('click',e=>{e.stopPropagation(); P.micVis=!P.micVis; savePrefs(); e.target.textContent=P.micVis?'👁 clic visuel':'🔔 clic sonore';});
+  if(true)setTimeout(()=>{const s=b.querySelector('span:nth-child(2)'); if(s&&MIC)s.textContent='Joue ! (notes ou accords)';},Math.max(0,(MIC.t0-AC.currentTime)*1000));}
 
 /* ---------- fichiers : import Guitar Pro / MusicXML / texte, export MIDI / texte, impression ---------- */
 let PRINT=false;
@@ -1859,6 +1878,7 @@ function build(){
     <button data-file title="Importer (Guitar Pro, MusicXML, texte), exporter (MIDI, texte), imprimer / PDF">Fichier</button>
     <button data-ascii title="Voir et modifier le texte ASCII">ASCII</button>
     <span class="te-seg"><button class="ic" data-undo title="Annuler (Ctrl+Z)">↶</button><button class="ic te-hide-s" data-redo title="Rétablir (Ctrl+Y)">↷</button><button class="ic" data-hist title="Historique : annuler plusieurs étapes">🕘</button></span>
+    <button class="te-micb" data-mic title="Jouer pour écrire : le micro écoute ta guitare et écrit la tab en temps réel">🎤 <span class="te-hide-s">Jouer pour écrire</span></button>
     <span class="te-seg"><button data-play>▶ Écouter</button><button data-work class="ic" title="Mode travail : boucle, métronome, vitesse, accompagnement"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 2h6l3 14H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12 13 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></span>
     <span class="te-seg te-zoom te-hide-s"><button class="ic" data-z="-1" title="Dézoomer (Ctrl + molette)">−</button><b></b><button class="ic" data-z="1" title="Zoomer (Ctrl + molette)">＋</button></span>
     <button class="te-ok" data-ok>✓ Terminé</button>
@@ -1883,7 +1903,7 @@ function build(){
       <section class="te-sec te-wide te-dursec"><div class="te-lab">Durée</div><div class="te-dur">${T.DUR_V.map(v=>`<button data-dur="${v}" title="${T.DUR_N[v]}">${durIcon(v)}</button>`).join('')}<button data-ddot title="Pointée (.)">${durIcon('dot')}</button><button data-dtri title="N-olet : triolet, quintolet, sextolet, septolet (T)">${durIcon('tri')}</button></div></section>
       <section class="te-sec te-wide"><div class="te-lab">Note</div><div class="te-fx te-fx1">${FX.map(([k,l,,c])=>`<button data-fx="${k}" style="--fxc:${c}" title="${l} (${FXK[k]})">${fxIcon(k)}<small class="nm">${l}</small><small class="ky">${FXK[k]}</small></button>`).join('')}</div></section>
       <section class="te-sec te-wide"><div class="te-lab">Insérer</div><div class="te-ins">
-        <button data-i="chord"><b>♪</b>Accord…</button><button data-i="bar"><b>|</b>Mesure</button><button data-i="ins"><b>＋</b>Temps</button><button data-i="del"><b>−</b>Temps</button><button data-i="mark"><b>§</b>Repère…</button><button data-paste><b>⎘</b>Coller</button><button data-i="mic" class="te-mic"><b>🎤</b>Jouer pour écrire</button></div></section>
+        <button data-i="chord"><b>♪</b>Accord…</button><button data-i="bar"><b>|</b>Mesure</button><button data-i="ins"><b>＋</b>Temps</button><button data-i="del"><b>−</b>Temps</button><button data-i="mark"><b>§</b>Repère…</button><button data-paste><b>⎘</b>Coller</button></div></section>
     </aside>
   </div>`;
   document.body.appendChild(root);
@@ -1899,6 +1919,7 @@ function build(){
     else if(b.hasAttribute('data-dtri'))tuPop(b);
     else if(b.hasAttribute('data-rh'))rhDlg();
     else if(b.hasAttribute('data-keys'))keysDlg();
+    else if(b.hasAttribute('data-mic'))micToggle();
     else if(b.hasAttribute('data-hist'))histPop(b);
     else if(b.hasAttribute('data-dockmin')){P.dockMin=!P.dockMin; savePrefs(); root.classList.toggle('te-dockmin',!!P.dockMin); render();}
     else if(b.hasAttribute('data-snd')){P.mute=!P.mute; savePrefs(); updDock(); toast(P.mute?'Saisie muette':'On entend chaque note tapée');}
