@@ -585,6 +585,7 @@ const CSS=`
 .te-micbar{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:14px;background:#2a1517;border:1px solid #7f1d1d;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:13px;white-space:nowrap}
 .te-micb{border-color:#7f1d1d!important;color:#fecaca!important}
 #tabed.te-pmode .te-micb{display:none!important}
+.te-mmode button{min-height:28px!important;padding:0 8px!important;font-size:12px!important}
 .te-micbar.te-flash{background:#4a1d20;border-color:#ef4444}
 .te-micbar b{font:800 18px ui-monospace,monospace;min-width:44px;text-align:center;color:#fca5a5}
 .te-rec{width:10px;height:10px;border-radius:50%;background:#ef4444;animation:te-blink 1s infinite}
@@ -941,41 +942,60 @@ function micLoop(){if(!MIC)return; const a=AC, m=MIC; m.raf=requestAnimationFram
   while(m.clickT<a.currentTime+.25){if(!P.micVis)click(a,m.clickT,m.ci%m.n===0,m.out); m.clicks.push(m.clickT); if(m.clicks.length>8)m.clicks.shift(); m.clickT+=m.bsec; m.ci++;}
   {const bar=$('.te-micbar',root); if(bar){const near=m.clicks.some(c=>a.currentTime>=c&&a.currentTime-c<.09); bar.classList.toggle('te-flash',near);}}
   m.an.getFloatTimeDomainData(m.buf); const r=yin(m.buf,a.sampleRate); const now=a.currentTime;
-  const midi=r.f?Math.round(69+12*Math.log2(r.f/440)):null;
+  let midi=r.f?Math.round(69+12*Math.log2(r.f/440)):null; if(midi!=null&&(midi<Math.min(...D.tun)+(D.capo||0)||midi>Math.max(...D.tun)+(D.capo||0)+T.MAXF))midi=null;
   const lab=$('.te-micbar b',root); if(lab&&!m.pend)lab.textContent=m.held&&m.held.chord?m.held.chord:midi?T.noteName(midi)+Math.floor(midi/12-1):'…';
   const lv=$('.te-micbar i',root); if(lv)lv.style.width=Math.min(100,r.rms*400)+'%';
   if(now<m.t0)return; // décompte
   {const tk=Math.floor((now-m.t0)*T.TPQ*SONG.rh.tempo/60/(T.TPQ/4)); if(tk!==m.lastTk){m.lastTk=tk; micBuild(m,now,false);}}
   const hist=m.hist||(m.hist=[]); const lowR=hist.length?Math.min(...hist):0; const attack=r.rms>.02&&r.rms>Math.max(.004,lowR)*1.55; hist.push(r.rms); if(hist.length>5)hist.shift(); m.prevRms=m.prevRms*.7+r.rms*.3;
-  if(attack&&!m.pend&&now-(m.lastOn==null?-1:m.lastOn)>.09)m.pend={t:now,at:now+.18};
+  // attaque : montée du volume, ou apparition de nouvelles fréquences (flux spectral) quand les notes d'avant sonnent encore
+  const cur=specLin(m), rg=m.specRing||(m.specRing=[]), prv=rg[rg.length-1]; let flux=0, tot=0;
+  if(prv){const bin=a.sampleRate/2/cur.length, k0=Math.round(70/bin), k1=Math.round(2000/bin); for(let k=k0;k<k1;k++){const dd=cur[k]-prv[k]; if(dd>0)flux+=dd; tot+=cur[k];}}
+  const fl=tot?flux/tot:0, fh=m.fluxH||(m.fluxH=[]); const fmed=fh.length?fh.slice().sort((x,y)=>x-y)[fh.length>>1]:0; fh.push(fl); if(fh.length>12)fh.shift();
+  const fluxOn=fl>.1&&fl>fmed*2.2;
+  if((attack||fluxOn)&&!m.pend&&now-(m.lastOn==null?-1:m.lastOn)>.09){m.pend={t:now,at:now+.15,flux:!attack}; m.specBefore=rg[0]||null;}
+  if(!m.pend){rg.push(cur); if(rg.length>4)rg.shift();}
   if(r.rms<.012){m.quiet++; if(m.quiet>4&&m.held){m.held.off=now; m.held=null;} m.cand=null; m.pend=null; return;} m.quiet=0;
   if(m.pend&&now>=m.pend.at){ // une attaque : note seule (signal périodique) ou accord (spectre)
-    const t0=m.pend.t; m.pend=null;
-    if(midi!=null&&r.conf>.85){micCommit(m,t0,{midi}); return;}
-    const ch=chromaChord(m); if(ch){micCommit(m,t0,{chord:ch}); return;}
+    const t0=m.pend.t, byFlux=m.pend.flux; m.pend=null; const an=onsetAnalyse(m); const mode=P.micMode||'notes';
+    if(an){const isChord=mode==='chords'?!!an.chord:mode==='auto'?(an.strong>=4&&an.cosS<.7&&an.chS>.82&&!!an.chord):false;
+      if(byFlux&&m.held&&((isChord&&m.held.chord===an.chord)||(!isChord&&m.held.midi===an.mono)))return; // même note qui continue de sonner : pas une nouvelle attaque
+      if(isChord){micCommit(m,t0,{chord:an.chord}); return;}
+      const mono=midi!=null&&r.conf>=.9?midi:an.mono; // signal net : l'autocorrélation (YIN) est la plus sûre ; sinon le spectre
+      if(byFlux&&m.held&&!isChord&&m.held.midi===mono)return;
+      if(mono>0){micCommit(m,t0,{midi:mono}); return;}}
+    if(byFlux)return;
     if(midi!=null&&r.conf>.6){micCommit(m,t0,{midi}); return;}}
   if(midi==null||r.conf<.8)return;
   if(m.cand&&m.cand.midi===midi)m.candN++; else{m.cand={midi,t:now}; m.candN=1;}
   if(m.pend)return;
   if(!m.held&&m.candN>=3)micCommit(m,m.cand.t,{midi}); // attaque douce
-  else if(m.held&&!m.held.chord&&m.held.midi!==midi&&m.candN>=5&&now-m.lastOn>.12)micCommit(m,m.cand.t,{midi}); // note liée (hammer, glissé)
+  else if(m.held&&!m.held.chord&&m.held.midi!==midi&&m.candN>=8&&r.conf>.9&&now-m.lastOn>.2&&!m.notes.slice(-3).some(n=>n.midi===midi))micCommit(m,m.cand.t,{midi}); // note liée (hammer, glissé)
   else if(m.held&&m.held.chord&&r.conf>.9&&m.candN>=6&&now-m.lastOn>.2)micCommit(m,m.cand.t,{midi});} // note seule après un accord // note liée (hammer, glissé)
 function micCommit(m,t,ev){
   const nearClick=!P.micVis&&m.clicks.some(c=>Math.abs(t-c)<.07);
   if(nearClick&&m.held&&((ev.midi!=null&&m.held.midi===ev.midi)||(ev.chord&&m.held.chord===ev.chord)))return; // le clic du métronome, pas une nouvelle attaque
   if(m.held)m.held.off=t; const n=Object.assign({t,off:null},ev); m.notes.push(n); m.held=n; m.lastOn=t; micBuild(m,AC.currentTime,false);}
-const CH_Q={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'sus4':[0,5,7],'sus2':[0,2,7],'dim':[0,3,6],'5':[0,7]};
-function chromaChord(m){ // profil des 12 notes (pics du spectre entre 70 Hz et 1,3 kHz) comparé aux accords connus
-  const a=AC, sp=m.fbuf; m.an2.getFloatFrequencyData(sp); const N=sp.length, bin=a.sampleRate/2/N; let mx=-1e9; for(let k=0;k<N;k++)if(sp[k]>mx)mx=sp[k];
-  const c=new Float64Array(12);
-  for(let k=2;k<N-1;k++){const f=k*bin; if(f<70||f>1300)continue; if(!(sp[k]>sp[k-1]&&sp[k]>=sp[k+1])||sp[k]<mx-45)continue;
-    const mm=69+12*Math.log2(f/440), rr=Math.round(mm); if(Math.abs(mm-rr)>.3)continue; c[((rr%12)+12)%12]+=Math.pow(10,(sp[k]-mx)/20)*(f<330?1:f<660?.7:.45);}
-  const nrm=Math.hypot(...c); if(!nrm)return null; let b=null;
-  for(let r0=0;r0<12;r0++)for(const q in CH_Q){let s=0; CH_Q[q].forEach(x=>{s+=c[(r0+x)%12];}); s=s/nrm/Math.sqrt(CH_Q[q].length)*(CH_Q[q].length>3?.94:q==='5'?.85:1); if(!b||s>b.s)b={s,name:T.NOTEL[r0]+q};}
-  return b&&b.s>.75?b.name:null;}
+const CH_Q={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'sus4':[0,5,7],'sus2':[0,2,7],'dim':[0,3,6]};
+function specLin(m){const sp=m.fbuf; m.an2.getFloatFrequencyData(sp); const out=new Float32Array(sp.length); for(let k=0;k<sp.length;k++)out[k]=Math.pow(10,sp[k]/20); return out;}
+function onsetAnalyse(m){ // ce qui vient d'être joué = spectre actuel moins 60 % de ce qui sonnait juste avant
+  const a=AC, now=specLin(m), bef=m.specBefore||new Float32Array(now.length), N=now.length, bin=a.sampleRate/2/N, d=new Float32Array(N); let mx=0;
+  for(let k=0;k<N;k++){d[k]=Math.max(0,now[k]-bef[k]*.6); if(d[k]>mx)mx=d[k];} if(mx<1e-6)return null;
+  const lo=Math.min(...D.tun)+(D.capo||0), hi=Math.max(...D.tun)+(D.capo||0)+T.MAXF;
+  const peak=f=>{const c=Math.round(f/bin), w=Math.max(1,Math.round(c*.012)); let b=0; for(let k=c-w;k<=c+w;k++)if(k>0&&k<N&&d[k]>b)b=d[k]; return b;};
+  const sal=mm=>{const f0=440*Math.pow(2,(mm-69)/12); const hs=[1,2,3,4,5,6].map(h=>peak(f0*h)); if(hs[0]<mx*.08||hs[0]<Math.max(...hs.slice(0,4))*.2)return 0; let s=0; hs.forEach((v,i)=>{s+=Math.sqrt(v)/Math.sqrt(i+1);}); return s;};
+  const Sv=[]; let bs=0; for(let mm=lo;mm<=hi;mm++){Sv[mm]=sal(mm); if(Sv[mm]>bs)bs=Sv[mm];} if(!bs)return null;
+  let mono=-1; for(let mm=lo;mm<=hi;mm++){if(Sv[mm]>=bs*.75){mono=mm; break;}}
+  const prev=m.notes.length&&m.notes[m.notes.length-1].midi; if(prev)while(mono-12>=lo&&Sv[mono-12]>=bs*.3&&Math.abs(mono-12-prev)<Math.abs(mono-prev))mono-=12;
+  const c=new Float64Array(12); for(let k=2;k<N-1;k++){const f=k*bin; if(f<70||f>1300)continue; if(!(d[k]>d[k-1]&&d[k]>=d[k+1])||d[k]<mx*.03)continue; const mm=69+12*Math.log2(f/440), rr=Math.round(mm); if(Math.abs(mm-rr)>.3)continue; c[((rr%12)+12)%12]+=d[k]/mx*(f<330?1:f<660?.7:.45);}
+  const pc=((mono%12)+12)%12, single=new Float64Array(12); single[pc]=1; single[(pc+7)%12]=.35; single[(pc+4)%12]=.15;
+  const nrm=Math.hypot(...c)||1, ns=Math.hypot(...single); let cosS=0; for(let i=0;i<12;i++)cosS+=c[i]*single[i]; cosS/=nrm*ns;
+  let ch=null; for(let r0=0;r0<12;r0++)for(const q in CH_Q){let s=0; CH_Q[q].forEach(x=>{s+=c[(r0+x)%12];}); s=s/nrm/Math.sqrt(CH_Q[q].length)*(CH_Q[q].length>3?.94:1); if(!ch||s>ch.s)ch={s,name:T.NOTEL[r0]+q};}
+  const mxc=Math.max(...c), strong=[...c].filter(v=>v>mxc*.25).length;
+  return {mono,cosS,chord:ch&&ch.s>.78?ch.name:null,chS:ch?ch.s:0,strong};}
 function placeChord(name){const sh=T.shapeSearch(D.tun.map(x=>x+(D.capo||0)),name); return sh?sh.map((f,s)=>f==null?null:{s,f}).filter(Boolean):[];}
 function micBuild(m,now,final){ // reconstruit la partie enregistrée : notes à leur place dans le temps, silences, barres de mesure
-  const tps=T.TPQ*SONG.rh.tempo/60, q=T.TPQ/4, lat=.045, M=T.measTicks(SONG.rh.sig), S2=S();
+  const tps=T.TPQ*SONG.rh.tempo/60, q=T.TPQ/4, lat=.02, M=T.measTicks(SONG.rh.sig), S2=S();
   const Q=x=>Math.max(0,Math.round(x*tps/q)*q);
   const nowTk=now!=null?Math.max(0,Math.floor((now-m.t0)*tps/q)*q):null;
   const evs=m.notes.map(n=>({n,on:Q(n.t-lat-m.t0),of:n.off!=null?Q(n.off-lat-m.t0):null}));
@@ -992,21 +1012,23 @@ function micBuild(m,now,final){ // reconstruit la partie enregistrée : notes à
   const beatOf=(e,cont)=>{const b=T.emptyBeat(S2); if(!e)return b; const n=e.n;
     if(!n.pos){if(n.chord){n.pos=placeChord(n.chord);} else {const p=pickPos(n.midi,m.last); n.pos=p?[p]:[]; if(p)m.last=p;}}
     n.pos.forEach(p=>{b.n[p.s]=cont?{f:p.f,ti:1}:{f:p.f};}); if(n.chord&&!cont)b.ch=n.chord; return b;};
+  const BU=beatUnit(SONG.rh.sig).u;
   spans.forEach(([a0,b0,e])=>{let len=b0-a0, first=true;
-    while(len>0){const room=M-(pos%M), take=Math.min(len,room), ds=T.ticksToDurs(take)||[];
+    while(len>0){const room=e?M-(pos%M):Math.min(M-(pos%M),BU-(pos%BU)||BU), take=Math.min(len,room), ds=T.ticksToDurs(take)||[];
       ds.forEach(d=>{const b=beatOf(e,!first); b.d=d; seg.push(b); first=false;});
       pos+=take; len-=take; if(pos%M===0)seg.push({k:'bar',t:'|',man:1});}});
   const tl=T.emptyBeat(S2); tl.d=Object.assign({},P.dur);
   const it=D.items; it.length=0; it.push(...m.before,...seg);
   if(final){it.forEach(x=>{if(x.k==='bar'&&x.man&&seg.includes(x))delete x.man;}); if(it.length&&it[it.length-1].k==='bar'&&m.after.length&&m.after[0].k==='bar')it.pop(); it.push(...m.after); tail(); C.i=m.before.length+seg.length; fixCursor();}
-  else{const rem=(M-(pos%M))%M; let ci=-1; // le reste de la mesure en cours est montré (silences provisoires) : on voit le temps avancer dedans
-    if(rem){(T.ticksToDurs(rem)||[]).forEach(d=>{const b=T.emptyBeat(S2); b.d=d; if(ci<0)ci=it.length; it.push(b);}); it.push({k:'bar',t:'|',man:1});}
+  else{const rem=M-(pos%M); let ci=-1; // le reste de la mesure en cours est montré (silences provisoires) : on voit le temps avancer dedans
+    if(rem){let p2=pos; while(p2===pos||p2%M){const take=Math.min(M-(p2%M),BU-(p2%BU)||BU); (T.ticksToDurs(take)||[]).forEach(d=>{const b=T.emptyBeat(S2); b.d=d; b._fut=1; if(ci<0)ci=it.length; it.push(b);}); p2+=take;} it.push({k:'bar',t:'|',man:1});}
     it.push(tl); C.i=ci>=0?ci:it.length-1; const last=m.notes[m.notes.length-1]; if(last&&last.pos&&last.pos[0])C.s=last.pos[0].s;}
   render();}
-function showMicBar(){const b=document.createElement('div'); b.className='te-micbar'; b.innerHTML=`<span class="te-rec"></span><span>${MIC.rh?'Décompte, puis joue au tempo':'Joue : notes ou accords'}</span><b>…</b><span class="te-lvl"><i></i></span><button data-micvis title="Métronome sonore ou seulement visuel (évite que le micro entende le clic)">${P.micVis?'👁 clic visuel':'🔔 clic sonore'}</button><button data-micstop>■ Arrêter</button>`;
+function showMicBar(){const b=document.createElement('div'); b.className='te-micbar'; b.innerHTML=`<span class="te-rec"></span><span>Décompte…</span><b>…</b><span class="te-lvl"><i></i></span><span class="te-seg te-mmode">${[['notes','Notes'],['chords','Accords'],['auto','Auto']].map(([k,l])=>`<button data-mm="${k}" aria-pressed="${(P.micMode||'notes')===k}">${l}</button>`).join('')}</span><button data-micvis title="Métronome sonore ou seulement visuel (évite que le micro entende le clic)">${P.micVis?'👁 clic visuel':'🔔 clic sonore'}</button><button data-micstop>■ Arrêter</button>`;
   $('.te-main',root).appendChild(b); b.querySelector('[data-micstop]').addEventListener('click',e=>{e.stopPropagation(); micStop();});
+  b.querySelectorAll('[data-mm]').forEach(x=>x.addEventListener('click',e=>{e.stopPropagation(); P.micMode=x.dataset.mm; savePrefs(); b.querySelectorAll('[data-mm]').forEach(y=>y.setAttribute('aria-pressed',y===x));}));
   b.querySelector('[data-micvis]').addEventListener('click',e=>{e.stopPropagation(); P.micVis=!P.micVis; savePrefs(); e.target.textContent=P.micVis?'👁 clic visuel':'🔔 clic sonore';});
-  if(true)setTimeout(()=>{const s=b.querySelector('span:nth-child(2)'); if(s&&MIC)s.textContent='Joue ! (notes ou accords)';},Math.max(0,(MIC.t0-AC.currentTime)*1000));}
+  if(true)setTimeout(()=>{const s=b.querySelector('span:nth-child(2)'); if(s&&MIC)s.textContent='Joue !';},Math.max(0,(MIC.t0-AC.currentTime)*1000));}
 
 /* ---------- fichiers : import Guitar Pro / MusicXML / texte, export MIDI / texte, impression ---------- */
 let PRINT=false;
@@ -1163,6 +1185,7 @@ function workPop(btn){const R0=btn.getBoundingClientRect(); const W=WK();
 function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0)+(D.items.some(x=>x.sec)?1.4:0); const diagH=P.diag&&D.items.some(x=>x.ch)?3:0; return {u,fxr,cw:u*.62,rg:u*1.6,lw:u*1.9,top:u*(2.7+fxr*.62+diagH),bot:rh?u*3.4:u*1.2,gap:u*1.1,np:u*.55,rh};}
 function itemW(it,g){
   if(it.k==='bar')return {'|':g.u*.95,'||':g.u*1.15,'|:':g.u*1.5,':|':g.u*1.5,':|:':g.u*2.1}[it.t]||g.u;
+  if(g.rh&&MIC)return Math.max(g.u*.9,T.ticksOf(it.d||P.dur)/T.TPQ*g.u*3.4);
   if(g.rh)return T.beatW(it)*g.cw+g.u*(.72+1.05*Math.sqrt(T.ticksOf(it.d||P.dur)/T.TPQ));
   return T.beatW(it)*g.cw+g.np*2+(Math.max(1,it.sp||1)-1)*g.u*.42;}
 function layout(){
@@ -1257,6 +1280,7 @@ function drawRhythm(svg,{g,sys,pos,it,ry,noteX,lyBg,lyLn,lyN,lyTop,HID,opt}){ op
     if(tn){if(tri.length&&(pos[tri[0]].si!==pos[k].si||tn!==triN))flushTri(); if(!tri.length){triN=tn; triAcc=0; triTarget=T.ticksOf({v:d.v});}
       tri.push(k); triStart=tri[0]; triAcc+=T.ticksOf({v:d.v,dot:d.dot})/triTarget; if(triAcc>=tn-1e-6)flushTri();}
     else flushTri();
+    if(x._fut){flush(); key=null; const xc=stemX(k), ym=(s.top+s.bot)/2; lyN.appendChild(svgEl('circle',{cx:xc,cy:s.bot+u*1.3,r:u*.12,fill:'#55555f'})); return;} // temps à venir (écoute du micro)
     if(T.isEmpty(x)||!x.n.some(Boolean)){ // silence
       flush(); key=null; let xc=stemX(k); const ym=(s.top+s.bot)/2;
       {const a=barStart(k), e=barEnd(k), only=it.slice(a,e+1).filter((q,ii)=>T.isBeat(q)&&!isTail(a+ii)); // silence seul dans sa mesure : centré
