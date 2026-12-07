@@ -324,8 +324,8 @@ function trackDlg(){const k=SONG.ti, tr=D;
 /* mise en page « toutes les pistes » : systèmes communs, mesures alignées */
 function layoutAll(){
   const act=D, TR=SONG.tracks, el=$('.te-staff',root), W=Math.max(260,el.clientWidth-24);
-  const GS=TR.map(tr=>{D=tr; const g=geom(); D=act; return g;}), g=GS[SONG.ti];
-  const SC=P.flow==='scroll'&&!PRINT, x0=g.u*4.6, avail=SC?1e9:W-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
+  const GS=TR.map((tr,k)=>{D=tr; NOSEC=k>0; const g=geom(); NOSEC=false; D=act; return g;}), g=GS[SONG.ti];
+  const SC=P.flow==='scroll'&&!PRINT, x0=g.u*(PRINT?5.3:4.6), avail=SC?1e9:W-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
   const MS=TR.map(tr=>{const it=tr.items, ms=[]; let a=0; it.forEach((x,k)=>{if(x.k==='bar'){ms.push([a,k]); a=k+1;}}); if(a<it.length)ms.push([a,it.length-1]); return ms;});
   let NM=Math.max(...MS.map(m=>m.length));
   const onlyTail=(tr,r)=>!r||(r[0]===r[1]&&r[1]===tr.items.length-1&&T.isEmpty(tr.items[r[1]]));
@@ -345,7 +345,7 @@ function layoutAll(){
     COL[m]={on,cw,endT,barW,tailW}; WM.push(Math.max(g.u*3,g.u*.3+cw.reduce((a,b)=>a+b,0)+tailW+barW));}
   const systems=[]; let cur=[], cw=0;
   const hasB=m=>TR.some((tr,k)=>{const r=MS[k][m]; if(!r)return false; for(let i=r[0];i<=r[1];i++)if(tr.items[i].k==='beat')return true; return false;});
-  for(let m=0;m<NM;m++){const av=avail-(systems.length?0:sigW), nb=cur.filter(hasB).length; if(nb&&((PRINT&&PL.per)?nb>=PL.per:cw+WM[m]>av)||nb&&PRINT&&PL.secLine&&secAt(m)){systems.push(cur); cur=[]; cw=0;} cur.push(m); cw+=WM[m];}
+  for(let m=0;m<NM;m++){const av=avail-(systems.length?0:sigW), nb=cur.filter(hasB).length; if(nb&&(cw+WM[m]>av||(PRINT&&PL.per&&nb>=PL.per))||nb&&PRINT&&PL.secLine&&secAt(m)){systems.push(cur); cur=[]; cw=0;} cur.push(m); cw+=WM[m];}
   if(cur.length)systems.push(cur);
   const barEnd=[]; for(let m=0;m<NM;m++)barEnd[m]=TR.some((tr,k)=>MS[k][m]&&tr.items[MS[k][m][1]].k==='bar');
   const out=TR.map(()=>({sys:[],pos:[]})), sysAll=[], sysSec=[]; let y=4, scPrev=1;
@@ -358,14 +358,14 @@ function layoutAll(){
         if(r&&COL[m]){const c=COL[m], scl=sc, colX=[]; let cx=xm+g.u*.3*scl; c.on.forEach((o,j)=>{colX.push(cx); cx+=c.cw[j]*scl;}); const endX=cx;
           const xAt=tk=>{const j=c.on.indexOf(tk); if(j>=0)return colX[j]; let q=-1; c.on.forEach((o,jj)=>{if(o<tk)q=jj;}); if(q<0)return xm+g.u*.3*scl; const a=c.on[q], b=q+1<c.on.length?c.on[q+1]:c.endT, xa=colX[q], xb=q+1<c.on.length?colX[q+1]:endX; return tk>=c.endT?endX:xa+(xb-xa)*(tk-a)/Math.max(1,b-a);};
           let tk=0; D=tr; for(let i=r[0];i<=r[1];i++){const x2=tr.items[i]; let px, w;
-            if(x2.k==='bar'){w=itemW(x2,gk); px=xm+wm-w;}
+            if(x2.k==='bar'){w=itemW(x2,gk)*Math.min(1,scl); px=xm+wm-w;}
             else if(i===tr.items.length-1&&T.isEmpty(x2)){px=xAt(tk); w=itemW(x2,gk);}
             else{const d=T.ticksOf(x2.d); px=xAt(tk); w=Math.max(g.u*.8,xAt(tk+d)-px); tk+=d;}
             out[k].pos[i]={x:px,w,si}; s.idx.push(i);} D=act; x=xm+wm; return;}
         if(r){const [nb,nbar]=natP(k,m), f=nb?Math.max(.2,(wm-nbar)/nb):1; D=tr; for(let i=r[0];i<=r[1];i++){const x2=tr.items[i], w=itemW(x2,gk)*(x2.k==='bar'?1:f); out[k].pos[i]={x,w,si}; s.idx.push(i); x+=w;} D=act;} x=xm+wm;});
       const lk=s.idx[s.idx.length-1]; s.endBar=lk!=null&&tr.items[lk].k==='bar'&&ms[ms.length-1]===NM-1?true:lk!=null&&tr.items[lk].k==='bar'; s.x1=s.endBar?out[k].pos[lk].x+out[k].pos[lk].w/2+(tr.items[lk].t===':|'||tr.items[lk].t==='||'?g.u*.34:0):x+g.u*.2;
       if(!s.endBar&&s.ghost.length&&Math.abs(s.ghost[s.ghost.length-1]-(x-g.u*.47))<1){s.x1=s.ghost[s.ghost.length-1]; s.ghostEnd=true;}
-      out[k].sys.push(s); y=s.bot+gk.bot+g.u*.9;});
+      out[k].sys.push(s); y=s.bot+gk.bot+g.u*.9*gk.dn.gap;});
     y+=g.gap*1.2;});
   if(dropLast)TR.forEach((tr,k)=>{const r=MS[k][NM]; if(!r)return; const ls=out[k].sys[out[k].sys.length-1]; for(let i=r[0];i<=r[1];i++)out[k].pos[i]={x:ls?ls.x1:0,w:0,si:Math.max(0,out[k].sys.length-1)};});
   const WW=SC?Math.max(W,...out.flatMap(o=>o.sys.map(s=>s.x1+g.u*2))):W;
@@ -725,10 +725,10 @@ function songFromScore(sc){
     song.tracks.push({name:tr.name||'',named:1,tun,capo:st.capo||0,items});});
   return song;}
 /* ---------- aperçu A4 : pages, réglages, impression ---------- */
-const PV_DEF={scale:100,margin:12,diag:false,nums:true,head:true,all:true,per:0,secLine:false,secPage:false,cover:false,staff:false,lyr:true};
+const PV_DEF={dens:'compact',scale:80,margin:12,diag:false,nums:true,head:true,all:true,per:0,secLine:false,secPage:false,cover:false,staff:false,lyr:true};
 let PVO=null;
 function pvSnapshot(o,pw){ // la tab rendue pour le papier, à largeur fixe, puis l'éditeur revient comme avant
-  const keep={flow:P.flow,zoom:P.zoom,diag:P.diag,nums:P.nums,view:P.view,staff:P.staff,lyr:P.lyr}; P.flow='wrap'; P.zoom=o.scale/100; P.diag=o.diag; P.nums=o.nums; if(o.staff!=null)P.staff=o.staff; if(o.lyr!=null)P.lyr=o.lyr; if(SONG.tracks.length>1)P.view=o.all?'all':'one'; PRINT=true; PL={per:o.per||0,secLine:!!(o.secLine||o.secPage)};
+  const keep={flow:P.flow,zoom:P.zoom,diag:P.diag,nums:P.nums,view:P.view,staff:P.staff,lyr:P.lyr}; P.flow='wrap'; P.zoom=o.scale/100; P.diag=o.diag; P.nums=o.nums; if(o.staff!=null)P.staff=o.staff; if(o.lyr!=null)P.lyr=o.lyr; if(SONG.tracks.length>1)P.view=o.all?'all':'one'; PRINT=true; PL={per:o.per||0,secLine:!!(o.secLine||o.secPage),dens:o.dens||'compact'};
   root.classList.add('te-printing'); root.style.setProperty('--te-pw',pw+'px'); render();
   const svg=$('.te-staff svg',root).cloneNode(true), L=LAY; const ys=(L.all?L.all.sysAll.slice():L.sys.map(s=>s.y)).map(v=>Math.max(0,v)), sec=L.all?L.all.sysSec:L.sys.map(s=>s.sec);
   const br=ys.map((y,i)=>({y,sec:!!sec[i]})); br.push({y:L.H,sec:false});
@@ -749,11 +749,11 @@ function exportPng(){ // image de la tablature (ou de la sélection), fond blanc
   img.onerror=()=>toast('Image impossible');
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));}
 let BOOK=null; // livret : plusieurs morceaux à la suite, avec un sommaire
-function previewOpen(book){closePop(); PVO=Object.assign({},PV_DEF,P.pv||{}); let pv=$('.te-preview',root); if(!pv){pv=document.createElement('div'); pv.className='te-preview'; root.appendChild(pv);
+function previewOpen(book){closePop(); PVO=Object.assign({},PV_DEF,P.pv&&P.pv.dens?P.pv:{}); let pv=$('.te-preview',root); if(!pv){pv=document.createElement('div'); pv.className='te-preview'; root.appendChild(pv);
   pv.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; e.stopPropagation(); const d=b.dataset;
     if(d.pvx!=null)return previewClose(); if(d.pvp!=null)return previewPrint();
     if(d.pvs)PVO.scale=clamp(PVO.scale+(+d.pvs),60,160); if(d.pvm)PVO.margin=clamp(PVO.margin+(+d.pvm),5,25); if(d.pvq){const q=(PVO.per||0)+(+d.pvq); PVO.per=q<=1?(+d.pvq>0?2:0):Math.min(8,q);}
-    if(d.pvt){PVO[d.pvt]=!PVO[d.pvt];} P.pv=PVO; savePrefs(); previewBuild();});}
+    if(d.pvt){PVO[d.pvt]=!PVO[d.pvt];} if(d.pvd)PVO.dens=d.pvd; P.pv=PVO; savePrefs(); previewBuild();});}
   BOOK=Array.isArray(book)&&book.length?book:null; pv.hidden=false; previewBuild();}
 function previewClose(){const pv=$('.te-preview',root); if(pv)pv.hidden=true; if(BOOK){const b=BOOK; BOOK=null; if(b.onClose)b.onClose();}}
 function coverHtml(){ // page de garde : plan, grille d'accords, diagrammes
@@ -794,7 +794,8 @@ function previewBuild(){const pv=$('.te-preview',root), o=PVO, m=o.margin, pct=x
   const tg=(k,l,ti)=>`<button data-pvt="${k}" aria-pressed="${!!o[k]}" title="${ti||''}">${l}</button>`, hasLy=BOOK||SONG.tracks.some(tr=>tr.items.some(x=>x.ly));
   pv.innerHTML=`<div class="te-pvbar"><b>${BOOK?'Livret A4':'Aperçu A4'}</b><span class="te-pvn">${NP} page${NP>1?'s':''}</span>
       <span class="te-seg"><button class="ic" data-pvs="-10" title="Plus petit">−</button><b class="te-pvv">Taille ${o.scale} %</b><button class="ic" data-pvs="10" title="Plus grand">＋</button></span>
-      <span class="te-seg"><button class="ic" data-pvq="-1" title="Moins de mesures par ligne">−</button><b class="te-pvv">${o.per?o.per+' mesures / ligne':'Mesures : auto'}</b><button class="ic" data-pvq="1" title="Plus de mesures par ligne">＋</button></span>
+      <span class="te-seg"><button class="ic" data-pvq="-1" title="Moins de mesures par ligne">−</button><b class="te-pvv">${o.per?'≤ '+o.per+' mesures / ligne':'Mesures : auto'}</b><button class="ic" data-pvq="1" title="Plus de mesures par ligne">＋</button></span>
+      <span class="te-seg" role="group" title="Espacement des cordes et des lignes">${Object.keys(DENS).map(k=>`<button data-pvd="${k}" aria-pressed="${(o.dens||'compact')===k}">${DENS[k].l}</button>`).join('')}</span>
       <span class="te-seg"><button class="ic" data-pvm="-2" title="Marges plus fines">−</button><b class="te-pvv">Marges ${o.margin} mm</b><button class="ic" data-pvm="2" title="Marges plus larges">＋</button></span>
       <span style="flex:1"></span><button class="te-ok" data-pvp>🖨 Imprimer / PDF</button><button data-pvx title="Fermer (Échap)">✕</button>
       <div class="te-pvopt">${tg('cover','📋 Page de garde','Plan, grille d’accords et diagrammes en première page')}${tg('head','En-tête')}${tg('secLine','Section à la ligne','Chaque section commence une nouvelle ligne')}${tg('secPage','Section → nouvelle page','Chaque section commence une nouvelle page')}${tg('staff','𝄞 Portée','Notes sur une portée au-dessus de la tab')}${hasLy?tg('lyr','Paroles'):''}${tg('nums','N° de mesure')}${tg('diag','Diagrammes')}${BOOK||SONG.tracks.length>1?tg('all','Toutes les pistes'):''}</div></div>
@@ -913,12 +914,16 @@ function workPop(btn){const R0=btn.getBoundingClientRect(); const W=WK();
     else if(b.dataset.ws){W.speed=clamp(W.speed+(+b.dataset.ws),30,120); p.querySelector('[data-wv]').textContent=W.speed+' %'; p.querySelector('[data-wr]').value=W.speed; save();}});
   p.querySelector('[data-wr]').addEventListener('input',e=>{W.speed=+e.target.value; p.querySelector('[data-wv]').textContent=W.speed+' %'; save();});}
 /* ---------- mise en page de la portée ---------- */
-function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0)+(D.items.some(x=>x.sec)?1.4:0); const diagH=P.diag&&D.items.some(x=>x.ch)?3:0, ly=P.lyr!==false&&D.items.some(x=>x.ly)?1.5:0, st=!!P.staff&&!D.drum, sp=u*.5, stA=sp*6.5, stH=st?stA+4*sp+sp*5:0; return {u,fxr,ly,st,sp,stA,stH,cw:u*.62,rg:u*1.6,lw:u*1.9,top:u*(2.7+fxr*.62+diagH)+stH,bot:(rh?u*3.4:u*1.2)+ly*u,gap:u*1.1,np:u*.55,rh};}
+const DENS={compact:{rg:1.22,h:.86,gap:.55,rb:3.05,l:'Compact'},normal:{rg:1.42,h:1,gap:1,rb:3.3,l:'Normal'},large:{rg:1.68,h:1.15,gap:1.45,rb:3.5,l:'Aéré'}};
+const densOf=()=>DENS[(PRINT&&PL.dens)||P.dens]||DENS.normal;
+let NOSEC=false; // vue « Tout » : le nom des sections n'est écrit qu'au-dessus de la première piste
+function geom(){const narrow=root.clientWidth<700, u=(narrow?15:19)*P.zoom, dn=densOf(), rh=RH(), fxr=(D.items.some(x=>x.pm)?1:0)+(D.items.some(x=>x.lr)?1:0)+(D.items.some(x=>x.tq)?1:0)+(D.items.some(x=>x.sec)&&!NOSEC?1.4:0); const diagH=P.diag&&D.items.some(x=>x.ch)?3:0, ly=P.lyr!==false&&D.items.some(x=>x.ly)?1.5:0, st=!!P.staff&&!D.drum, sp=u*.5, stA=sp*6.5, stH=st?stA+4*sp+sp*5:0; return {u,fxr,ly,st,sp,stA,stH,dn,cw:u*.62,rg:u*dn.rg,lw:u*1.9,top:u*(2.7+fxr*.62+diagH)+stH,bot:(rh?u*dn.rb:u*1.2)+ly*u,gap:u*1.1*dn.gap,np:u*.55,rh};}
 function itemW(it,g){
   if(it.k==='bar')return {'|':g.u*.95,'||':g.u*1.15,'|:':g.u*1.5,':|':g.u*1.5,':|:':g.u*2.1}[it.t]||g.u;
   if(g.rh&&MIC)return Math.max(g.u*.9,T.ticksOf(it.d||P.dur)/T.TPQ*g.u*3.4);
-  if(g.rh)return T.beatW(it)*g.cw+g.u*(.72+1.05*Math.sqrt(T.ticksOf(it.d||P.dur)/T.TPQ));
-  return T.beatW(it)*g.cw+g.np*2+(Math.max(1,it.sp||1)-1)*g.u*.42;}
+  const hf=g.dn?g.dn.h:1;
+  if(g.rh)return T.beatW(it)*g.cw+g.u*(.72+1.05*Math.sqrt(T.ticksOf(it.d||P.dur)/T.TPQ))*hf;
+  return T.beatW(it)*g.cw+(g.np*2+(Math.max(1,it.sp||1)-1)*g.u*.42)*hf;}
 let PL={}; // mise en page papier : per (mesures par ligne), secLine (section à la ligne)
 function layout(){
   const g=geom(), el=$('.te-staff',root), SC=P.flow==='scroll'&&!PRINT, W0=Math.max(260,el.clientWidth-24), x0=g.lw+g.u*.3, avail=SC?1e9:W0-x0-g.u*.6, sigW=g.rh?g.u*1.7:0;
@@ -928,7 +933,7 @@ function layout(){
   for(let i=0;i<N;){
     let j=i, mw=0; while(j<N){mw+=itemW(it[j],g); if(it[j].k==='bar'){j++; break;} j++;}
     const av=avail-(sys.length?0:sigW), first=it.slice(i,j).find(T.isBeat);
-    if(paper){if(cur.nm&&((PL.per&&cur.nm>=PL.per)||(PL.secLine&&first&&first.sec)||(!PL.per&&cur.w+mw>av))){sys.push(cur); cur={idx:[],w:0,nm:0};}
+    if(paper){if(cur.nm&&((PL.per&&cur.nm>=PL.per)||(PL.secLine&&first&&first.sec)||cur.w+mw>av)){sys.push(cur); cur={idx:[],w:0,nm:0};}
       for(let k=i;k<j;k++){cur.idx.push(k); cur.w+=itemW(it[k],g);} if(first)cur.nm++; i=j; continue;}
     if(cur.idx.length&&cur.w+mw>av){sys.push(cur); cur={idx:[],w:0,nm:0};}
     for(let k=i;k<j;k++){const w=itemW(it[k],g); if(cur.idx.length&&cur.w+w>avail-(sys.length?0:sigW)){sys.push(cur); cur={idx:[],w:0,nm:0};} cur.idx.push(k); cur.w+=w;}
@@ -1133,7 +1138,7 @@ function render(){
   const LY={lyBg,lyLn,lyFx,lyN,lyTop,lyCur};
   if(ALL){const act=D; L.tr.forEach((TL,k)=>{const tr=SONG.tracks[k]; D=tr;
       const grp={}; if(tr!==act){Object.keys(LY).forEach(n=>{grp[n]=svgEl('g',{opacity:PRINT?1:.62}); LY[n].appendChild(grp[n]);});}
-      try{drawStaff(svg,TL,tr===act?LY:grp,tr===act,{tempo:k===0,num:k===0});}
+      try{drawStaff(svg,TL,tr===act?LY:grp,tr===act,{tempo:k===0,num:k===0,nosec:k>0});}
       finally{D=act;}
       {const u=g0(TL).u, nm=trName(k), lab=(nm.length>(PRINT?11:8)?nm.slice(0,PRINT?10:7)+'…':nm)+(tr.mute?' 🔇':'');
        TL.sys.forEach(s=>lyTop.appendChild(svgEl('text',{x:4,y:(s.top+s.bot)/2+u*.22,'font-size':u*.62,'font-weight':800,fill:tr===act?'#fb923c':'#9b9ba6','font-family':'system-ui'},lab)));}
@@ -1184,7 +1189,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
     else x.n.forEach((n,r)=>{if(!n)return; const y=ry(s,r); let t=n.f==='x'?'×':String(n.f); const tw=Math.max(1,t.length)*g.cw;
       if(n.ti&&x.lr){const first=s.idx.find(q=>T.isBeat(it[q]))===k; if(PRINT&&!first)return; if(first)t='('+t+')';
         lyN.appendChild(svgEl('text',{x:first?xl-g.u*.3:xl,y:y+g.u*.36,'font-size':g.u*(first?.9:1.02),'font-weight':700,fill:'#8f8f99',opacity:PRINT?1:.45,'font-family':'system-ui,-apple-system,Segoe UI,sans-serif'},t)); return;}
-      if(n.ha){lyN.appendChild(svgEl('path',{d:`M${xl-g.u*.18},${y} L${xl+tw/2},${y-g.u*.62} L${xl+tw+g.u*.18},${y} L${xl+tw/2},${y+g.u*.62} Z`,fill:PRINT?'#000':'#0e0e10',stroke:'#fde68a','stroke-width':1.4}));}
+      if(n.ha){const hw2=tw/2+g.u*.62, xm2=xl+tw/2; lyN.appendChild(svgEl('path',{d:`M${xm2-hw2},${y} L${xm2},${y-g.u*.72} L${xm2+hw2},${y} L${xm2},${y+g.u*.72} Z`,fill:PRINT?'#000':'#0e0e10',stroke:'#fde68a','stroke-width':1.4}));}
       else lyN.appendChild(svgEl('rect',{x:xl-g.u*.14,y:y-g.u*.52,width:tw+g.u*.28,height:g.u*1.04,rx:3,fill:PRINT?'#000':'#0e0e10'}));
       const col=n.f==='x'?'#fca5a5':n.ti?'#9b9ba6':n.g?'#8f8f99':n.ha?'#fde68a':'#f4f4f6';
       if(n.tp)lyTop.appendChild(svgEl('text',{x:xl+tw/2,y:y-g.u*.62,'text-anchor':'middle','font-size':g.u*.5,'font-weight':900,fill:'#fbbf24'},'T'));
@@ -1206,7 +1211,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
     });
     // accord, brush, repère au-dessus
     let yt=s.at-g.u*1.05-g.fxr*g.u*.62;
-    if(x.sec){const w=g.u*(.9+x.sec.length*.5), ys=yt-(x.ch||x.br||guessOf(x)?g.u*1.05:0)-g.u*.25-(P.diag&&x.ch?g.u*2.9:0); lyTop.appendChild(svgEl('rect',{x:xl-g.u*.2,y:ys-g.u*.78,width:w,height:g.u*1.02,rx:4,fill:'#2dd4bf',opacity:.18,stroke:'#2dd4bf','stroke-width':1}));
+    if(x.sec&&!opt.nosec){const w=g.u*(.9+x.sec.length*.5), ys=yt-(x.ch||x.br||guessOf(x)?g.u*1.05:0)-g.u*.25-(P.diag&&x.ch?g.u*2.9:0); lyTop.appendChild(svgEl('rect',{x:xl-g.u*.2,y:ys-g.u*.78,width:w,height:g.u*1.02,rx:4,fill:'#2dd4bf',opacity:.18,stroke:'#2dd4bf','stroke-width':1}));
       lyTop.appendChild(svgEl('text',{x:xl-g.u*.2+w/2,y:ys,'text-anchor':'middle','font-size':g.u*.68,'font-weight':800,fill:'#5eead4','font-family':'system-ui'},x.sec));}
     if(x.ch&&P.diag)drawDiag(lyTop,x.ch,xl,yt-g.u*1.25,g);
     if(x.ch||x.br){lyTop.appendChild(svgEl('text',{x:xl,y:yt,'font-size':g.u*.95,'font-weight':800,fill:'#fb923c','font-family':'system-ui'},(x.ch||'')+(x.br?' '+x.br:''))); yt-=g.u*1.05;}
@@ -1217,7 +1222,7 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
       lyFx.appendChild(svgEl('path',{d,fill:'none',stroke:'#fdba74','stroke-width':1.4,'marker-end':'url(#te-ab)'}));}}
   });
   // paroles : une syllabe sous chaque note, trait d'union centré entre deux syllabes d'un mot
-  if(g.ly){const yl=s=>s.bot+(g.rh?g.u*3.95:g.u*1.75); let prev=null;
+  if(g.ly){const yl=s=>s.bot+(g.rh?g.u*(g.dn.rb+.55):g.u*1.75); let prev=null;
     it.forEach((x,k)=>{if(x.k!=='beat'||!x.ly||HID.has(k))return; const p=pos[k], s=sys[p.si], xc=noteX(k)+g.cw/2, hy=/-$/.test(x.ly), txt=hy?x.ly.slice(0,-1):x.ly;
       lyTop.appendChild(svgEl('text',{x:xc,y:yl(s),'text-anchor':'middle','font-size':g.u*.8,'font-weight':500,fill:'#e4e4e7','font-family':'Georgia,"Times New Roman",serif'},txt));
       if(prev&&prev.hy&&prev.si===p.si)lyTop.appendChild(svgEl('text',{x:(prev.x+xc)/2,y:yl(s),'text-anchor':'middle','font-size':g.u*.8,fill:'#9b9ba6'},'-'));
@@ -1446,8 +1451,8 @@ function autoFill(){ // en sortant d'une mesure incomplète, on la complète par
   const ms2=T.measures(D); LASTM={tr:key,m:ms2.findIndex(m=>C.i>=m.a&&C.i<=m.b)};}
 function viewPop(btn){const R0=btn.getBoundingClientRect();
   const tg=(k,l,on,ti)=>`<button data-vo="${k}" aria-pressed="${on}" title="${ti||''}">${l}</button>`;
-  const p=popAt(`<div class="te-lab">Affichage</div><div class="te-grid" style="grid-template-columns:1fr">${tg('diag','▦ Diagrammes d’accords',!!P.diag,'Au-dessus des noms d’accords')}${tg('nums','# Numéros de mesure',P.nums!==false)}${tg('sim','% Mesures identiques en « % »',P.sim!==false)}${tg('lyr','♪ Paroles sous la tab',P.lyr!==false)}${tg('staff','𝄞 Portée (notes)',!!P.staff,'Les notes sur une portée au-dessus de la tab')}</div><div class="te-grid" style="grid-template-columns:1fr"><button data-lyrdlg>✎ Écrire les paroles…</button></div>`,R0.left+R0.width/2,R0.bottom+4);
-  p.addEventListener('click',e=>{if(e.target.closest('[data-lyrdlg]')){closePop(); return lyricsDlg();} const b=e.target.closest('[data-vo]'); if(!b)return; e.stopPropagation(); const k=b.dataset.vo;
+  const p=popAt(`<div class="te-lab">Espacement</div><div class="te-seg" role="group" style="display:flex">${Object.keys(DENS).map(k=>`<button data-dens="${k}" style="flex:1" aria-pressed="${(P.dens||'normal')===k}">${DENS[k].l}</button>`).join('')}</div><div class="te-lab">Affichage</div><div class="te-grid" style="grid-template-columns:1fr">${tg('diag','▦ Diagrammes d’accords',!!P.diag,'Au-dessus des noms d’accords')}${tg('nums','# Numéros de mesure',P.nums!==false)}${tg('sim','% Mesures identiques en « % »',P.sim!==false)}${tg('lyr','♪ Paroles sous la tab',P.lyr!==false)}${tg('staff','𝄞 Portée (notes)',!!P.staff,'Les notes sur une portée au-dessus de la tab')}</div><div class="te-grid" style="grid-template-columns:1fr"><button data-lyrdlg>✎ Écrire les paroles…</button></div>`,R0.left+R0.width/2,R0.bottom+4);
+  p.addEventListener('click',e=>{if(e.target.closest('[data-lyrdlg]')){closePop(); return lyricsDlg();} const dz=e.target.closest('[data-dens]'); if(dz){e.stopPropagation(); P.dens=dz.dataset.dens; p.querySelectorAll('[data-dens]').forEach(x=>x.setAttribute('aria-pressed',x===dz)); savePrefs(); render(); return;} const b=e.target.closest('[data-vo]'); if(!b)return; e.stopPropagation(); const k=b.dataset.vo;
     if(k==='diag'||k==='staff')P[k]=!P[k]; else P[k]=P[k]===false?true:false; b.setAttribute('aria-pressed',k==='diag'||k==='staff'?!!P[k]:P[k]!==false); savePrefs(); render();});}
 function playMode(on){P.pm=!!on; root.classList.toggle('te-pmode',!!on); closePop(); render(); if(on)toast('Mode jouer : Espace pour écouter, Échap pour revenir',2600);}
 const TOUR=[
