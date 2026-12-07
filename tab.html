@@ -603,19 +603,23 @@ function layoutAll(){
   const systems=[]; let cur=[], cw=0;
   for(let m=0;m<NM;m++){const av=avail-(systems.length?0:sigW); if(cur.length&&cw+WM[m]>av){systems.push(cur); cur=[]; cw=0;} cur.push(m); cw+=WM[m];}
   if(cur.length)systems.push(cur);
+  const barEnd=[]; for(let m=0;m<NM;m++)barEnd[m]=TR.some((tr,k)=>MS[k][m]&&tr.items[MS[k][m][1]].k==='bar');
   const out=TR.map(()=>({sys:[],pos:[]})), sysAll=[]; let y=4;
   systems.forEach((ms,si)=>{sysAll.push(y-g.gap*.6);
     const xs0=x0+g.u*.35+(si===0?sigW:0), tot=ms.reduce((a,m)=>a+WM[m],0), sc=Math.min(1,(avail-(si===0?sigW:0))/tot);
-    TR.forEach((tr,k)=>{const gk=GS[k], s={y,top:y+gk.top,idx:[],x0}; s.bot=s.top+(tr.tun.length-1)*gk.rg; let x=xs0;
+    TR.forEach((tr,k)=>{const gk=GS[k], s={y,top:y+gk.top,idx:[],x0,ghost:[]}; s.bot=s.top+(tr.tun.length-1)*gk.rg; let x=xs0;
       ms.forEach(m=>{const r=MS[k][m], wm=WM[m]*sc, xm=x;
+        if(!(r&&tr.items[r[1]].k==='bar')&&barEnd[m])s.ghost.push(xm+wm-g.u*.47);
         if(r&&COL[m]){const c=COL[m], scl=sc, colX=[]; let cx=xm+g.u*.3*scl; c.on.forEach((o,j)=>{colX.push(cx); cx+=c.cw[j]*scl;}); const endX=cx;
+          const xAt=tk=>{const j=c.on.indexOf(tk); if(j>=0)return colX[j]; let q=-1; c.on.forEach((o,jj)=>{if(o<tk)q=jj;}); if(q<0)return xm+g.u*.3*scl; const a=c.on[q], b=q+1<c.on.length?c.on[q+1]:c.endT, xa=colX[q], xb=q+1<c.on.length?colX[q+1]:endX; return tk>=c.endT?endX:xa+(xb-xa)*(tk-a)/Math.max(1,b-a);};
           let tk=0; D=tr; for(let i=r[0];i<=r[1];i++){const x2=tr.items[i]; let px, w;
             if(x2.k==='bar'){w=itemW(x2,gk); px=xm+wm-w;}
-            else if(i===tr.items.length-1&&T.isEmpty(x2)){px=endX; w=itemW(x2,gk);}
-            else{const j=c.on.indexOf(tk), d=T.ticksOf(x2.d); px=colX[j]; let j2=j; while(j2<c.on.length&&c.on[j2]<tk+d)j2++; w=(j2<c.on.length?colX[j2]:endX)-px; tk+=d;}
+            else if(i===tr.items.length-1&&T.isEmpty(x2)){px=xAt(tk); w=itemW(x2,gk);}
+            else{const d=T.ticksOf(x2.d); px=xAt(tk); w=Math.max(g.u*.8,xAt(tk+d)-px); tk+=d;}
             out[k].pos[i]={x:px,w,si}; s.idx.push(i);} D=act; x=xm+wm; return;}
         if(r){const [nb,nbar]=natP(k,m), f=nb?Math.max(.2,(wm-nbar)/nb):1; D=tr; for(let i=r[0];i<=r[1];i++){const x2=tr.items[i], w=itemW(x2,gk)*(x2.k==='bar'?1:f); out[k].pos[i]={x,w,si}; s.idx.push(i); x+=w;} D=act;} x=xm+wm;});
       const lk=s.idx[s.idx.length-1]; s.endBar=lk!=null&&tr.items[lk].k==='bar'&&ms[ms.length-1]===NM-1?true:lk!=null&&tr.items[lk].k==='bar'; s.x1=s.endBar?out[k].pos[lk].x+out[k].pos[lk].w/2+(tr.items[lk].t===':|'||tr.items[lk].t==='||'?g.u*.34:0):x+g.u*.2;
+      if(!s.endBar&&s.ghost.length&&Math.abs(s.ghost[s.ghost.length-1]-(x-g.u*.47))<1){s.x1=s.ghost[s.ghost.length-1]; s.ghostEnd=true;}
       out[k].sys.push(s); y=s.bot+gk.bot+g.u*.9;});
     y+=g.gap*1.2;});
   const WW=SC?Math.max(W,...out.flatMap(o=>o.sys.map(s=>s.x1+g.u*2))):W;
@@ -1054,7 +1058,8 @@ function render(){
       const grp={}; if(tr!==act){Object.keys(LY).forEach(n=>{grp[n]=svgEl('g',{opacity:PRINT?1:.62}); LY[n].appendChild(grp[n]);});}
       try{drawStaff(svg,TL,tr===act?LY:grp,tr===act,{tempo:k===0,num:k===0});}
       finally{D=act;}
-      const s0=TL.sys[0]; lyTop.appendChild(svgEl('text',{x:4,y:s0.top-g0(TL).u*.95,'font-size':g0(TL).u*.62,'font-weight':800,fill:tr===act?'#fb923c':'#9b9ba6','font-family':'system-ui'},trName(k).slice(0,14)+(tr.mute?' 🔇':'')));
+      {const u=g0(TL).u, nm=trName(k), lab=(nm.length>8?nm.slice(0,7)+'…':nm)+(tr.mute?' 🔇':'');
+       TL.sys.forEach(s=>lyTop.appendChild(svgEl('text',{x:4,y:(s.top+s.bot)/2+u*.22,'font-size':u*.62,'font-weight':800,fill:tr===act?'#fb923c':'#9b9ba6','font-family':'system-ui'},lab)));}
       L.sysAll.forEach((y,j)=>{if(j)lyLn.appendChild(svgEl('line',{x1:0,y1:y,x2:L.W,y2:y,stroke:'#26262b','stroke-width':1}));});});
     LAY=Object.assign({},L.tr[SONG.ti],{H:L.H,W:L.W,all:L});}
   else{drawStaff(svg,L,LY,true,{tempo:true,num:true}); LAY=L;}
@@ -1073,7 +1078,8 @@ function drawStaff(svg,L,{lyBg,lyLn,lyFx,lyN,lyTop,lyCur},active,opt){
     for(let r=0;r<S();r++){const y=ry(s,r); lyLn.appendChild(svgEl('line',{x1:s.x0,y1:y,x2:s.x1,y2:y,stroke:'#5a5a64','stroke-width':1.1}));
       lyLn.appendChild(svgEl('text',{x:s.x0-g.u*.55,y:y+g.u*.33,'text-anchor':'end','font-size':g.u*.78,'font-weight':700,fill:'#2dd4bf','font-family':'system-ui'},labs[r]));}
     lyLn.appendChild(svgEl('line',{x1:s.x0,y1:s.top,x2:s.x0,y2:s.bot,stroke:'#8a8a94','stroke-width':1.6}));
-    if(!s.endBar)lyLn.appendChild(svgEl('line',{x1:s.x1,y1:s.top,x2:s.x1,y2:s.bot,stroke:'#5a5a64','stroke-width':1.1}));
+    if(!s.endBar&&!s.ghostEnd)lyLn.appendChild(svgEl('line',{x1:s.x1,y1:s.top,x2:s.x1,y2:s.bot,stroke:'#5a5a64','stroke-width':1.1}));
+    (s.ghost||[]).forEach(xx=>lyLn.appendChild(svgEl('line',{x1:xx,y1:s.top,x2:xx,y2:s.bot,stroke:'#c9c9d1','stroke-width':1.5,opacity:.55})));
   });
   const HID=simHidden(it);
   HID.forEach(key=>{if(typeof key!=='string')return; const [x,y]=key.slice(1).split(':').map(Number); const ks=[]; for(let k=x;k<=y;k++)ks.push(k); const s=sys[pos[x].si], xa=pos[x].x, xb=pos[y].x+pos[y].w, ym=(s.top+s.bot)/2;
