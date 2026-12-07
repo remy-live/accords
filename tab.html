@@ -582,9 +582,12 @@ const CSS=`
   #tabed .te-staff svg{width:100%!important;height:auto!important;filter:invert(1) hue-rotate(180deg)}
   #tabed .te-printhead{display:block!important;font:700 20px system-ui;margin:0 0 10px;color:#111}
 }
-.te-micbar{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:14px;background:#2a1517;border:1px solid #7f1d1d;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:13px;white-space:nowrap}
+.te-micbar{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:14px;background:#2a1517;border:1px solid #7f1d1d;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:13px;white-space:nowrap}
 .te-micb{border-color:#7f1d1d!important;color:#fecaca!important}
 #tabed.te-pmode .te-micb{display:none!important}
+.te-beats{display:inline-flex;gap:5px}.te-beats i{font:800 17px ui-monospace,monospace;font-style:normal;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#3f1d1f;color:#fca5a5;transition:transform .08s}
+.te-beats i.past{background:#5a2328}.te-beats i.on{background:#ef4444;color:#fff;transform:scale(1.18)}
+.te-micbar.te-count .te-beats i.on{background:#fbbf24;color:#111}.te-mst{min-width:92px;font-weight:700}
 .te-mmode button{min-height:28px!important;padding:0 8px!important;font-size:12px!important}
 .te-micbar.te-flash{background:#4a1d20;border-color:#ef4444}
 .te-micbar b{font:800 18px ui-monospace,monospace;min-width:44px;text-align:center;color:#fca5a5}
@@ -917,7 +920,7 @@ function yin(buf,sr){const N=buf.length, half=N>>1; let rms=0; for(let i=0;i<N;i
   const a=d[tau-1], b=d[tau], c=d[tau+1], den=a-2*b+c, bt=den?tau+(a-c)/(2*den):tau;
   return {f:sr/bt,rms,conf:1-b};}
 function pickPos(m,last){ // corde/case la plus proche de la position de la main
-  let best=null; D.tun.forEach((o,s)=>{const f=m-o-(D.capo||0); if(f<0||f>T.MAXF)return; const sc=Math.abs(f-(last?last.f:3))+(f===0?-.5:0)+(last&&s===last.s?-.3:0)+(f>12?1:0); if(!best||sc<best.sc)best={s,f,sc};}); return best;}
+  let best=null; D.tun.forEach((o,s)=>{const f=m-o-(D.capo||0); if(f<0||f>T.MAXF)return; const ref=last?(last.f||1):1; const sc=Math.abs(f-ref)+(f===0?-1.2:0)+(last&&s===last.s?-.3:0)+(f>12?1:0); if(!best||sc<best.sc)best={s,f,sc};}); return best;}
 function micToggle(){if(MIC)return micStop(); micStart();}
 async function micStart(){
   const a=ac(); if(!a)return toast('Audio indisponible');
@@ -933,18 +936,21 @@ async function micStart(){
   let acc0=0; for(let k=before.length-1;k>=0&&before[k].k!=='bar';k--)if(T.isBeat(before[k]))acc0+=T.ticksOf(before[k].d);
   const spd=SONG.rh.tempo, bu=beatUnit(SONG.rh.sig), bsec=bu.u/T.TPQ*60/spd;
   MIC={stream,an,an2,fbuf:new Float32Array(an2.frequencyBinCount),buf:new Float32Array(an.fftSize),out,rh:true,last:null,cand:null,candN:0,held:null,prevRms:0,quiet:0,raf:0,notes:[],
-    before,after,acc0,bsec,n:bu.n,ci:0,clickT:a.currentTime+.15,t0:a.currentTime+.15+bu.n*bsec,clicks:[],lastTk:-1};
+    before,after,acc0,bsec,n:bu.n,ci:0,clickT:a.currentTime+.15,clickT0:a.currentTime+.15,t0:a.currentTime+.15+bu.n*bsec,m0:before.filter(x=>x.k==='bar').length,clicks:[],lastTk:-1};
   showMicBar(); micLoop(); render();}
 function micStop(){if(!MIC)return; cancelAnimationFrame(MIC.raf); try{MIC.stream.getTracks().forEach(x=>x.stop());}catch(e){} try{MIC.out.disconnect();}catch(e){}
   const m=MIC; MIC=null; micBuild(m,null,true); const bar=$('.te-micbar',root); if(bar)bar.remove();
   toast(m.notes.length?m.notes.length+(m.notes.length>1?' notes ou accords écrits':' note écrite'):'Aucune note entendue'); render();}
 function micLoop(){if(!MIC)return; const a=AC, m=MIC; m.raf=requestAnimationFrame(micLoop);
   while(m.clickT<a.currentTime+.25){if(!P.micVis)click(a,m.clickT,m.ci%m.n===0,m.out); m.clicks.push(m.clickT); if(m.clicks.length>8)m.clicks.shift(); m.clickT+=m.bsec; m.ci++;}
-  {const bar=$('.te-micbar',root); if(bar){const near=m.clicks.some(c=>a.currentTime>=c&&a.currentTime-c<.09); bar.classList.toggle('te-flash',near);}}
+  {const bar=$('.te-micbar',root); if(bar){const near=m.clicks.some(c=>a.currentTime>=c&&a.currentTime-c<.09); bar.classList.toggle('te-flash',near);
+    const k=Math.floor((a.currentTime-m.clickT0)/m.bsec+.02); if(k>=0&&k!==m.shownK){m.shownK=k; const cnt=k<m.n, bt=k%m.n; const bs=bar.querySelectorAll('.te-beats i'); bs.forEach((x,q)=>{x.classList.toggle('on',q===bt); x.classList.toggle('past',q<bt);});
+      bar.classList.toggle('te-count',cnt); const st=bar.querySelector('.te-mst'); if(st)st.textContent=cnt?'Décompte '+(m.n-k)+'…':'Mesure '+(Math.floor((k-m.n)/m.n)+1+m.m0);}}}
   m.an.getFloatTimeDomainData(m.buf); const r=yin(m.buf,a.sampleRate); const now=a.currentTime;
-  let midi=r.f?Math.round(69+12*Math.log2(r.f/440)):null; if(midi!=null&&(midi<Math.min(...D.tun)+(D.capo||0)||midi>Math.max(...D.tun)+(D.capo||0)+T.MAXF))midi=null;
+  const LO=Math.min(...D.tun)+(D.capo||0), HI=Math.max(...D.tun)+(D.capo||0)+T.MAXF;
+  let midi=r.f?Math.round(69+12*Math.log2(r.f/440)):null; if(midi!=null&&midi<LO&&midi+12>=LO)midi+=12; if(midi!=null&&(midi<LO||midi>HI))midi=null; // l'autocorrélation se trompe parfois d'une octave vers le bas
   const lab=$('.te-micbar b',root); if(lab&&!m.pend)lab.textContent=m.held&&m.held.chord?m.held.chord:midi?T.noteName(midi)+Math.floor(midi/12-1):'…';
-  const lv=$('.te-micbar i',root); if(lv)lv.style.width=Math.min(100,r.rms*400)+'%';
+  const lv=$('.te-micbar .te-lvl i',root); if(lv)lv.style.width=Math.min(100,r.rms*400)+'%';
   if(now<m.t0)return; // décompte
   {const tk=Math.floor((now-m.t0)*T.TPQ*SONG.rh.tempo/60/(T.TPQ/4)); if(tk!==m.lastTk){m.lastTk=tk; micBuild(m,now,false);}}
   const hist=m.hist||(m.hist=[]); const lowR=hist.length?Math.min(...hist):0; const attack=r.rms>.02&&r.rms>Math.max(.004,lowR)*1.55; hist.push(r.rms); if(hist.length>5)hist.shift(); m.prevRms=m.prevRms*.7+r.rms*.3;
@@ -952,16 +958,20 @@ function micLoop(){if(!MIC)return; const a=AC, m=MIC; m.raf=requestAnimationFram
   const cur=specLin(m), rg=m.specRing||(m.specRing=[]), prv=rg[rg.length-1]; let flux=0, tot=0;
   if(prv){const bin=a.sampleRate/2/cur.length, k0=Math.round(70/bin), k1=Math.round(2000/bin); for(let k=k0;k<k1;k++){const dd=cur[k]-prv[k]; if(dd>0)flux+=dd; tot+=cur[k];}}
   const fl=tot?flux/tot:0, fh=m.fluxH||(m.fluxH=[]); const fmed=fh.length?fh.slice().sort((x,y)=>x-y)[fh.length>>1]:0; fh.push(fl); if(fh.length>12)fh.shift();
-  const fluxOn=fl>.1&&fl>fmed*2.2;
-  if((attack||fluxOn)&&!m.pend&&now-(m.lastOn==null?-1:m.lastOn)>.09){m.pend={t:now,at:now+.15,flux:!attack}; m.specBefore=rg[0]||null;}
-  if(!m.pend){rg.push(cur); if(rg.length>4)rg.shift();}
+  const fluxOn=r.rms>.015&&fl>.1&&fl>fmed*2.2;
+  if((attack||fluxOn)&&!m.pend&&now-(m.lastOn==null?-1:m.lastOn)>.09){m.pend={t:now,at:now+.15,flux:!attack,preY:(m.yRing||[]).find(v=>v!=null)??null}; m.specBefore=rg[0]||null;}
+  if(!m.pend){rg.push(cur); if(rg.length>4)rg.shift(); const yr=m.yRing||(m.yRing=[]); yr.push(midi!=null&&r.conf>=.5?midi:null); if(yr.length>4)yr.shift();}
   if(r.rms<.012){m.quiet++; if(m.quiet>4&&m.held){m.held.off=now; m.held=null;} m.cand=null; m.pend=null; return;} m.quiet=0;
   if(m.pend&&now>=m.pend.at){ // une attaque : note seule (signal périodique) ou accord (spectre)
-    const t0=m.pend.t, byFlux=m.pend.flux; m.pend=null; const an=onsetAnalyse(m); const mode=P.micMode||'notes';
+    const pend0=m.pend, t0=m.pend.t, byFlux=m.pend.flux; m.pend=null; const an=onsetAnalyse(m); const mode=P.micMode||'notes';
     if(an){const isChord=mode==='chords'?!!an.chord:mode==='auto'?(an.strong>=4&&an.cosS<.7&&an.chS>.82&&!!an.chord):false;
       if(byFlux&&m.held&&((isChord&&m.held.chord===an.chord)||(!isChord&&m.held.midi===an.mono)))return; // même note qui continue de sonner : pas une nouvelle attaque
       if(isChord){micCommit(m,t0,{chord:an.chord}); return;}
-      const mono=midi!=null&&r.conf>=.9?midi:an.mono; // signal net : l'autocorrélation (YIN) est la plus sûre ; sinon le spectre
+      // l'autocorrélation (YIN) donne la bonne octave… sauf quand elle entend une note d'avant qui sonne encore : dans ce cas, le spectre « nouveau »
+      let yy=midi!=null&&r.conf>=.85?midi:null;
+      if(yy!=null&&pend0.preY!=null&&yy%12===pend0.preY%12)yy=null;
+      if(yy!=null&&m.notes.some(n=>t0-n.t<2.5&&n.midi===yy))yy=null;
+      const mono=yy!=null?yy:an.mono;
       if(byFlux&&m.held&&!isChord&&m.held.midi===mono)return;
       if(mono>0){micCommit(m,t0,{midi:mono}); return;}}
     if(byFlux)return;
@@ -970,7 +980,7 @@ function micLoop(){if(!MIC)return; const a=AC, m=MIC; m.raf=requestAnimationFram
   if(m.cand&&m.cand.midi===midi)m.candN++; else{m.cand={midi,t:now}; m.candN=1;}
   if(m.pend)return;
   if(!m.held&&m.candN>=3)micCommit(m,m.cand.t,{midi}); // attaque douce
-  else if(m.held&&!m.held.chord&&m.held.midi!==midi&&m.candN>=8&&r.conf>.9&&now-m.lastOn>.2&&!m.notes.slice(-3).some(n=>n.midi===midi))micCommit(m,m.cand.t,{midi}); // note liée (hammer, glissé)
+  else if(m.held&&!m.held.chord&&m.held.midi!==midi&&m.candN>=8&&r.conf>.9&&now-m.lastOn>.2&&!m.notes.some(n=>now-n.t<3&&n.midi===midi))micCommit(m,m.cand.t,{midi}); // note liée (hammer, glissé)
   else if(m.held&&m.held.chord&&r.conf>.9&&m.candN>=6&&now-m.lastOn>.2)micCommit(m,m.cand.t,{midi});} // note seule après un accord // note liée (hammer, glissé)
 function micCommit(m,t,ev){
   const nearClick=!P.micVis&&m.clicks.some(c=>Math.abs(t-c)<.07);
@@ -995,7 +1005,7 @@ function onsetAnalyse(m){ // ce qui vient d'être joué = spectre actuel moins 6
   return {mono,cosS,chord:ch&&ch.s>.78?ch.name:null,chS:ch?ch.s:0,strong};}
 function placeChord(name){const sh=T.shapeSearch(D.tun.map(x=>x+(D.capo||0)),name); return sh?sh.map((f,s)=>f==null?null:{s,f}).filter(Boolean):[];}
 function micBuild(m,now,final){ // reconstruit la partie enregistrée : notes à leur place dans le temps, silences, barres de mesure
-  const tps=T.TPQ*SONG.rh.tempo/60, q=T.TPQ/4, lat=.02, M=T.measTicks(SONG.rh.sig), S2=S();
+  const tps=T.TPQ*SONG.rh.tempo/60, q=T.TPQ/(P.micGrid==='16'?4:2), lat=.02, M=T.measTicks(SONG.rh.sig), S2=S();
   const Q=x=>Math.max(0,Math.round(x*tps/q)*q);
   const nowTk=now!=null?Math.max(0,Math.floor((now-m.t0)*tps/q)*q):null;
   const evs=m.notes.map(n=>({n,on:Q(n.t-lat-m.t0),of:n.off!=null?Q(n.off-lat-m.t0):null}));
@@ -1024,11 +1034,12 @@ function micBuild(m,now,final){ // reconstruit la partie enregistrée : notes à
     if(rem){let p2=pos; while(p2===pos||p2%M){const take=Math.min(M-(p2%M),BU-(p2%BU)||BU); (T.ticksToDurs(take)||[]).forEach(d=>{const b=T.emptyBeat(S2); b.d=d; b._fut=1; if(ci<0)ci=it.length; it.push(b);}); p2+=take;} it.push({k:'bar',t:'|',man:1});}
     it.push(tl); C.i=ci>=0?ci:it.length-1; const last=m.notes[m.notes.length-1]; if(last&&last.pos&&last.pos[0])C.s=last.pos[0].s;}
   render();}
-function showMicBar(){const b=document.createElement('div'); b.className='te-micbar'; b.innerHTML=`<span class="te-rec"></span><span>Décompte…</span><b>…</b><span class="te-lvl"><i></i></span><span class="te-seg te-mmode">${[['notes','Notes'],['chords','Accords'],['auto','Auto']].map(([k,l])=>`<button data-mm="${k}" aria-pressed="${(P.micMode||'notes')===k}">${l}</button>`).join('')}</span><button data-micvis title="Métronome sonore ou seulement visuel (évite que le micro entende le clic)">${P.micVis?'👁 clic visuel':'🔔 clic sonore'}</button><button data-micstop>■ Arrêter</button>`;
+function showMicBar(){const b=document.createElement('div'); b.className='te-micbar'; b.innerHTML=`<span class="te-rec"></span><span class="te-mst">Décompte</span><span class="te-beats">${Array.from({length:MIC.n},(_,k)=>`<i>${k+1}</i>`).join('')}</span><b>…</b><span class="te-lvl"><i></i></span><span class="te-seg te-mmode" title="Plus petite durée écrite">${[['8','♪ croche'],['16','♬ double']].map(([k,l])=>`<button data-mg="${k}" aria-pressed="${(P.micGrid||'8')===k}">${l}</button>`).join('')}</span><span class="te-seg te-mmode">${[['notes','Notes'],['chords','Accords'],['auto','Auto']].map(([k,l])=>`<button data-mm="${k}" aria-pressed="${(P.micMode||'notes')===k}">${l}</button>`).join('')}</span><button data-micvis title="Métronome sonore ou seulement visuel (évite que le micro entende le clic)">${P.micVis?'👁 clic visuel':'🔔 clic sonore'}</button><button data-micstop>■ Arrêter</button>`;
   $('.te-main',root).appendChild(b); b.querySelector('[data-micstop]').addEventListener('click',e=>{e.stopPropagation(); micStop();});
+  b.querySelectorAll('[data-mg]').forEach(x=>x.addEventListener('click',e=>{e.stopPropagation(); P.micGrid=x.dataset.mg; savePrefs(); b.querySelectorAll('[data-mg]').forEach(y=>y.setAttribute('aria-pressed',y===x));}));
   b.querySelectorAll('[data-mm]').forEach(x=>x.addEventListener('click',e=>{e.stopPropagation(); P.micMode=x.dataset.mm; savePrefs(); b.querySelectorAll('[data-mm]').forEach(y=>y.setAttribute('aria-pressed',y===x));}));
   b.querySelector('[data-micvis]').addEventListener('click',e=>{e.stopPropagation(); P.micVis=!P.micVis; savePrefs(); e.target.textContent=P.micVis?'👁 clic visuel':'🔔 clic sonore';});
-  if(true)setTimeout(()=>{const s=b.querySelector('span:nth-child(2)'); if(s&&MIC)s.textContent='Joue !';},Math.max(0,(MIC.t0-AC.currentTime)*1000));}
+}
 
 /* ---------- fichiers : import Guitar Pro / MusicXML / texte, export MIDI / texte, impression ---------- */
 let PRINT=false;
