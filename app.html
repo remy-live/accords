@@ -2141,7 +2141,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5889,6 +5889,15 @@ function openTabEditorRaw(song,rawIdx){ // tablature écrite dans le texte du mo
   const isX=i=>p.lines.some(L=>L.i===i&&L.t==='x'); if(!isX(rawIdx))return;
   let a=rawIdx,b=rawIdx; while(a>0&&isX(a-1))a--; while(b<lines.length-1&&isX(b+1))b++;
   if(isDrumBlock(lines.slice(a,b+1).filter(r=>r.trim())))return openDrumEditor(song,-1,{mode:'raw',a,b,rows:lines.slice(a,b+1)});
+  if(window.TabEditor&&S.oldTab!==true){ // nouvel éditeur : à l'enregistrement, la tab quitte le texte et devient une tablature du morceau, au même endroit
+    const ai0=annDetect(lines,a), st0=ai0!=null?ai0:a, src=lines.slice(st0,b+1), doc=TabCore.songFromAscii(src);
+    if(doc){let r={}; try{r=song._r||compute(song);}catch(e){}
+      TabEditor.open({doc,title:'',id:'acc:'+song.id+':raw'+a,chords:r.chips||[],grid:validGrid(song.bgrid)?song.bgrid:null,alphaTab:loadAlphaTab,
+        onSave:res=>{const L=normText(song.text).split('\n'); if(L.slice(st0,b+1).join('\n')!==src.join('\n'))return toast('Le texte a changé entre-temps : tablature non déplacée');
+          beginEdit(song); let bc=0,inB=false; L.slice(0,st0).forEach(l=>{if(!l.trim()){if(inB){bc++; inB=false;}} else inB=true;});
+          L.splice(st0,b-st0+1); if(st0>0&&st0<L.length&&!L[st0-1].trim()&&!L[st0].trim())L.splice(st0,1); song.text=L.join('\n');
+          song.tabs=song.tabs||[]; song.tabs.push({name:res.title,rows:tedRows(res.doc),ted:res.doc,tuning:'std',tlab:tedLabel(res.doc),after:bc+(inB?1:0)}); afterEdit(song); toast('Tablature enregistrée (rangée dans les tablatures du morceau)',3000);}});
+      return;}}
   const rows=lines.slice(a,b+1), tu=tuneFromLabels(rows.map(r=>(LBL_RE.exec(r)||[])[1]||'?')), ai=annDetect(lines,a);
   tabCtx=newCtx({song,mode:'raw',a,b,tuning:tu.tuning,custom:tu.custom,rows:tabLoad(rows),annAt:ai,ann:ai!=null?annParse(lines[ai],lines[a]):{}});
   $('#tabName').value='Tablature du texte'; $('#tabName').disabled=true; $('#tabDelete').hidden=true; tabOpen();
