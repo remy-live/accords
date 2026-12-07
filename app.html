@@ -481,6 +481,8 @@ body.follow .vtempo button:not(#vmetro){display:none!important}
 @media (max-width:560px){.vtt{flex:1 1 calc(100% - 60px)}.vtt>span{display:none}.vtti input{flex:1;width:auto!important}.vthead #vtextSave{margin-left:auto}}
 .vtnote{flex:1;min-width:220px;display:flex;align-items:center;gap:6px}.vtnote input{flex:1}
 .vttempo input{width:70px}
+.vtkey{white-space:nowrap}.vtkey b{font-weight:800;color:var(--ac,#fb923c)}
+#vtkpop .lpk b{min-width:64px;text-align:center}#vtkpop .lpf{flex-direction:column;align-items:stretch;gap:6px}#vtkpop .lpf small{color:var(--mu,#9b9ba6);line-height:1.3}
 .vtitem .vtnote{flex:1}
 .vtfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #vtChips{display:flex;gap:6px;flex-wrap:wrap}
@@ -523,7 +525,7 @@ button[aria-label=Pinceau]{font-size:15px!important;font-weight:700;padding:0 14
 @media (max-width:560px){#vtPrev .eg{width:18px;font-size:0}#vtPrev .eg::after{content:attr(data-ab);font-size:10px}}
 .vtwrap.prevonly #vtGut,.vtwrap.prevonly #vtextArea{display:none}.vtwrap.prevonly #vtPrev{border-left:0;font-size:calc(19px * var(--edz,1));padding:12px 18px}
 @media (max-width:820px){.vtmode .vtboth{display:none}}
-#vtext.full .vtitem,#vtext.full .vtnote,#vtext.full .vttempo{display:none!important}#vtext.full{gap:6px;padding-top:6px}
+#vtext.full .vtitem,#vtext.full .vtnote,#vtext.full .vttempo,#vtext.full .vtkey{display:none!important}#vtext.full{gap:6px;padding-top:6px}
 #vtFull[aria-pressed=true]{background:var(--hl2,#c2410c)!important}
 /* zoom − 100 % ＋ (paroles et grille) */
 .zoomc{display:inline-flex;align-items:center;border:1px solid #33333a;border-radius:10px;overflow:hidden;flex:none}
@@ -2141,7 +2143,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.3</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.4</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2976,6 +2978,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <button id="vtextCancel" aria-label="Fermer (enregistré automatiquement)">‹</button>
       <div class="vtt"><span>ÉDITION</span><div class="vtti"><input type="text" id="vtTitre" placeholder="Titre" autocomplete="off" aria-label="Titre"><input type="text" id="vtArtiste" placeholder="Artiste" autocomplete="off" aria-label="Artiste"></div></div>
       <div class="vtnote"><input type="text" id="vtextNotes" placeholder="Note du morceau : intro seul, qui chante…"></div>
+      <button id="vtKey" class="vtkey" title="Tonalité : réécrire les accords du texte dans une autre tonalité">🎼 <b>?</b></button>
       <label class="lab vttempo">♩ <input type="number" id="vtextTempo" class="num" placeholder="bpm"></label>
       <span class="seg vtmode" id="vtMode"><button data-m="text" title="Le texte brut, pour coller un morceau entier">✎ Texte brut</button><button data-m="both" class="vtboth hgone">⇆ Les deux</button><button data-m="prev" class="hgone">👆 Aperçu</button></span>
       <button id="vtHist" aria-label="Historique des versions" title="Historique des versions">🕘</button><button id="vtFull" aria-label="Plein écran" title="Plein écran">⛶</button><span class="zoomc" data-zt="ed"><button type="button" data-z="-" aria-label="Dézoomer" title="Dézoomer (Ctrl + molette)">−</button><button type="button" data-z="0" title="Taille normale">100 %</button><button type="button" data-z="+" aria-label="Zoomer" title="Zoomer (Ctrl + molette)">＋</button></span>
@@ -9489,10 +9492,25 @@ function openEditor(song,entry){
   {const sp=split(song.q||''); $('#vtTitre').value=/^Nouveau morceau( \d+)?$/.test(sp.titre)&&!sp.artiste?'':sp.titre; $('#vtArtiste').value=sp.artiste;} $('#vtextArea').value=txt; vtHistReset(); $('#vtextNotes').value=song.notes||''; $('#vtextTempo').value=song.tempo||'';
   $('#vtextItemWrap').hidden=!ED.item; $('#vtextItem').value=ED.item?ED.item.notes||'':'';
   vtSetMode('prev',true); histAdd(song,song,'avant modification'); vtSyncNote(); $('#vtext').classList.toggle('full',vtFullOn()); $('#vtFull').setAttribute('aria-pressed',vtFullOn()); V.vtWarnOpen=false;
-  $('#vtext').hidden=false; vtKbd(false); vtAnalyze(); vtCaret(); vtBgNote();
+  $('#vtext').hidden=false; vtKbd(false); vtAnalyze(); vtCaret(); vtBgNote(); vtKeyShow();
   ED.saved=vtVals(); ED.orig={s:JSON.stringify({q:song.q,text:song.text,tabs:song.tabs||[],notes:song.notes||'',tempo:song.tempo||''}),item:ED.item?ED.item.notes||'':''}; vtSv('ok'); clearInterval(VT_TM); VT_TM=setInterval(vtAuto,2000);
 }
 $('#vedText').onclick=()=>{const e=V.list[V.i]; if(e)openEditor(e.s,e);};
+/* tonalité dans l'édition : on réécrit les accords du texte (la scène suit la nouvelle tonalité) */
+function vtKeyInfo(){const ta=$('#vtextArea'); let r=null; try{r=compute({q:'',text:ta.value,tabs:[]});}catch(e){} return r&&r.key?r:null;}
+function vtKeyShow(){const b=$('#vtKey'); if(!b)return; const r=vtKeyInfo(); b.querySelector('b').textContent=r?keyName(r.orig,r.key.minor):'?'; b.hidden=!r&&!/[A-G]/.test($('#vtextArea').value);}
+function vtTranspose(n){const ta=$('#vtextArea'), r=vtKeyInfo(); if(!r||!n)return;
+  const fl=flatKey((((r.orig-r.capo+n)%12)+12)%12,r.key.minor), kind=analyzeText(ta.value).kind, lines=ta.value.split('\n');
+  const nm=c=>chordName(c,n,fl,/^(Do|Ré|Re|Mi|Fa|Sol|La|Si)/.test(c.txt||'')); // même écriture qu'avant (anglaise ou française), accords complets
+  lines.forEach((l,i)=>{if(kind[i]==='c')lines[i]=mapChords(l,nm); else if(/\[[A-G]/.test(l))lines[i]=l.replace(/\[([A-G][^\]\s]{0,9})\]/g,(m,c)=>{const tc=tokChord(c); return tc?'['+tc.pre+nm(tc.c)+tc.post+']':m;});});
+  ta.value=lines.join('\n'); if(ED&&ED.s){ED.s.target=null;} vtAnalyze(); if(!$('#vtPrev').hidden)try{vtRenderEd();}catch(e){} ta.dispatchEvent(new Event('input',{bubbles:true})); vtKeyShow();}
+$('#vtKey').onclick=e=>{e.stopPropagation(); let p=$('#vtkpop'); if(p){p.remove(); return;} const r0=vtKeyInfo(); if(!r0)return toast('Pas d’accords reconnus dans le texte');
+  p=document.createElement('div'); p.id='vtkpop'; p.className='lpop'; document.body.appendChild(p); const r00=r0;
+  const draw=()=>{const r=vtKeyInfo(); if(!r)return; const d=(r.orig-r00.orig+12)%12;
+    p.innerHTML=`<div class="lph">Tonalité du morceau</div><div class="lpk"><button data-k="-1" aria-label="Baisser d'un demi-ton">−½</button><b>${esc(keyName(r.orig,r.key.minor))}</b><button data-k="1" aria-label="Monter d'un demi-ton">+½</button></div><div class="lpf"><small>Les accords du texte sont réécrits dans la nouvelle tonalité, et la scène la reprend. Les tablatures ne changent pas.</small>${d?`<button data-k="back" class="lpo">↺ revenir en ${esc(keyName(r00.orig,r00.key.minor))}</button>`:''}</div>`;
+    const R=$('#vtKey').getBoundingClientRect(), w=p.offsetWidth; p.style.left=Math.min(Math.max(8,R.left+R.width/2-w/2),innerWidth-w-8)+'px'; p.style.top=(R.bottom+8)+'px';};
+  p.addEventListener('click',ev=>{ev.stopPropagation(); const b=ev.target.closest('button'); if(!b)return; const k=b.dataset.k; if(k==='back'){const r=vtKeyInfo(); vtTranspose(((r00.orig-r.orig+18)%12)-6);} else vtTranspose(+k); draw();});
+  setTimeout(()=>document.addEventListener('pointerdown',function f(ev){if(!p.contains(ev.target)&&ev.target!==$('#vtKey')){p.remove(); document.removeEventListener('pointerdown',f,true);}},true),0); draw();};
 $('#vtextCancel').onclick=()=>vtClose();
 $('#vtToGrid').onclick=()=>{if(!ED)return; const s=ED.s, it=ED.item, li=ED.list; vtClose(); const e=entryOf(s); if(it){e.item=it; e.list=li;} openBG(e,0,0);};
 function vtSyncNote(){let n=$('#vtSyncNote'); const s=ED&&ED.s; const h=!s?'':s.conf?'⚠ Ce morceau a aussi été modifié sur <b>'+esc(s.conf.by||'un autre appareil')+'</b>.':s.shrink?'⚠ Ce morceau a beaucoup raccourci : il n’est pas envoyé au cloud tant que tu n’as pas confirmé.':'';
@@ -9515,7 +9533,7 @@ function vtClose(){if(!ED)return; clearInterval(VT_TM); const s=ED.s, v=vtVals()
   undoSnack('✓ Modifications enregistrées',()=>{Object.assign(s,JSON.parse(o.s)); if(it)it.notes=o.item; delete s._r; afterEdit(s); renderAll(); toast('Modifications annulées');});}
 let VT_TM=0;
 $('#vtextSave').onclick=()=>vtClose();
-$('#vtext').addEventListener('input',()=>{vtSv('wait'); clearTimeout(vtAuto.t); vtAuto.t=setTimeout(vtAuto,1200);});
+$('#vtext').addEventListener('input',()=>{vtSv('wait'); clearTimeout(vtAuto.t); vtAuto.t=setTimeout(vtAuto,1200); clearTimeout(vtKeyShow.t); vtKeyShow.t=setTimeout(vtKeyShow,400);});
 addEventListener('visibilitychange',()=>{if(document.hidden)vtAuto();}); addEventListener('pagehide',vtAuto);
 // par défaut on place le curseur sans clavier (pour poser les accords) ; « ⌨ Écrire » fait apparaître le clavier
 function vtKbd(on){const ta=$('#vtextArea'); ta.setAttribute('inputmode',on?'text':'none'); $('#vtKbd').setAttribute('aria-pressed',!!on); $('#vtKbd').textContent=on?'⌨ Fermer le clavier':'⌨ Écrire';
