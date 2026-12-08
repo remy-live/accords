@@ -2319,7 +2319,7 @@ function open(opts){
   let song=null;
   if(O.doc)song=songOf(JSON.parse(JSON.stringify(O.doc)));
   else if(O.lines||O.text)song=T.songFromAscii(O.lines||O.text);
-  if(!song)song={rh:null,tracks:[{name:'',tun:(O.tun||T.PRESETS[0].m).slice(),capo:0,items:[]}]};
+  if(!song)song={rh:O.free?null:{on:true,sig:(O.sig||[4,4]).slice(),tempo:+O.tempo||90},tracks:[{name:'',tun:(O.tun||T.PRESETS[0].m).slice(),capo:0,items:[]}]}; // nouvelle tab : mesurée (durées, découpe, écoute en rythme)
   if(O.capo!=null)song.tracks[0].capo=O.capo;
   SONG=song; SONG.ti=0; link(); SONG.tracks.forEach(tr=>{if(tr!==D)ensureTail(tr);});
   C={i:0,s:0}; tail(); C={i:Math.max(0,T.nextBeatIdx(D.items,-1)),s:0}; SEL=null; H=[]; F=[]; typing=null; dirty=false; CLIP=CLIP||null;

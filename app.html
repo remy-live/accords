@@ -2145,7 +2145,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.5</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.6</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5866,7 +5866,7 @@ function tedRows(doc,W){ // texte affiché dans le morceau : chaque piste coupé
 function tedLabel(doc){const tr=doc.tracks||[]; if(tr.length>1)return tr.map(x=>x.name||'').filter(Boolean).join(' · '); const x=tr[0]; if(!x)return ''; if(x.drum)return 'batterie'; const p=TabCore.presetOf(x.tun); return p&&p.id==='std'?'':p?p.n:TabCore.labelsFor(x).slice().reverse().join(' ');}
 function tedOpen(song,idx,o){o=o||{}; const tb=idx>=0?song.tabs[idx]:null; let r={}; try{r=song._r||compute(song);}catch(e){}
   const doc=o.doc||(tb?tedDoc(tb):null);
-  TabEditor.open({doc:doc||undefined,title:tb?tb.name||'':o.title||'',id:'acc:'+song.id+':'+(idx>=0?idx:'new'),chords:r.chips||[],grid:validGrid(song.bgrid)?song.bgrid:(r.bg&&validGrid(r.bg)?r.bg:null),alphaTab:loadAlphaTab,tour:o.tour,
+  TabEditor.open({tempo:+song.tempo||90,sig:[+(song.bgrid&&song.bgrid.meter)||4,4],doc:doc||undefined,title:tb?tb.name||'':o.title||'',id:'acc:'+song.id+':'+(idx>=0?idx:'new'),chords:r.chips||[],grid:validGrid(song.bgrid)?song.bgrid:(r.bg&&validGrid(r.bg)?r.bg:null),alphaTab:loadAlphaTab,tour:o.tour,
     onSave:res=>{beginEdit(song); const t2={...(tb||{}),name:res.title,rows:tedRows(res.doc),ted:res.doc}; delete t2.ann; delete t2.custom; delete t2.kind; t2.tuning='std'; t2.tlab=tedLabel(res.doc); if(o.bass)t2.bassLine=1;
       if(idx>=0)song.tabs[idx]=t2; else{song.tabs=song.tabs||[]; song.tabs.push(t2);} afterEdit(song); try{if(!$('#vtext').hidden)vtRenderEd();}catch(e){} toast('Tablature enregistrée');}});
   if(o.after)setTimeout(o.after,120);}
@@ -9603,7 +9603,7 @@ function vtCaret(){const t=vtTabAt(); ['#vtTabEd','#vtTabUp','#vtTabDn'].forEach
 function vtTabPad(a,b,at){
   if(window.TabEditor&&S.oldTab!==true&&ED&&ED.s){const song=ED.s, lines=$('#vtextArea').value.split('\n'), ai=a>=0?annDetect(lines,a):null, st0=ai!=null?ai:a, src=a>=0?lines.slice(st0,b+1):null;
     const doc=src?TabCore.songFromAscii(src):null; let r={}; try{r=compute(song);}catch(e){}
-    TabEditor.open({doc:doc||undefined,title:'',id:'acc:'+song.id+':ed'+(a>=0?a:'new'),chords:r.chips||[],grid:validGrid(song.bgrid)?song.bgrid:null,alphaTab:loadAlphaTab,
+    TabEditor.open({tempo:+song.tempo||90,sig:[+(song.bgrid&&song.bgrid.meter)||4,4],doc:doc||undefined,title:'',id:'acc:'+song.id+':ed'+(a>=0?a:'new'),chords:r.chips||[],grid:validGrid(song.bgrid)?song.bgrid:null,alphaTab:loadAlphaTab,
       onSave:res=>{const L=$('#vtextArea').value.split('\n'); let pos=at!=null&&at>=0?at:L.length;
         if(src){if(L.slice(st0,b+1).join('\n')!==src.join('\n'))return toast('Le texte a changé entre-temps : tablature non enregistrée'); L.splice(st0,b-st0+1); pos=st0; if(st0>0&&st0<L.length&&!L[st0-1].trim()&&!L[st0].trim())L.splice(st0,1);}
         let bc=0,inB=false; L.slice(0,pos).forEach(l=>{if(!l.trim()){if(inB){bc++; inB=false;}} else inB=true;});
@@ -15039,7 +15039,7 @@ function open(opts){
   let song=null;
   if(O.doc)song=songOf(JSON.parse(JSON.stringify(O.doc)));
   else if(O.lines||O.text)song=T.songFromAscii(O.lines||O.text);
-  if(!song)song={rh:null,tracks:[{name:'',tun:(O.tun||T.PRESETS[0].m).slice(),capo:0,items:[]}]};
+  if(!song)song={rh:O.free?null:{on:true,sig:(O.sig||[4,4]).slice(),tempo:+O.tempo||90},tracks:[{name:'',tun:(O.tun||T.PRESETS[0].m).slice(),capo:0,items:[]}]}; // nouvelle tab : mesurée (durées, découpe, écoute en rythme)
   if(O.capo!=null)song.tracks[0].capo=O.capo;
   SONG=song; SONG.ti=0; link(); SONG.tracks.forEach(tr=>{if(tr!==D)ensureTail(tr);});
   C={i:0,s:0}; tail(); C={i:Math.max(0,T.nextBeatIdx(D.items,-1)),s:0}; SEL=null; H=[]; F=[]; typing=null; dirty=false; CLIP=CLIP||null;
