@@ -2109,6 +2109,8 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #bgPad .bgghb{height:32px!important;min-height:0!important;font-size:12.5px!important;align-self:flex-start;padding:0 10px!important;background:transparent!important;border:1px solid #115e59!important;color:#5eead4!important;border-radius:8px}#bgPad .bgghb[aria-pressed=false]{color:#8b8b96!important;border-color:#33333b!important}
 #bgPad .bgrow{grid-template-columns:82px minmax(0,1fr)}#bgChipsBox.shut .bgtools{margin-top:0}
 #bgEd #bgChipsBox.shut #bgChips{display:none!important}
+.ipen{display:inline-flex;vertical-align:-0.12em;line-height:1}.ipen svg{width:1em;height:1em}
+.bgslot{fill:var(--hl,#fb923c);fill-opacity:.32}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2222,7 +2224,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.35.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.35.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -4124,16 +4126,20 @@ const BG_BEATS={4:{1:['1–4'],2:['1–2','3–4'],3:['1–2','3','4'],'3b':['1'
 // découpage d'une mesure : '1','2','3' (2+1+1 en 4/4, 1+1+1 en 3/4), '3b' (1+1+2, rangé [C,G,Am,'=']), '4', '%'
 function bgKind(bar,m){if(bar.length===1)return bar[0]==='%'?'%':'1'; if(bar.length===4&&bar[3]==='=')return '3b'; return String(Math.min(4,bar.length));}
 const bgSlotsOf=(bar,m)=>bgKind(bar,m)==='3b'?[[0],[1],[2]]:bar.map((_,i)=>[i]);
-function bgCellSVG(bar,w,h,cn,fs,m,mt){
+function bgCellSVG(bar,w,h,cn,fs,m,mt,hk){
   const T=(t,x,y,f,cls)=>`<text x="${x}" y="${y}" font-size="${f}" class="${cls||''}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`;
   const n=bar.map(t=>bgName(t,cn)), L=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="bgl"/>`, k=bgKind(bar,m);
   let in_='';
-  if(k==='%')in_=T('%',w/2,h/2,fs*1.05,'bgp');
-  else if(k==='1')in_=T(n[0],w/2,h/2,fs);
-  else if(k==='2')in_=L(0,h,w,0)+T(n[0],w*.28,h*.3,fs*.72)+T(n[1],w*.72,h*.7,fs*.72);
-  else if(k==='3'&&(m||4)===4)in_=L(0,h,w,0)+L(w/2,h/2,w,h)+T(n[0],w*.3,h*.32,fs*.66)+T(n[1],w*.52,h*.8,fs*.54)+T(n[2],w*.86,h*.5,fs*.54);   // 2+1+1
-  else if(k==='3'||k==='3b')in_=L(0,h,w,0)+L(0,0,w/2,h/2)+T(n[0],w*.14,h*.52,fs*.56)+T(n[1],w*.5,h*.2,fs*.56)+T(n[2],w*.7,h*.7,fs*.66);   // 1+1+2 (ou 1+1+1 en 3/4)
-  else in_=L(0,h,w,0)+L(0,0,w,h)+T(n[0],w*.13,h*.5,fs*.5)+T(n[1],w*.5,h*.19,fs*.5)+T(n[2],w*.5,h*.81,fs*.5)+T(n[3],w*.87,h*.5,fs*.5);
+  if(hk!=null&&k!=='%'&&k!=='1'){// partie sélectionnée d'une case découpée
+    const P=(...p)=>`<polygon points="${p.map(([x,y])=>x+','+y).join(' ')}" class="bgslot"/>`, c=[w/2,h/2], TL=[0,0], TR=[w,0], BL=[0,h], BR=[w,h];
+    const G={'2':[[TL,TR,BL],[TR,BR,BL]], '3':[[TL,TR,BL],[BL,c,BR],[c,TR,BR]], '3b':[[TL,c,BL],[TL,TR,c],[TR,BR,BL]], '4':[[TL,c,BL],[TL,TR,c],[BL,c,BR],[TR,BR,c]]};
+    const kk=k==='3'&&(m||4)!==4?'3b':k, poly=(G[kk]||[])[hk]; if(poly)in_+=P(...poly);}
+  if(k==='%')in_+=T('%',w/2,h/2,fs*1.05,'bgp');
+  else if(k==='1')in_+=T(n[0],w/2,h/2,fs);
+  else if(k==='2')in_+=L(0,h,w,0)+T(n[0],w*.28,h*.3,fs*.72)+T(n[1],w*.72,h*.7,fs*.72);
+  else if(k==='3'&&(m||4)===4)in_+=L(0,h,w,0)+L(w/2,h/2,w,h)+T(n[0],w*.3,h*.32,fs*.66)+T(n[1],w*.52,h*.8,fs*.54)+T(n[2],w*.86,h*.5,fs*.54);   // 2+1+1
+  else if(k==='3'||k==='3b')in_+=L(0,h,w,0)+L(0,0,w/2,h/2)+T(n[0],w*.14,h*.52,fs*.56)+T(n[1],w*.5,h*.2,fs*.56)+T(n[2],w*.7,h*.7,fs*.66);   // 1+1+2 (ou 1+1+1 en 3/4)
+  else in_+=L(0,h,w,0)+L(0,0,w,h)+T(n[0],w*.13,h*.5,fs*.5)+T(n[1],w*.5,h*.19,fs*.5)+T(n[2],w*.5,h*.81,fs*.5)+T(n[3],w*.87,h*.5,fs*.5);
   if(mt){const d=Math.max(2.2,h*.045), sw=Math.max(3,w*.022);
     if(mt.rs)in_+=`<rect x="1" y="0" width="${sw}" height="${h}" class="bgfill"/><line x1="${sw+4}" y1="0" x2="${sw+4}" y2="${h}" class="bgl"/><circle cx="${sw+11}" cy="${h*.38}" r="${d}" class="bgfill"/><circle cx="${sw+11}" cy="${h*.62}" r="${d}" class="bgfill"/>`;
     if(mt.re)in_+=`<rect x="${w-1-sw}" y="0" width="${sw}" height="${h}" class="bgfill"/><line x1="${w-sw-5}" y1="0" x2="${w-sw-5}" y2="${h}" class="bgl"/><circle cx="${w-sw-12}" cy="${h*.38}" r="${d}" class="bgfill"/><circle cx="${w-sw-12}" cy="${h*.62}" r="${d}" class="bgfill"/>`+(mt.re>2?`<text x="${w-sw-16}" y="${h*.16}" font-size="${fs*.4}" text-anchor="end" dominant-baseline="central" class="bgmk">×${mt.re}</text>`:'');
@@ -4159,7 +4165,7 @@ function bgHTML(g,cn,W,H,opt){
     const bars=sc.bars.length?sc.bars:[['']];
     const rg=opt.rng&&opt.rng.si===si?opt.rng:null;
     bars.forEach((b,bi)=>{const on=!rg&&sel.si===si&&sel.bi===bi, inr=rg&&bi>=Math.min(rg.a,rg.b)&&bi<=Math.max(rg.a,rg.b), A=inr&&bi===Math.min(rg.a,rg.b), B=inr&&bi===Math.max(rg.a,rg.b);
-      h+=`<div class="bgc${on?' on':''}${inr?' rng':''}" data-si="${si}" data-bi="${bi}" style="height:${ch}px">${bgCellSVG(b,cw,ch,cn,fs,m,bgMtOf(sc,bi))}${A?'<i class="bgh bghA" data-h="a"></i>':''}${B?'<i class="bgh bghB" data-h="b"></i>':''}</div>`;});
+      h+=`<div class="bgc${on?' on':''}${inr?' rng':''}" data-si="${si}" data-bi="${bi}" style="height:${ch}px">${bgCellSVG(b,cw,ch,cn,fs,m,bgMtOf(sc,bi),on&&b.length>1&&sel.k!=null&&!opt.rng?sel.k:null)}${A?'<i class="bgh bghA" data-h="a"></i>':''}${B?'<i class="bgh bghB" data-h="b"></i>':''}</div>`;});
     h+='</div>';
   });
   const f=bgForm(g); if(f.length&&!opt.noForm)h+=`<div class="bgform"><b>Structure</b> ${f.map(x=>`<span>${esc(x.n)}${x.k>1?' <i>×'+x.k+'</i>':''}</span>`).join('<em>›</em>')}</div>`;
@@ -6834,7 +6840,7 @@ const TILE=['#c2410c','#0f766e','#7c3aed','#be185d','#1d4ed8','#4d7c0f','#a16207
 const TILES={liseuse:['#000','#000','#000','#000','#000','#000','#000'],gris:['#3a3a3a','#555','#6b6b6b','#4a4a4a','#2e2e2e','#7a7a7a','#5e5e5e'],nb:['#000','#333','#555','#222','#444','#111','#666'],nbi:['#fff','#ddd','#bbb','#eee','#ccc','#aaa','#999'],foret:["#3f6212", "#15803d", "#0f766e", "#65a30d", "#166534", "#4d7c0f", "#047857"],ocean:["#1d4ed8", "#0e7490", "#2563eb", "#0891b2", "#1e40af", "#0369a1", "#3b82f6"],contraste:["#a16207", "#1d4ed8", "#b91c1c", "#15803d", "#7e22ce", "#c2410c", "#0e7490"],prune:["#7e22ce", "#be185d", "#9333ea", "#db2777", "#6b21a8", "#a21caf", "#c026d3"],ardoise:["#334155", "#475569", "#0f766e", "#64748b", "#1e293b", "#57534e", "#3f3f46"],soleil:["#c2410c", "#b45309", "#e11d48", "#ca8a04", "#9a3412", "#be123c", "#d97706"],mac:['#007aff','#5856d6','#34aadc','#af52de','#ff9500','#30b0c7','#5ac8fa'],papier:['#7c2d12','#3f6212','#92400e','#57534e','#9a3412','#365314','#78350f'],neon:['#0891b2','#a21caf','#4f46e5','#0d9488','#be185d','#2563eb','#7c3aed']};
 const tileC=i=>{const p=TILES[S.design]||TILE; return p[i%p.length];};
 function homeRow(s,extra){const r=s._r||compute(s), sp=split(s.q);
-  return `<div class="hrow" data-id="${s.id}"><span class="hi">${s.kind==='sheet'?'📄':'♪'}</span><span class="ht"><b>${esc(sp.titre||s.q)}</b><span>${esc(sp.artiste||'')}</span></span>${extra||''}<span class="hk2">${r.key?esc(keyName(r.target,r.key.minor)):''}</span><button class="hp" data-play="${s.id}" aria-label="Scène">▶</button></div>`;}
+  return `<div class="hrow" data-id="${s.id}"><span class="hi">${s.kind==='sheet'?'📄':'♪'}</span><span class="ht"><b>${esc(sp.titre||s.q)}</b><span>${esc(sp.artiste||'')}</span></span>${extra||''}<span class="hk2">${r.key?esc(keyName(r.target,r.key.minor)):''}</span><button class="hp hpe" data-hed="${s.id}" aria-label="Éditer" title="Éditer">✎</button><button class="hp" data-play="${s.id}" aria-label="Scène">▶</button></div>`;}
 function renderHome(){
   try{inboxUI();}catch(e){}
   const nc=nextConcert();
@@ -6854,8 +6860,8 @@ function renderHome(){
   $('#hWorkN').textContent=work.length||''; $('#hWork').innerHTML=work.slice(0,6).map(x=>homeRow(x,(validGrid(x.bgrid)?'<span class="htag">grille</span>':'')+(x.kind==='sheet'?'<span class="htag">partition</span>':''))).join('')||'<p class="lab">Ajoute l\'étiquette « à répéter » à un morceau pour le retrouver ici.</p>';
 }
 $('#hLists').onclick=e=>{const b=e.target.closest('[data-l]'); if(!b)return; showTab('lists'); if(b.dataset.l==='+'){$('#newList')&&$('#newList').click(); return;} const l=listById(b.dataset.l); if(l)openList(l);};
-['#hRecent','#hWork'].forEach(id=>$(id).onclick=e=>{const p=e.target.closest('[data-play]'); if(p){const s=songById(p.dataset.play); if(s)openViewer([entryOf(s)],0); return;}
-  const r=e.target.closest('.hrow'); if(r){showTab('lib'); openFiche(r.dataset.id);}});
+['#hRecent','#hWork'].forEach(id=>$(id).onclick=e=>{const ed=e.target.closest('[data-hed]'); if(ed){const s=songById(ed.dataset.hed); if(s)editSong(s); return;}
+  const p=e.target.closest('[data-play]')||e.target.closest('.hrow'); if(p){const s=songById(p.dataset.play||p.dataset.id); if(!s)return; if(hasBody(s))openViewer([entryOf(s)],0); else {toast('Ce morceau est encore vide'); editSong(s);}}});
 /* ---------- fiche du morceau (à droite de la bibliothèque) ---------- */
 let FICHE=null;
 function closeFiche(){if($('#fiche').hidden)return; $('#fiche').hidden=true; document.body.classList.remove('fiche-on'); const s=FICHE&&songById(FICHE); FICHE=null; $$('#songs tr.lrow.on').forEach(x=>x.classList.remove('on'));}
@@ -10929,7 +10935,7 @@ function bgDraw(){
   $$('#bgMeter button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(+g.meter||4)));
   const sc=g.secs[c.si], bar=bgBar(), m=bgMeter(c.si), nb=g.secs.slice(0,c.si).reduce((a,x)=>a+x.bars.length,0)+c.bi+1;
   $('#bgWhere').textContent='Mesure '+nb; $('#bgWhere2').textContent=(sc.n||'—')+' · '+m+'/4';
-  {const pv=$('#bgPv'); if(pv)pv.innerHTML=bgCellSVG(bar,112,66,cn,22,m,bgMtOf(sc,c.bi)); const tot=g.secs.reduce((a,x)=>a+x.bars.length,0); $('#bgPrev').disabled=nb<=1; $('#bgNext').disabled=nb>=tot;}
+  {const pv=$('#bgPv'); if(pv)pv.innerHTML=bgCellSVG(bar,112,66,cn,22,m,bgMtOf(sc,c.bi),bar.length>1?c.k:null); const tot=g.secs.reduce((a,x)=>a+x.bars.length,0); $('#bgPrev').disabled=nb<=1; $('#bgNext').disabled=nb>=tot;}
   const kd=bgKind(bar,m), opts=m===4?[[1,'1'],[2,'2'],[3,'2+1+1'],['3b','1+1+2'],[4,'4']]:[[1,'1'],[2,'2+1'],[3,'1+1+1']];
   $('#bgSplit').style.gridTemplateColumns=`repeat(${opts.length},minmax(0,1fr))`;
   $('#bgSplit').innerHTML=opts.map(([k,l])=>`<button data-n="${k}" aria-pressed="${String(k)===kd}">${bgMini(k,m)}${l}</button>`).join('');
@@ -11327,7 +11333,10 @@ async function bgRename(si){const sc=BG.g.secs[si], n=await promptBox('Nom de la
 $('#bgSecRen').onclick=()=>bgRename(BG.sel.si);
 $('#bgSecAdd').onclick=async()=>{const names=['Intro','Couplet','Refrain','Pont','Solo','Outro'], used=new Set(BG.g.secs.map(x=>x.n)), def=names.find(x=>!used.has(x))||'Section';
   const n=await promptBox('Nom de la nouvelle section :',def); if(n==null)return;
-  bgSet(()=>{const per=+BG.g.per||4; BG.g.secs.push({n:n.trim(),bars:Array.from({length:per},()=>[''])}); BG.g.form.push(BG.g.secs.length-1); BG.sel={si:BG.g.secs.length-1,bi:0,k:0};});};
+  // juste après la section où l'on est (et dans la structure, juste après son 1er passage)
+  bgSet(()=>{const g=BG.g, si=Math.min(BG.sel.si,g.secs.length-1), per=+g.per||4; g.secs.splice(si+1,0,{n:n.trim(),bars:Array.from({length:per},()=>[''])});
+    let put=false; const f=[]; (g.form||[]).forEach(i=>{f.push(i>si?i+1:i); if(i===si&&!put){f.push(si+1); put=true;}}); if(!put)f.push(si+1); g.form=f; BG.f=null; BG.sel={si:si+1,bi:0,k:0};});
+  const el=$(`#bgMain .bgsec[data-si="${BG.sel.si}"]`); if(el)el.scrollIntoView({block:'nearest'});};
 // couper la section à la mesure choisie : la suite devient une nouvelle section, juste après, dont on écrit le nom
 $('#bgSecCut').onclick=()=>{const g=BG.g, si=BG.sel.si, bi=BG.sel.bi, sc=g.secs[si];
   if(bi<1){toast('Choisis la 1re mesure de la nouvelle section (pas la toute première)'); return;}
@@ -12444,6 +12453,14 @@ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1
 share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'
 };
 const icon=(n,s)=>`<svg class="ico" width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]||''}</svg>`;
+
+/* le glyphe ✎ est mal centré selon les polices : on le remplace par l'icône crayon, alignée sur le texte */
+function penFix(root){(root.matches&&root.matches('button')?[root]:[]).concat([...(root.querySelectorAll?root.querySelectorAll('button'):[])]).forEach(b=>{
+  for(const n of b.childNodes){if(n.nodeType===3&&n.nodeValue.trim()){if(n.nodeValue.trimStart().startsWith('✎')){const rest=n.nodeValue.trimStart().slice(1); const sp=document.createElement('span'); sp.className='ipen'; sp.innerHTML=icon('pencil',rest.trim()?'0.95em':'1.05em').replace(/width="[^"]*" height="[^"]*"/,'width="1em" height="1em"'); b.insertBefore(sp,n); n.nodeValue=rest.trim()?' '+rest.trim():''; } break;}
+    if(n.nodeType===1&&n.tagName==='I'&&n.textContent.trim()==='✎'){n.innerHTML=icon('pencil',16); break;}
+    if(n.nodeType===1)break;}});}
+{let q=new Set(), pend=false; new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)q.add(n); else if(n.nodeType===3&&n.parentElement&&n.parentElement.closest('button'))q.add(n.parentElement.closest('button'));}));
+  if(q.size&&!pend){pend=true; requestAnimationFrame(()=>{pend=false; const a=[...q]; q.clear(); a.forEach(n=>{if(n.isConnected)penFix(n);});});}}).observe(document.body,{childList:true,subtree:true,characterData:false}); setTimeout(()=>penFix(document.body),0);}
 function iconize(){
   const tile={vedit:'pencil',vsearch:'search',vtuner:'gauge',vspot:'phones',vpdf:'file',vyt:'play',vkara:'tv',vlive:'radio',vmsgItem:'mega',vfollowBtn:'users',vcleanBtn:'max',vdispBtn:'sliders',vquit:'out',vgroup:'users',vsend:'share',vmemo:'mic',vrythm:'drum'};
   Object.entries(tile).forEach(([id,n])=>{const i=document.querySelector('#'+id+' > i'); if(i)i.innerHTML=icon(n,21);});
@@ -12847,7 +12864,7 @@ inboxUI();
   if(!(S.recent||[]).length)$('#hRecent').innerHTML=`<div class="hempty"><span>${icon('clock',22)}</span><div><b>Rien de joué pour l'instant</b><small>${(()=>{const n=nextConcert(); return n?'Lance « '+esc(n.l.name)+' » : les morceaux joués apparaîtront ici.':'Les morceaux joués en scène apparaîtront ici.';})()}</small></div></div>`;
   if(!S.songs.some(x=>hasTag(x,WORK)))$('#hWork').innerHTML=`<div class="hempty"><span>${icon('pencil',22)}</span><div><b>Rien à répéter</b><small>Dans la fiche d'un morceau, ajoute l'étiquette « à répéter » pour le retrouver ici.</small></div></div>`;
   $$('#home .hrow .hi').forEach(x=>{const s=songById(x.closest('.hrow').dataset.id); x.innerHTML=icon(s&&isSheet(s)?'sheet':'music',16);});
-  $$('#home .hrow .hp').forEach(x=>{x.innerHTML=icon('play',13);});};}
+  $$('#home .hrow .hp').forEach(x=>{x.innerHTML=x.dataset.hed?icon('pencil',15):icon('play',13);});};}
 $('#hLists').addEventListener('click',e=>{const p=e.target.closest('.htplay'); if(!p)return; e.stopPropagation(); const l=listById(p.closest('[data-l]').dataset.l); if(l)openViewer(listEntries(l),0,l);},true);
 try{renderHome();}catch(e){}
 </script>
