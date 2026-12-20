@@ -2146,6 +2146,16 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #vmenu .shrow #vviews{display:flex}#vmenu .shrow #vviews button{flex:none}#vmenuBody .vm1tail{margin-left:0}#vfav .vfavs{flex:1}
 #vmenuBody #vdispBtn.vpill{font-size:0!important;gap:0;padding:0 11px!important}
 @media (max-width:700px){#vmenuBody #vedit.vpill{font-size:0!important;gap:0;padding:0 11px!important}#vtoutBtn span{display:none}#vtoutBtn{padding:0 10px}}
+#wpop.secmenu{display:flex;flex-direction:column;gap:2px;padding:6px;min-width:250px;max-width:min(340px,calc(100vw - 16px));background:#1c1c21;border:1px solid #34343c;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#wpop.secmenu .smh{display:flex;align-items:center;gap:8px;padding:4px 4px 6px 10px;border-bottom:1px solid #2c2c33;margin-bottom:2px}#wpop.secmenu .smh b{flex:1;font:800 12px Inter,system-ui;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa}
+#wpop.secmenu .smh button{width:30px;height:30px;border-radius:8px;background:transparent!important;border:0!important;color:#a1a1aa!important;font-size:15px;padding:0}
+#wpop.secmenu>button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 10px;border-radius:10px;background:transparent!important;border:0!important;color:#ececf0!important;font:700 14.5px Inter,system-ui;width:100%}
+#wpop.secmenu>button:hover,#wpop.secmenu>button:active{background:#2a2a31!important}#wpop.secmenu>button i{font-style:normal;width:22px;text-align:center;font-size:16px}
+#wpop.secmenu>button span{display:flex;flex-direction:column;gap:1px}#wpop.secmenu small{font:500 12px Inter,system-ui;color:#8b8b96}
+#wpop.secmenu .smn{padding:10px;font-size:13px;color:#8b8b96}
+#vstage .s[data-raw]{cursor:pointer}#vstage .fold.fman{background:rgba(127,127,127,.12);color:inherit}#vstage .fold.fman b{opacity:.85}
+#vstage .fold.fman{font-family:system-ui,-apple-system,sans-serif;font-weight:800;font-size:max(12px,.42em);letter-spacing:.09em;color:#2dd4bf;background:rgba(45,212,191,.13);padding:.25em .7em;border-radius:.5em;line-height:1.3;vertical-align:middle;gap:.8em}
+#vstage .fold.fman .fch{border:0;padding:0;border-radius:0;font:700 1em ui-monospace,'JetBrains Mono',monospace;letter-spacing:0;color:var(--chord,#fb923c);opacity:.9}#viewer.sun #vstage .fold.fman{color:#0f5e57;background:#d7f0ec}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2259,7 +2269,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.37.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.37.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -4251,7 +4261,7 @@ function compute(song,ov){
   flush();
   tabs.filter(t=>!placed.has(t.ti)).forEach(putTab);
   if(S.secCol){const SK={Refrain:'ref','Pré-refrain':'pre',Pont:'pont'}; secBlocks(g,L=>L.t==='t'?'t':L.t).forEach(b=>{const k=SK[b.name||b.guess]; if(k)b.items.forEach(i=>{g[i]={...g[i],sk:k};});});}
-  const gF=(S.fold||'off')!=='off'&&!song.noFold&&!(ov&&ov.nofold)?foldGrid(g,song,S.fold):g;
+  const gF=((S.fold||'off')!=='off'&&!song.noFold&&!(ov&&ov.nofold))||(song.foldSec&&song.foldSec.length)?foldGrid(g,song,(S.fold||'off')!=='off'&&!song.noFold&&!(ov&&ov.nofold)?S.fold:'off'):g;
   const k=squeeze(gF.map(L=>L.s)), k2=squeeze(ly.map(L=>L.s));
   r.grid=k.map(i=>gF[i]); r.lyr=k2.map(i=>ly[i]);
   // grille du bassiste : la grille enregistrée (song.bgrid), sinon une grille proposée à partir des accords
@@ -4289,7 +4299,15 @@ function secBlocks(lines,typeOf){
 function foldGrid(g,song,level){
   const tp=L=>L.t==='t'?'t':L.t, B=secBlocks(g,tp), un=song._unfold||new Set(), out=[], first={}, firstC={}, drop=new Set(), repl={};
   const chSum=b=>{const seen=[]; b.content.filter(L=>L.t==='c').forEach(L=>L.s.trim().split(/\s+/).forEach(t=>{if(tokChord(t)&&seen[seen.length-1]!==t)seen.push(t);})); return seen.slice(0,8).join(' ')+(seen.length>8?' …':'');};
+  // sections repliées à la main (toucher le titre) : la section et ses paragraphes jusqu'au titre suivant
+  const M=new Set(song.foldSec||[]), occ={}, manB=new Set();
+  if(M.size)B.forEach((b,bi)=>{if(!b.head)return; const nm=secKeyNorm(b.head.s); occ[nm]=(occ[nm]||0)+1; const key=nm+'#'+occ[nm]; if(!M.has(key))return;
+    let j=bi; while(j+1<B.length&&!B[j+1].head)j++; const a=b.items[0], z=B[j].items[B[j].items.length-1];
+    const blocks=B.slice(bi,j+1), chs=[]; blocks.forEach(x=>x.content.filter(L=>L.t==='c').forEach(L=>L.s.trim().split(/\s+/).forEach(tk=>{if(tokChord(tk)&&chs[chs.length-1]!==tk)chs.push(tk);})));
+    for(let i=a;i<=z;i++)drop.add(i); for(let k=bi;k<=j;k++)manB.add(k);
+    repl[a]={t:'f',lab:(b.name||secName(b.head.s)||nm).toUpperCase(),hl:String(b.head.s).replace(/[\[\]]/g,'').trim().toUpperCase(),ch:chs.slice(0,8).join(' ')+(chs.length>8?' …':''),sk:g[a].sk,fid:bi,man:key,n:1,s:'▸ '+nm};});
   B.forEach((b,bi)=>{
+    if(level==='off'||manB.has(bi))return;
     if(b.hasTab||b.content.length<2){return;}
     const src=first[b.full], hd=x=>x&&x.head?String(x.head.s).replace(/[\[\]↻]/g,'').replace(/\s*[×x]\s*\d+\s*$/i,'').replace(/\s*\d+\s*$/,'').trim():'';
     const lab=(src!=null&&hd(B[src]))||hd(b)||b.name||b.guess||'Reprise', ck=b.sigC+'§'+(b.name||b.guess||'');
@@ -4306,7 +4324,7 @@ function foldGrid(g,song,level){
     if(repl[i]){const f=repl[i], prev=out[out.length-1], prev2=out[out.length-2];
       // deux reprises identiques de suite : « ↻ REFRAIN ×2 »
       const last=prev&&prev.t==='b'&&prev2&&prev2.t==='f'?prev2:(prev&&prev.t==='f'?prev:null);
-      if(last&&last.lab===f.lab&&!f.ly&&!/, puis$/.test(f.lab)){last.n++; if(prev.t==='b')out.pop(); return;}
+      if(last&&last.lab===f.lab&&!f.ly&&!f.man&&!last.man&&!/, puis$/.test(f.lab)){last.n++; if(prev.t==='b')out.pop(); return;}
       if(last&&/, puis$/.test(f.lab)&&last.lab===f.lab.replace(/, puis$/,'')&&!last.ly){last.n++; last.lab=f.lab; last.ch=''; if(prev.t==='b')out.pop(); return;}
       out.push(f); if(drop.has(i))return;}
     if(drop.has(i))return;
@@ -4389,6 +4407,7 @@ function lineHTML(L){
   if(L.t==='l') return `<span class="ly${sk}"${raw}${of}>${esc(L.s)}</span>`;
   if(L.t==='x') return `<span class="x"${L.tab!=null?` data-tab="${L.tab}"`:''}${L.xr!=null?` data-xr="${L.xr}"`:''}>${esc(L.s)}</span>`;
   if(L.t==='s'){const m=/^\[(.*)\]$/.exec(L.s.trim()); return `<span class="s${sk}"${raw}${L.tab!=null?` data-tab="${L.tab}"`:''}>${m?'<i class="sb">[</i><span class="sn">'+esc(m[1])+'</span><i class="sb">]</i>':esc(L.s)}</span>`;}
+  if(L.t==='f'&&L.man)return `<span class="fold fman${sk}" data-man="${esc(L.man)}" title="Toucher pour déplier">▸ <b>${esc(L.hl||L.lab)}</b>${L.ch?`<span class="fch">${esc(L.ch)}</span>`:''}</span>`;
   if(L.t==='f'){const pu=/, puis$/.test(L.lab), lb=L.lab.replace(/, puis$/,''); return `<span class="fold${sk}" data-fold="${L.fid}" title="Toucher pour déplier">↻ <b>${esc(lb)}</b>${L.n>1||pu?`<span class="fn">${L.n>1?'×'+L.n:''}${pu?', puis':''}</span>`:''}${L.ch?`<span class="fch">${esc(L.ch)}</span>`:''}${L.ly?`<span class="fly">${esc(L.ly)}</span>`:''}</span>`;}
   if(L.t==='t'||L.t==='k') return `<span class="${L.t}"${raw}>${esc(L.s)}</span>`;
   return esc(L.s);
@@ -7772,6 +7791,15 @@ $('#vzFold').onclick=ev=>{const b=ev.target.closest('[data-f]'); if(!b)return; S
 function foldUI(){const f=S.fold||'off'; $$('#vzFold button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));}
 foldUI();
 // toucher une reprise repliée la déplie (et inversement, toucher le ↻ ① ne fait rien)
+function secKeyNorm(s){return String(s||'').replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim().toLowerCase();}
+function secKeyAt(text,raw){const L=String(text||'').split('\n'), k=analyzeText(text).kind, nm=secKeyNorm(L[raw]); let n=0; for(let i=0;i<=raw;i++)if(k[i]==='s'&&secKeyNorm(L[i])===nm)n++; return nm+'#'+Math.max(1,n);}
+function secFoldSet(s,key,on){const L=new Set(s.foldSec||[]); if(on)L.add(key); else L.delete(key); s.foldSec=[...L]; if(!s.foldSec.length)delete s.foldSec; delete s._r; V.list.forEach(e=>{if(e.s===s)delete e._r;}); V.lastKey=null; save(); vRender();}
+$('#vstage').addEventListener('click',ev=>{if(V.edit||FOLLOW)return; const s0=ev.target.closest('.s[data-raw]'), fm=ev.target.closest('.fold[data-man]'); if(!s0&&!fm)return;
+  if(Date.now()-(V.noClick||0)<450){ev.stopPropagation(); ev.preventDefault(); return;}
+  if(!$('#vmenu').hidden||!$('#vlist').hidden||!$('#vdisp').hidden||!$('#vzoomBox').hidden||!$('#vcapoBox').hidden)return;
+  const e=V.list[V.i]; if(!e)return; ev.stopPropagation(); ev.preventDefault();
+  if(fm){secFoldSet(e.s,fm.dataset.man,false); return;}
+  const raw=+s0.dataset.raw; if(!(raw>=0))return; secFoldSet(e.s,secKeyAt(e.s.text,raw),true); if(!S.foldTip){S.foldTip=1; save(); toast('Section repliée · touche-la pour la déplier',3000);}},true);
 $('#vstage').addEventListener('click',ev=>{const f=ev.target.closest('.fold'); if(!f)return; ev.stopPropagation(); ev.preventDefault();
   const e=V.list[V.i]; if(!e)return; const s=e.s; s._unfold=s._unfold||new Set(); const id=+f.dataset.fold; s._unfold.add(id); delete e._r; delete s._r; V.lastKey=null; vRender();},true);
 $('#vtSecs').onclick=()=>{const ta=$('#vtextArea'), r=autoSections(ta.value); if(!r){toast('Chaque passage a déjà un titre'); return;}
@@ -10155,10 +10183,14 @@ function cpSecPaste(text,si,blk){const {out}=cpSecLines(text,si); if(!out.length
 function liteSecMenu(sEl){const c=V.list[V.i]; if(!c)return; const raw=+sEl.dataset.raw; if(!(raw>=0))return; if(hasInline(c.s)){askConvert(c.s); return;}
   const text=c.s.text||'', cp=cpSecCopy(text,raw), same=CP.blk&&CP.blk.sid===c.s.id&&CP.blk.si===raw, pa=CP.blk&&!same, lab=(text.split('\n')[raw]||'').replace(/[\[\]]/g,'').trim()||'section';
   wpClose(); try{getSelection().removeAllRanges();}catch(_){}
-  const el=document.createElement('div'); el.id='wpop'; el.className='wpop vtkind';
-  el.innerHTML=`<div class="gmcp">${cp?`<button data-k="scp" class="pri">📋 Copier les accords de « ${esc(lab)} » (${cp.pats.filter(Boolean).length} l.)</button>`:'<span class="lab" style="padding:6px 4px">Pas d’accords dans « '+esc(lab)+' »</span>'}${pa?`<button data-k="spa" class="pri">🖌 Coller ici les accords de « ${esc(CP.blk.lab||'section')} »</button>`:''}</div><div class="gmcp"><button data-k="x">✕</button></div>`;
+  const el=document.createElement('div'); el.id='wpop'; el.className='wpop secmenu';
+  el.innerHTML=`<div class="smh"><b>${esc(lab)}</b><button data-k="x" aria-label="Fermer">✕</button></div>`
+    +(cp?`<button data-k="scp"><i>📋</i><span>Copier ses accords<small>${cp.pats.filter(Boolean).length} ligne${cp.pats.filter(Boolean).length>1?'s':''}</small></span></button>`:`<div class="smn">Pas d’accords dans cette section</div>`)
+    +(pa?`<button data-k="spa"><i>🖌</i><span>Coller les accords de « ${esc(CP.blk.lab||'section')} »<small>remplace ceux d’ici</small></span></button>`:'')
+    +`<button data-k="fold"><i>▸</i><span>Replier la section<small>ou touche simplement son titre</small></span></button>`;
   document.body.appendChild(el); WP.el=el; const r=sEl.getBoundingClientRect(); el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left))+'px'; el.style.top=Math.max(8,Math.min(innerHeight-el.offsetHeight-8,r.bottom+6))+'px';
   el.onclick=e=>{const b=e.target.closest('button'); if(!b)return; wpClose(); const cur=V.list[V.i]; if(!cur)return; const v=cur.s.text||'';
+    if(b.dataset.k==='fold'){secFoldSet(cur.s,secKeyAt(v,raw),true); return;}
     if(b.dataset.k==='scp'){const k=cpSecCopy(v,raw); if(k){CP.blk=Object.assign(k,{si:raw,sid:cur.s.id}); liteSnack('Accords de « '+(k.lab||'section')+' » copiés · appui long sur une autre section pour les coller');} return;}
     if(b.dataset.k==='spa'){const res=cpSecPaste(v,raw,CP.blk); if(res){const before=v.split('\n').length; beginEdit(cur.s); cur.s.text=res.v; afterEdit(cur.s); if(CP.blk.sid===cur.s.id&&CP.blk.si>raw)CP.blk.si+=res.v.split('\n').length-before; liteSnack(res.n+' ligne'+(res.n>1?'s':'')+' d’accords collée'+(res.n>1?'s':'')+' sur « '+lab+' »',cur.s.id);} else liteSnack('Rien à coller ici (pas de paroles dans cette section ?)'); return;}};}
 (function(){const st=$('#vstage'); let T=null, x0=0, y0=0;
