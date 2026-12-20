@@ -2118,6 +2118,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #bgEd #bgPad .bgrow{grid-template-columns:1fr;gap:7px}
 #bgPad #bgMore{border-top:1px solid #222228;padding-top:10px;margin-top:2px}#bgPad #bgMore>summary{font:700 13px Inter,system-ui;color:#c4c4cc;cursor:pointer;padding:8px 0;list-style:none}#bgPad #bgMore>summary::before{content:'▸ ';color:#8b8b96}#bgPad #bgMore[open]>summary::before{content:'▾ '}
 #bgPad #bgMore>summary{display:block;text-align:left}
+#vstage .s,#vstage .s *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#vstage.lite .s[data-raw]{cursor:pointer;touch-action:pan-y}#vstage.lite .s.lpw{filter:brightness(1.4);transition:filter .45s}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2231,7 +2232,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.36.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.36.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -10123,6 +10124,23 @@ function cpSecCopy(text,si){const {out}=cpSecLines(text,si), pats=out.map(li=>cp
 function cpSecPaste(text,si,blk){const {out}=cpSecLines(text,si); if(!out.length)return null; let v=text, n=0;
   for(let j=out.length-1;j>=0;j--){const pat=blk.pats[j%blk.pats.length]; if(!pat)continue; const r=cpPaste(v,out[j],pat); if(r!=null&&r!==v){v=r; n++;}}
   return n?{v,n}:null;}
+/* ----- retouche (scène) : appui long sur une section = copier ses accords / les coller sur une autre section ----- */
+function liteSecMenu(sEl){const c=V.list[V.i]; if(!c)return; const raw=+sEl.dataset.raw; if(!(raw>=0))return; if(hasInline(c.s)){askConvert(c.s); return;}
+  const text=c.s.text||'', cp=cpSecCopy(text,raw), same=CP.blk&&CP.blk.sid===c.s.id&&CP.blk.si===raw, pa=CP.blk&&!same, lab=(text.split('\n')[raw]||'').replace(/[\[\]]/g,'').trim()||'section';
+  wpClose(); try{getSelection().removeAllRanges();}catch(_){}
+  const el=document.createElement('div'); el.id='wpop'; el.className='wpop vtkind';
+  el.innerHTML=`<div class="gmcp">${cp?`<button data-k="scp" class="pri">📋 Copier les accords de « ${esc(lab)} » (${cp.pats.filter(Boolean).length} l.)</button>`:'<span class="lab" style="padding:6px 4px">Pas d’accords dans « '+esc(lab)+' »</span>'}${pa?`<button data-k="spa" class="pri">🖌 Coller ici les accords de « ${esc(CP.blk.lab||'section')} »</button>`:''}</div><div class="gmcp"><button data-k="x">✕</button></div>`;
+  document.body.appendChild(el); WP.el=el; const r=sEl.getBoundingClientRect(); el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left))+'px'; el.style.top=Math.max(8,Math.min(innerHeight-el.offsetHeight-8,r.bottom+6))+'px';
+  el.onclick=e=>{const b=e.target.closest('button'); if(!b)return; wpClose(); const cur=V.list[V.i]; if(!cur)return; const v=cur.s.text||'';
+    if(b.dataset.k==='scp'){const k=cpSecCopy(v,raw); if(k){CP.blk=Object.assign(k,{si:raw,sid:cur.s.id}); liteSnack('Accords de « '+(k.lab||'section')+' » copiés · appui long sur une autre section pour les coller');} return;}
+    if(b.dataset.k==='spa'){const res=cpSecPaste(v,raw,CP.blk); if(res){const before=v.split('\n').length; beginEdit(cur.s); cur.s.text=res.v; afterEdit(cur.s); if(CP.blk.sid===cur.s.id&&CP.blk.si>raw)CP.blk.si+=res.v.split('\n').length-before; liteSnack(res.n+' ligne'+(res.n>1?'s':'')+' d’accords collée'+(res.n>1?'s':'')+' sur « '+lab+' »',cur.s.id);} else liteSnack('Rien à coller ici (pas de paroles dans cette section ?)'); return;}};}
+(function(){const st=$('#vstage'); let T=null, x0=0, y0=0;
+  st.addEventListener('pointerdown',e=>{if(!V.lite||FOLLOW)return; const s=e.target.closest('.s[data-raw]'); if(!s)return; x0=e.clientX; y0=e.clientY; clearTimeout(T); s.classList.add('lpw');
+    T=setTimeout(()=>{T=null; s.classList.remove('lpw'); V.noClick=Date.now()+60000; try{navigator.vibrate&&navigator.vibrate(15);}catch(_){} liteSecMenu(s);},480);});
+  const stop=()=>{if(T){clearTimeout(T); T=null;} $$('#vstage .s.lpw').forEach(x=>x.classList.remove('lpw')); if(V.noClick>Date.now())V.noClick=Date.now();};
+  st.addEventListener('pointermove',e=>{if(T&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop();});
+  ['pointerup','pointercancel'].forEach(ev=>st.addEventListener(ev,stop));
+  st.addEventListener('contextmenu',e=>{if(e.target.closest('.s[data-raw]'))e.preventDefault();});})();
 /* ----- copier / coller les accords : appui long dans la marge de l'éditeur ----- */
 function cpGutMark(){const g=$('#vtGut'); if(!g)return; [...g.children].forEach((d,i)=>{d.classList.toggle('cpsrc',CP.pat&&CP.src===i); d.classList.remove('cptgt');});}
 (function(){const g=$('#vtGut'); let T=null;
@@ -10743,6 +10761,7 @@ $('#vlite').onclick=()=>{const e=V.list[V.i]; if(!e)return;
   if(!V.lite){if(isSheet(e.s)){toast('Pour une partition, utilise ✎ Annoter'); return;} if(FOLLOW&&!e.mine){toast('Tu suis le meneur : retouche impossible ici'); return;}
     if((e.s.view||'grille')!=='grille'&&(e.s.view||'grille')!=='accords'){toast('Passe en vue Accords + paroles pour retoucher les accords'); return;}
     if((e.s.view||'grille')==='accords'){openBG(e,0,0); return;}}
+  try{getSelection().removeAllRanges();}catch(_){}
   V.lite=!V.lite; V.liteRaw=null; V.moveCh=null; wpClose(); $('#vlite').setAttribute('aria-pressed',V.lite); $('#vstage').classList.toggle('lite',V.lite); $('#vstage').classList.remove('mving'); liteUR();
   if(V.lite&&!S.liteTip){S.liteTip=1; save(); toast('Retouche : touche un mot pour poser un accord (appui long : roue d’accords) · touche un accord pour le changer ou le déplacer',5000);}};
 function showVDiag(cur,ch){
