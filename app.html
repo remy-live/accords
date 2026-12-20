@@ -2231,7 +2231,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.36.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.36.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -10936,8 +10936,13 @@ const bgMeter=si=>+(BG.g.secs[si]||{}).m||+BG.g.meter||4;
 const bgBar=()=>BG.g.secs[BG.sel.si].bars[BG.sel.bi];
 function bgMini(n,m){const w=50,h=26,L=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="currentColor" stroke-width="2"/>`;
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>${n!=='1'&&n!==1?L(2,h-2,w-2,2):''}${(n===3&&m===4)?L(w/2,h/2,w-2,h-2):''}${n==='3b'||(n===3&&m!==4)?L(2,2,w/2,h/2):''}${n===4?L(2,2,w-2,h-2):''}</svg>`;}
+/* la grille est dessinée à la largeur de la zone : si cette largeur change après coup (passage Paroles ↔ Grille, rotation, clavier…), on redessine — sinon les cases restent minuscules */
+{let lastW=0, pend=false; const ro=new ResizeObserver(()=>{const m=$('#bgMain'); if(!m||!BG.g||$('#bgEd').hidden)return; const w=m.clientWidth; if(Math.abs(w-lastW)<8||pend)return; pend=true; requestAnimationFrame(()=>{pend=false; if(!$('#bgEd').hidden&&BG.g){lastW=$('#bgMain').clientWidth; bgDraw();}});});
+  setTimeout(()=>{const m=$('#bgMain'); if(m)ro.observe(m);},0); window.bgLastW=v=>{lastW=v;};}
 function bgDraw(){
   bgClamp(); const g=BG.g, c=BG.sel, cn=BG.r.cn, main=$('#bgMain');
+  if(main.clientWidth<120){requestAnimationFrame(()=>{if(!$('#bgEd').hidden&&$('#bgMain').clientWidth>=120)bgDraw();});}
+  try{bgLastW(main.clientWidth);}catch(_){}
   const top=main.scrollTop; const bz=S.bgZoom||1; main.innerHTML=bgHTML(g,cn,Math.round((main.clientWidth-36)*Math.min(1,bz)),9999,{cellH:Math.round(Math.max(64,Math.min(96,Math.round(innerHeight/9)))*bz),sel:c,rng:BG.rng,noForm:true}); bgRngUI(); main.scrollTop=top;
   // aperçu de ce qui serait collé après la mesure choisie
   const clip=!BG.rng&&S.bgGhost!==false&&bgClipGet(); {const gb=$('#bgGhostT'); if(gb){gb.setAttribute('aria-pressed',S.bgGhost!==false); gb.textContent=S.bgGhost!==false?'👁 Aperçu dans la grille : oui':'👁 Aperçu dans la grille : non';}} if(clip){const cell=main.querySelector('.bgc.on'); if(cell){const cw=cell.offsetWidth, ch=cell.offsetHeight, frag=document.createDocumentFragment(); clip.bars.forEach(b=>{const d=document.createElement('div'); d.className='bgc bgghostc'; d.style.height=ch+'px'; d.innerHTML=bgCellSVG(b,cw,ch,cn,Math.round(Math.min(ch*.46,cw*.2)),bgMeter(c.si),null); frag.appendChild(d);}); cell.after(frag);}}
