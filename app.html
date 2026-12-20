@@ -2111,6 +2111,13 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #bgEd #bgChipsBox.shut #bgChips{display:none!important}
 .ipen{display:inline-flex;vertical-align:-0.12em;line-height:1}.ipen svg{width:1em;height:1em}
 .bgslot{fill:var(--hl,#fb923c);fill-opacity:.32}
+#bgPad .bgact4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 0;border-bottom:1px solid #222228}
+#bgEd #bgPad .bgact4 button{height:60px!important;min-height:0!important;padding:0!important;border-radius:12px;background:var(--pk)!important;border:1px solid var(--pb)!important;color:#e7e7ea!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px Inter,system-ui!important}
+#bgEd #bgPad .bgact4 button b{font-size:19px;line-height:1}#bgEd #bgPad .bgact4 .bgpri{background:var(--hl,#fb923c)!important;border-color:var(--hl,#fb923c)!important;color:#111!important}
+#bgEd #bgPad .bgact4 .bgdanger{background:transparent!important;color:#f87171!important;border-color:#5b2323!important}
+#bgEd #bgPad .bgrow{grid-template-columns:1fr;gap:7px}
+#bgPad #bgMore{border-top:1px solid #222228;padding-top:10px;margin-top:2px}#bgPad #bgMore>summary{font:700 13px Inter,system-ui;color:#c4c4cc;cursor:pointer;padding:8px 0;list-style:none}#bgPad #bgMore>summary::before{content:'▸ ';color:#8b8b96}#bgPad #bgMore[open]>summary::before{content:'▾ '}
+#bgPad #bgMore>summary{display:block;text-align:left}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2224,7 +2231,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.35.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.36.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -3028,14 +3035,17 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
         <div id="bgHelpTxt" class="bgrs" hidden>Glisse sur les mesures = sélection · appui long sur une case = roue · appui long sur un accord du morceau = pinceau · glisse un accord sur une case pour l’y poser · « Temps » : glisse ↕ pour changer, appui long = roue.</div>
         <div id="bgClip" hidden><span class="bgck">EN MÉMOIRE</span><b id="bgClipTxt"></b><span class="bgrs" id="bgClipFrom"></span>
           <div class="bggrid2"><button id="bgPaste" class="bgok">Coller après</button><button id="bgPasteRep">Remplacer</button></div><button id="bgGhostT" class="bgghb" aria-pressed="true">👁 Aperçu dans la grille</button><button id="bgClipX" class="bgcx" aria-label="Oublier la copie">✕</button></div>
-        <div class="bgrow" id="bgChipsBox"><h4><button id="bgChipsT" class="bgfold"><span>Accords</span><i>▾</i></button></h4><div><div class="bgchips" id="bgChips"></div><div class="bgtools"><button id="bgChipsT2" class="bgtool" aria-label="Replier ou montrer les accords du morceau">▴ Replier</button><button id="bgBrush" class="bgtool" title="Pinceau : choisis un accord, puis touche ou glisse sur les cases" aria-label="Pinceau">🖌 Peindre</button><button id="bgEraser" class="bgtool" title="Gomme : touche ou glisse sur les cases pour les vider" aria-label="Gomme">🧽</button></div></div></div>
-        <div class="bgrow" id="bgRowKeys"><h4>Saisir</h4><div id="bgKeysSlot"></div></div>
+        <div class="bgact4"><button id="bgIns" title="Ajouter une mesure vide avant"><b>＋</b><span>avant</span></button><button id="bgApp" class="bgpri" title="Ajouter une mesure vide après"><b>＋</b><span>après</span></button><button id="bgDupBar" title="Dupliquer la mesure"><b>⧉</b><span>dupliquer</span></button><button id="bgDel" class="bgdanger" title="Supprimer la mesure" aria-label="Supprimer la mesure"><b>🗑</b><span>supprimer</span></button></div>
+        <div class="bgrow"><h4>Reprises et signes</h4><div class="bgmeas" id="bgMeas"></div></div>
         <div class="bgrow"><h4>Découpage</h4><div class="bggrid4" id="bgSplit"></div></div>
         <div class="bgrow"><h4>Temps</h4><div><div class="bgslots" id="bgSlots"></div><small class="bgrs">glisse ↕ pour changer · appui long = roue</small></div></div>
-        <div class="bgrow"><h4>Signes</h4><div class="bgmeas" id="bgMeas"></div></div>
-        <div class="bgrow"><h4>Mesure</h4><div><div id="bgRowList" hidden></div><div class="bgmrow"><button id="bgIns">＋ avant</button><button id="bgApp">＋ après</button><button id="bgDupRow" title="Dupliquer la ligne">⧉ ligne</button><button id="bgRowFrom" title="Recopier une autre ligne ici">⧉ ligne = …</button><button id="bgDel" class="bgdanger" title="Supprimer la mesure" aria-label="Supprimer la mesure">🗑</button></div></div></div>
+        <div class="bgrow" id="bgRowKeys"><h4 id="bgKeysH">Accord</h4><div id="bgKeysSlot"></div></div>
+        <details id="bgMore"><summary>Accords du morceau, lignes, section, morceau…</summary>
+        <div class="bgrow" id="bgChipsBox"><h4><button id="bgChipsT" class="bgfold"><span>Accords</span><i>▾</i></button></h4><div><div class="bgchips" id="bgChips"></div><div class="bgtools"><button id="bgChipsT2" class="bgtool" aria-label="Replier ou montrer les accords du morceau">▴ Replier</button><button id="bgBrush" class="bgtool" title="Pinceau : choisis un accord, puis touche ou glisse sur les cases" aria-label="Pinceau">🖌 Peindre</button><button id="bgEraser" class="bgtool" title="Gomme : touche ou glisse sur les cases pour les vider" aria-label="Gomme">🧽</button></div></div></div>
+        <div class="bgrow"><h4>Ligne</h4><div><div id="bgRowList" hidden></div><div class="bgmrow"><button id="bgDupRow" title="Dupliquer la ligne">⧉ Dupliquer la ligne</button><button id="bgRowFrom" title="Recopier une autre ligne ici">⧉ Recopier une ligne ici…</button></div></div></div>
         <div class="bgrow"><h4>Section</h4><div class="bgsecb"><button id="bgSecAdd" class="bgblue">+ Nouvelle section</button><button id="bgSecCut" class="bgblue">✂ Couper ici</button><button id="bgSecGlue" class="bgblue">⤒ Recoller</button><button id="bgSecRen">Renommer</button><button id="bgSec34" class="bgteal">Section en 3/4</button><button id="bgSecDel" class="bgdanger">Supprimer la section</button></div></div>
         <div class="bgrow"><h4>Morceau</h4><div class="bgopts"><span class="bgopt"><span>Mesure</span><span class="bgseg" id="bgMeter"><button data-v="4">4/4</button><button data-v="3">3/4</button></span></span><span class="bgopt"><span>Cases / ligne</span><span class="bgseg" id="bgPer"><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></span></span></div></div>
+        </details>
         <div id="bgTabs" hidden></div>
         <div class="bggrid2" style="display:none"><button id="bgOther">Autre accord…</button><button id="bgPct">% même mesure</button></div>
       </aside>
@@ -10934,7 +10944,7 @@ function bgDraw(){
   $$('#bgPer button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(+g.per||4)));
   $$('#bgMeter button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(+g.meter||4)));
   const sc=g.secs[c.si], bar=bgBar(), m=bgMeter(c.si), nb=g.secs.slice(0,c.si).reduce((a,x)=>a+x.bars.length,0)+c.bi+1;
-  $('#bgWhere').textContent='Mesure '+nb; $('#bgWhere2').textContent=(sc.n||'—')+' · '+m+'/4';
+  $('#bgWhere').textContent='Mesure '+nb; $('#bgWhere2').textContent=(sc.n||'—')+' · '+m+'/4'; {const kh=$('#bgKeysH'); if(kh)kh.textContent=bar.length>1?'Accord · partie '+((c.k||0)+1)+' sur '+bar.length:'Accord';}
   {const pv=$('#bgPv'); if(pv)pv.innerHTML=bgCellSVG(bar,112,66,cn,22,m,bgMtOf(sc,c.bi),bar.length>1?c.k:null); const tot=g.secs.reduce((a,x)=>a+x.bars.length,0); $('#bgPrev').disabled=nb<=1; $('#bgNext').disabled=nb>=tot;}
   const kd=bgKind(bar,m), opts=m===4?[[1,'1'],[2,'2'],[3,'2+1+1'],['3b','1+1+2'],[4,'4']]:[[1,'1'],[2,'2+1'],[3,'1+1+1']];
   $('#bgSplit').style.gridTemplateColumns=`repeat(${opts.length},minmax(0,1fr))`;
@@ -11319,6 +11329,8 @@ $('#bgOther').onclick=()=>chordDialog({mode:'pick',r:BG.r,cb:n=>bgPut(n)});
 $('#bgPct').onclick=()=>bgSet(()=>{const b=bgBar(); b.splice(0,b.length,'%'); BG.sel.k=0; bgNext();});
 $('#bgIns').onclick=()=>bgSet(()=>{bgSplice(BG.g.secs[BG.sel.si],BG.sel.bi,0,['']); BG.sel.k=0;});
 $('#bgApp').onclick=()=>bgSet(()=>{bgSplice(BG.g.secs[BG.sel.si],BG.sel.bi+1,0,['']); BG.sel.bi++; BG.sel.k=0;});
+$('#bgDupBar').onclick=()=>bgBarAct('\u0002bar-dup',BG.sel.si,BG.sel.bi);
+{const d=$('#bgMore'); try{d.open=!!S.bgMore;}catch(_){} d.addEventListener('toggle',()=>{S.bgMore=d.open; save();});}
 $('#bgDel').onclick=()=>bgSet(()=>{const sc=BG.g.secs[BG.sel.si]; bgSplice(sc,BG.sel.bi,1); if(!sc.bars.length)sc.bars.push(['']);});
 $('#bgDupRow').onclick=()=>bgSet(()=>{const per=+BG.g.per||4, sc=BG.g.secs[BG.sel.si], a=Math.floor(BG.sel.bi/per)*per, row=JSON.parse(JSON.stringify(sc.bars.slice(a,a+per))), rmt=JSON.parse(JSON.stringify((sc.mt||[]).slice(a,a+per))); bgSplice(sc,a+row.length,0,...row); if(rmt.some(Boolean)){sc.mt=sc.mt||[]; rmt.forEach((x,j)=>{sc.mt[a+row.length+j]=x;});} BG.sel.bi=a+row.length;});
 // recopier une autre ligne (de n'importe quelle section) sur la ligne de la mesure choisie
