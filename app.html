@@ -2036,6 +2036,46 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #tabBox .tbasc .col{background:rgba(var(--hlrgb,251,146,60),.18)}#tabBox .tbasc .rng{background:rgba(var(--hlrgb,251,146,60),.35)}
 #tabBox .tbasc .sel{background:var(--hl,#fb923c);color:#111;border-radius:3px}#tabBox .tbasc .play{background:rgba(45,212,191,.4)}
 #tabBox #tabAscii{font:800 12px ui-monospace,monospace;letter-spacing:.05em}
+#cwheel .cwchip.cwact{font-family:Inter,system-ui,sans-serif;font-size:14px;color:#e4e4e7;border-color:#52525b;background:#27272a}#cwheel .cwchip.cwactd{color:#fca5a5;border-color:#7f1d1d}#cwheel .cwchip.cwact.on{background:#e4e4e7;color:#111}#cwheel .cwchip.cwactd.on{background:#dc2626;color:#fff}
+
+/* ===== panneau de droite de la grille : une seule couleur d'accent, surfaces neutres, blocs aérés ===== */
+#bgEd #bgPad{--pk:#1d1d22;--pb:#2e2e36;--pt:#e7e7ea;--pm:#8b8b96;background:#121215;padding:12px 14px 16px;gap:11px}
+#bgEd #bgPad h4{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--pm);margin:2px 0 -4px}
+#bgEd #bgPad h4 small{color:#6b6b75}
+#bgEd #bgPad .bgph b{font:800 16px Inter,system-ui,sans-serif;color:var(--pt)}
+#bgEd #bgPad .bgic{background:transparent!important;border:1px solid transparent!important;color:var(--pm)!important;width:36px;height:36px;border-radius:10px}
+#bgEd #bgPad .bgic:not(:disabled):active,#bgEd #bgPad .bgic:not(:disabled):hover{background:var(--pk)!important;color:var(--pt)!important}
+/* touches de saisie */
+#bgEd #bgKeysW.inpad #bgKeys{background:var(--pk);border:1px solid var(--pb);border-radius:16px;padding:8px;gap:6px}
+#bgEd #bgKeys button,#bgEd #bgKeys .bgkN button,#bgEd #bgKeys [data-km],#bgEd #bgKeys [data-kq],#bgEd #bgKeys [data-kx]{background:#26262d!important;border:1px solid #34343d!important;color:var(--pt)!important;border-radius:10px;box-shadow:none}
+#bgEd #bgKeys [data-km],#bgEd #bgKeys [data-kq],#bgEd #bgKeys [data-kx]{background:transparent!important;color:#c4c4cc!important;font-size:17px}
+#bgEd #bgKeys .bgkT .nx{background:transparent!important;color:var(--hl,#fb923c)!important;border-color:#5b3a12!important}
+#bgEd #bgKeys .tg.on,#bgEd #bgKeys [data-kx=more].on{background:var(--hl,#fb923c)!important;color:#111!important;border-color:var(--hl,#fb923c)!important}
+/* accords du morceau */
+#bgEd #bgChipsBox{display:flex;flex-direction:column;gap:10px}
+#bgEd .bgchh{gap:8px}#bgEd .bgfold{color:var(--pm)!important;font:700 11px Inter,system-ui!important;letter-spacing:.08em}
+#bgEd .bgtool{width:auto!important;min-width:40px;height:34px!important;padding:0 10px!important;border-radius:999px!important;background:transparent!important;border:1px solid var(--pb)!important;color:#c4c4cc!important;font:600 13px Inter,system-ui!important}
+#bgEd .bgtool[aria-pressed=true]{background:var(--hl,#fb923c)!important;border-color:var(--hl,#fb923c)!important;color:#111!important}
+#bgEd #bgChips{gap:8px}
+#bgEd #bgChips button{background:var(--pk)!important;border:1px solid var(--pb)!important;color:var(--hl,#fb923c)!important;border-radius:12px;font-weight:800}
+#bgEd #bgChips button.on{background:var(--hl,#fb923c)!important;color:#111!important;border-color:var(--hl,#fb923c)!important}
+/* onglets */
+#bgEd .bgtabs{background:var(--pk)!important;border:1px solid var(--pb)!important;border-radius:12px;padding:3px;gap:3px}
+#bgEd .bgtabs button{background:transparent!important;border:0!important;color:var(--pm)!important;border-radius:9px;min-height:36px;font:700 13.5px Inter,system-ui}
+#bgEd .bgtabs button[aria-pressed=true]{background:#34343d!important;color:var(--pt)!important}
+/* découpage, temps, mesures */
+#bgEd #bgSplit{gap:8px}
+#bgEd #bgSplit button{background:var(--pk)!important;border:1px solid var(--pb)!important;color:var(--pm)!important;border-radius:12px;height:54px;font:700 11px Inter,system-ui}
+#bgEd #bgSplit button svg{opacity:.75}
+#bgEd #bgSplit button[aria-pressed=true]{background:#2a1d10!important;border:2px solid var(--hl,#fb923c)!important;color:var(--hl,#fb923c)!important}
+#bgEd #bgSplit button[aria-pressed=true] svg{opacity:1;color:var(--hl,#fb923c)}
+#bgEd .bgslots{gap:8px}#bgEd .bgslots button{background:var(--pk)!important;border:1px solid var(--pb)!important;border-radius:12px;height:44px;padding:0 14px}
+#bgEd .bgslots button[aria-pressed=true]{border:2px solid var(--hl,#fb923c)!important}
+#bgEd #bgPad .bgmrow{gap:6px}
+#bgEd #bgPad .bgmrow button,#bgEd #bgPad .bgtp[data-t=sec] button,#bgEd #bgPad .bgmeas button{background:transparent!important;border:1px solid var(--pb)!important;color:#d4d4d8!important;border-radius:10px;font:600 13px Inter,system-ui}
+#bgEd #bgPad .bgdanger,#bgEd #bgPad .bgtp button.bgdanger,#bgEd #bgPad .bgmrow button.bgdanger{color:#f87171!important;border-color:#5b2323!important;background:transparent!important}
+#bgEd #bgPad .bgblue,#bgEd #bgPad .bgteal{color:#d4d4d8!important}
+#bgEd #bgPad .bgseg{background:var(--pk);border:1px solid var(--pb);border-radius:10px;padding:2px}#bgEd #bgPad .bgseg button{background:transparent!important;border:0!important;color:var(--pm)!important}#bgEd #bgPad .bgseg button[aria-pressed=true]{background:#34343d!important;color:var(--pt)!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2149,7 +2189,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.34.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.34.1</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9827,7 +9867,8 @@ const cwSty=()=>CW_STY.find(x=>x.id===CWS().style)||CW_STY[0];
 function cwStyApply(el){const y=cwSty(); CW_G.rc=y.rc; el.classList.toggle('ol',!!y.ol);
   [['n','n'],['a','a'],['m','m'],['M','mM'],['x','x'],['set','set'],['del','del'],['bg','bg'],['on','on'],['t','t'],['to','to'],['sb','sb']].forEach(([k,v])=>el.style.setProperty('--c'+v,y[k]));}
 function cwRoot(i,acc){const n=CW_N[(i+7)%7]; if(!acc)return n; const fix={'E#':'F','B#':'C','Cb':'B','Fb':'E'}, a=n+(acc>0?'#':'b'); return fix[a]||a;}
-const cwShow=s=>String(s).replace(/#/g,'♯').replace(/([A-G])b/g,'$1♭');
+const CW_ACT={'\u0002bar-del':'🗑 Mesure','\u0002bar-dup':'⧉ Mesure','\u0002bar-ins':'＋ Mesure'};
+const cwShow=s=>CW_ACT[s]||String(s).replace(/#/g,'♯').replace(/([A-G])b/g,'$1♭');
 const cwPlain=s=>String(s).replace(/♯/g,'#').replace(/♭/g,'b').trim();
 function cwPolar(cx,cy,x,y){const dx=x-cx, dy=cy-y; let a=Math.atan2(dy,dx)*180/Math.PI; if(a<-90)a+=360; return {r:Math.hypot(dx,dy), a};}
 // orientation : 0 = ouverte vers le haut, 'L' = bord gauche (ouverte vers la droite), 'R' = bord droit (miroir)
@@ -9958,7 +9999,7 @@ function cwDraw(){const el=CW.el; if(!el)return; const k=CW.k, g=CW_G, cx=CW.cx,
   const ch=cwChord(), R=S_((CW.root?cwE(g.x2):g.r2)+16); let by=CW.o?cy-R-48:cy-R-40;
   if(CW.o==='D'){by=cy+R+8; if(by>innerHeight-56){const ct=CW.chips.length?Math.min(...CW.chips.map(c=>c.y)):cy-S_(g.r2*Math.sin(Math.PI/7))-20; by=Math.max(4,ct-56);}}
   else if(by<4){const cb=CW.chips.length?Math.max(...CW.chips.map(c=>c.y+c.h)):cy+S_(g.r2*Math.sin(Math.PI/7))+20; by=Math.min(innerHeight-60,cb+10);}
-  const chips=CW.chips.map(c=>`<div class="cwchip${h&&h.t==='s'&&h.n===c.n?' on':''}${CW.phase!=='notes'&&CW.root?' dim':''}" style="left:${c.x}px;top:${c.y}px;width:${c.w}px">${esc(cwShow(c.n))}</div>`).join('');
+  const chips=CW.chips.map(c=>`<div class="cwchip${CW_ACT[c.n]?' cwact'+(/del$/.test(c.n)?' cwactd':''):''}${h&&h.t==='s'&&h.n===c.n?' on':''}${CW.phase!=='notes'&&CW.root?' dim':''}" style="left:${c.x}px;top:${c.y}px;width:${c.w}px">${esc(cwShow(c.n))}</div>`).join('');
   let gh='', fil='';
   if(CW.gh){const G=CW.gh, txt=ch?cwShow(ch):h&&h.t==='del'?'🗑':h&&h.t==='set'?'⚙':(CW.existing?cwShow(CW.existing.name):'');
     gh=`<div class="cwghost${ch?' on':''}${CW.existing?' ex':''}${!txt?' empty':''}" style="left:${G.x}px;top:${G.y}px;min-width:${G.w}px;height:${G.h}px">${esc(txt)||'&nbsp;'}</div>`;
@@ -11028,8 +11069,13 @@ function bgWheel(si,bi,k,el){if(BGD){clearTimeout(BGD.timer); if(BGD.ghost)BGD.g
   const cx=rc.left+ux*rc.width, cy=rc.top+uy*rc.height, w=Math.min(split?rc.width*.45:rc.width*.8,120), h=split?rc.height*.45:rc.height*.7;
   const cur=bar[0]==='%'?'':bar[kk]||'', name=cur?bgName(cur,BG.r.cn):'';
   let chips=[...new Set([...(BG.r.chips||[]),...diatonic(BG.r)])].filter(Boolean).slice(0,8); try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
-  cwStart({left:cx-w/2,top:cy-h/2,width:w,height:h},cur?{del:()=>{bgSet(()=>bgFillAt(si,bi,kk,'')); toast('Accord supprimé');},name}:null,chips,false,name?cwShow(name):'');
-  CW.pick=n=>{BG.sel={si,bi,k:Math.max(0,ks)}; bgPut(n);}; CW.onTap=null;}
+  chips=chips.slice(0,6).concat(['\u0002bar-dup','\u0002bar-ins','\u0002bar-del']); // en bout de liste : dupliquer, insérer une mesure après, supprimer toute la case (même si elle a plusieurs accords)
+  cwStart({left:cx-w/2,top:cy-h/2,width:w,height:h},cur?{del:()=>{bgSet(()=>bgFillAt(si,bi,kk,'')); toast(split?'Accord retiré de la case':'Accord supprimé');},name}:null,chips,false,name?cwShow(name):'');
+  CW.pick=n=>{const sc=BG.g.secs[si];
+    if(n==='\u0002bar-del'){bgSet(()=>{bgSplice(sc,bi,1); if(!sc.bars.length)sc.bars.push(['']); BG.sel={si,bi:Math.min(bi,sc.bars.length-1),k:0};}); toast('Mesure supprimée · ↶ pour annuler'); return;}
+    if(n==='\u0002bar-dup'){bgSet(()=>{const mt=sc.mt&&sc.mt[bi]; bgSplice(sc,bi+1,0,JSON.parse(JSON.stringify(sc.bars[bi]))); if(mt){sc.mt=sc.mt||[]; sc.mt[bi+1]=JSON.parse(JSON.stringify(mt));} BG.sel={si,bi:bi+1,k:0};}); toast('Mesure dupliquée'); return;}
+    if(n==='\u0002bar-ins'){bgSet(()=>{bgSplice(sc,bi+1,0,['']); BG.sel={si,bi:bi+1,k:0};}); toast('Mesure vide ajoutée après'); return;}
+    BG.sel={si,bi,k:Math.max(0,ks)}; bgPut(n);}; CW.onTap=null;}
 // « Temps » à droite : appui long = roue sur le temps ; glisser vers le haut / le bas = accord suivant / précédent
 let BGSC=null;
 function bgScrubList(){const fl=!!(BG.r&&BG.r.flats), roots=[...Array(12)].map((_,i)=>noteName(i,fl,S.fr)); return [...new Set([...(BG.r.chips||[]),...diatonic(BG.r),...roots,...roots.map(x=>x+'m')])].filter(Boolean);}
@@ -11149,9 +11195,9 @@ $('#bgEd').addEventListener('pointerdown',ev=>{
   if(chip)chord=toSource(BG.r,chip.textContent)||chip.textContent;
   else if(cell){const si=+cell.dataset.si, bi=+cell.dataset.bi, bar=BG.g.secs[si].bars[bi], rc=cell.getBoundingClientRect(), k=bgPartAt(bar.length,(ev.clientX-rc.left)/rc.width,(ev.clientY-rc.top)/rc.height,bgMeter(si)); if(bar[k]==='=')k=2; if(bar[k]&&bar[k]!=='%'){chord=bar[k]; from={si,bi,k};}}
   if(BG.paint)return;
-  if(cell&&!chord&&bgWheelOn()){const h=bgHit(ev.clientX,ev.clientY); if(!h)return; BGD={x:ev.clientX,y:ev.clientY,cx:ev.clientX,cy:ev.clientY,chord:null,wheel:1,timer:setTimeout(()=>bgWheel(h.si,h.bi,h.k,cell),300)}; return;}
+  if(cell&&!chord){const h=bgHit(ev.clientX,ev.clientY); if(!h)return; BGD={x:ev.clientX,y:ev.clientY,cx:ev.clientX,cy:ev.clientY,chord:null,wheel:1,timer:setTimeout(()=>bgWheel(h.si,h.bi,h.k,cell),bgWheelOn()?300:450)}; return;}
   if(!chord)return;
-  if(from&&bgWheelOn())setTimeout(()=>{const d=BGD; if(d&&d.from===from&&Math.hypot(d.cx-d.x,d.cy-d.y)<10)bgWheel(from.si,from.bi,from.k,cell);},850);
+  if(from)setTimeout(()=>{const d=BGD; if(d&&d.from===from&&Math.hypot(d.cx-d.x,d.cy-d.y)<10)bgWheel(from.si,from.bi,from.k,cell);},850);
   if(chip){const v=chord; setTimeout(()=>{const d=BGD; if(d&&d.chip&&Math.hypot(d.cx-d.x,d.cy-d.y)<10){clearTimeout(d.timer); if(d.ghost)d.ghost.remove(); BGD=null; BG.noClick=Date.now()+300; BG.lp=Date.now(); bgPaint(BG.paint===v?null:v); try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}}},500);}
   BGD={pt:ev.pointerType,chip:!!chip,x:ev.clientX,y:ev.clientY,cx:ev.clientX,cy:ev.clientY,chord,from,on:false,timer:from?setTimeout(bgDragOn,420):0};
 });
