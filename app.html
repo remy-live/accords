@@ -2072,10 +2072,39 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #bgEd .bgslots{gap:8px}#bgEd .bgslots button{background:var(--pk)!important;border:1px solid var(--pb)!important;border-radius:12px;height:44px;padding:0 14px}
 #bgEd .bgslots button[aria-pressed=true]{border:2px solid var(--hl,#fb923c)!important}
 #bgEd #bgPad .bgmrow{gap:6px}
-#bgEd #bgPad .bgmrow button,#bgEd #bgPad .bgtp[data-t=sec] button,#bgEd #bgPad .bgmeas button{background:transparent!important;border:1px solid var(--pb)!important;color:#d4d4d8!important;border-radius:10px;font:600 13px Inter,system-ui}
+#bgEd #bgPad .bgmrow button,#bgEd #bgPad .bgsecb button,#bgEd #bgPad .bgmeas button{background:transparent!important;border:1px solid var(--pb)!important;color:#d4d4d8!important;border-radius:10px;font:600 13px Inter,system-ui}
 #bgEd #bgPad .bgdanger,#bgEd #bgPad .bgtp button.bgdanger,#bgEd #bgPad .bgmrow button.bgdanger{color:#f87171!important;border-color:#5b2323!important;background:transparent!important}
 #bgEd #bgPad .bgblue,#bgEd #bgPad .bgteal{color:#d4d4d8!important}
 #bgEd #bgPad .bgseg{background:var(--pk);border:1px solid var(--pb);border-radius:10px;padding:2px}#bgEd #bgPad .bgseg button{background:transparent!important;border:0!important;color:var(--pm)!important}#bgEd #bgPad .bgseg button[aria-pressed=true]{background:#34343d!important;color:var(--pt)!important}
+
+/* ===== panneau de la grille, version « inspecteur » (maquette B) : une ligne par réglage, sans onglets ===== */
+#bgEd #bgPad{container-type:inline-size;gap:0;padding:12px 14px 16px}
+#bgPad .bgpvh{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid #222228}
+#bgPad .bgpv{flex:0 0 112px;height:66px;border-radius:8px;outline:2px solid var(--hl,#fb923c);background:#2a1d10;overflow:hidden}#bgPad .bgpv svg{display:block}
+#bgPad .bgpvi{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}#bgPad .bgpvi b{font:700 16px Inter,system-ui;color:#ececf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bgPad .bgpvi small{font:500 12.5px Inter,system-ui;color:#8b8b96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bgPad .bgpvn{display:flex;gap:4px;margin-top:5px;align-items:center}#bgPad .bgpvn .grow{flex:1}#bgEd #bgPad .bgpvn .bgic{width:34px;height:32px}
+#bgEd #bgPad #bgPrev,#bgEd #bgPad #bgNext{border:1px solid var(--pb)!important;background:var(--pk)!important;color:#d4d4d8!important;font-size:20px}#bgEd #bgPad #bgPrev:disabled,#bgEd #bgPad #bgNext:disabled{opacity:.3}
+#bgPad .bgrow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #222228}
+#bgPad .bgrow>h4{margin:0!important;font:700 11px Inter,system-ui!important;letter-spacing:.08em;color:#8b8b96}#bgPad .bgrow>h4 .bgfold{width:auto;justify-content:flex-start;gap:4px;letter-spacing:.08em!important}
+#bgPad .bgrow:last-of-type{border-bottom:0}#bgRowKeys:not(:has(#bgKeysW)){display:none!important}
+@container (max-width:340px){#bgPad .bgrow{grid-template-columns:1fr;gap:6px}}
+#bgEd .bgchips{display:flex!important;flex-wrap:wrap;gap:6px}#bgEd #bgChips button{height:36px;min-width:46px;padding:0 10px;border-radius:999px;background:transparent!important;border:1px solid #33333b!important;color:#ececf0!important;font:800 15px ui-monospace,Menlo,monospace}
+#bgEd #bgChips button.on{background:var(--hl,#fb923c)!important;color:#111!important;border-color:var(--hl,#fb923c)!important}
+#bgPad .bgtools{display:flex;gap:6px;margin-top:8px}#bgEd #bgPad .bgtool{height:32px!important;font-size:12.5px!important}
+#bgEd #bgSplit{display:flex!important;background:#16161a;border:1px solid #2a2a30;border-radius:10px;padding:3px;gap:2px}
+#bgEd #bgSplit button{flex:1;min-width:0;height:44px!important;background:transparent!important;border:0!important;color:#8b8b96!important;border-radius:8px;font:600 10px Inter,system-ui!important;gap:2px}
+#bgEd #bgSplit button svg{width:30px;height:16px;opacity:1}#bgEd #bgSplit button[aria-pressed=true]{background:#34343d!important;color:#fff!important;border:0!important}
+#bgEd .bgslots button{height:40px!important}#bgPad .bgrow small.bgrs{display:block;margin-top:5px;font-size:11.5px;color:#6b6b75}
+#bgPad .bgmeas,#bgPad .bgmrow,#bgPad .bgsecb{display:flex!important;flex-wrap:wrap;gap:6px}
+#bgEd #bgPad .bgmeas button,#bgEd #bgPad .bgmrow button,#bgEd #bgPad .bgsecb button{flex:0 0 auto;width:auto;height:34px!important;min-height:0!important;padding:0 11px!important;font-size:12.5px!important}
+#bgEd #bgPad .bgmeas button[aria-pressed=true]{border-color:var(--hl,#fb923c)!important;color:var(--hl,#fb923c)!important}
+#bgPad .bgopts{display:flex;flex-direction:column;gap:6px}#bgPad .bgopts .bgopt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#a1a1aa}
+#bgEd #bgKeysW.inpad #bgKeys{padding:6px;gap:5px;border-radius:12px}#bgEd #bgKeysW.inpad #bgKeys button{height:38px}
+#bgPv text{fill:#ececf0;font-family:ui-monospace,Menlo,monospace;font-weight:800}#bgPv text.bgp{fill:#a1a1aa}#bgPv .bgl{stroke:#8a8a94;stroke-width:1.2}
+#bgPad .bgrow>h4{justify-self:start}
+@media (orientation:landscape) and (min-width:1000px){#bgEd .bgbody{grid-template-columns:1fr 410px}}
+#bgEd #bgPad #bgChipsBox{display:grid}#bgTabs[hidden]{display:none!important}
+#bgEd #bgSplit button[aria-pressed=true],#bgEd #bgPad .bgseg button[aria-pressed=true]{outline:0!important;box-shadow:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2189,7 +2218,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.34.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.35.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2989,27 +3018,19 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
           <h4>Section</h4><button id="bgRSec" class="bgblue">+ En faire une section…</button>
           <button id="bgRNone">✕ Annuler la sélection</button>
         </div>
-        <div class="bgph"><b id="bgWhere"></b><button id="bgUndo2" class="bgic" aria-label="Annuler" title="Annuler (⌘Z)">↶</button><button id="bgRedo2" class="bgic" aria-label="Rétablir" title="Rétablir (⇧⌘Z)">↷</button><button id="bgHelp" class="bgic" aria-label="Aide" title="Aide">ⓘ</button></div>
+        <div class="bgpvh"><div id="bgPv" class="bgpv" aria-hidden="true"></div><div class="bgpvi"><b id="bgWhere"></b><small id="bgWhere2"></small><div class="bgpvn"><button id="bgPrev" class="bgic" aria-label="Mesure précédente">‹</button><button id="bgNext" class="bgic" aria-label="Mesure suivante">›</button><button id="bgUndo2" class="bgic" style="margin-left:auto" aria-label="Annuler" title="Annuler (⌘Z)">↶</button><button id="bgRedo2" class="bgic" aria-label="Rétablir" title="Rétablir (⇧⌘Z)">↷</button><button id="bgHelp" class="bgic" aria-label="Aide" title="Aide">ⓘ</button></div></div></div>
         <div id="bgHelpTxt" class="bgrs" hidden>Glisse sur les mesures = sélection · appui long sur une case = roue · appui long sur un accord du morceau = pinceau · glisse un accord sur une case pour l’y poser · « Temps » : glisse ↕ pour changer, appui long = roue.</div>
         <div id="bgClip" hidden><span class="bgck">EN MÉMOIRE</span><b id="bgClipTxt"></b><span class="bgrs" id="bgClipFrom"></span>
           <div class="bggrid2"><button id="bgPaste" class="bgok">Coller après</button><button id="bgPasteRep">Remplacer</button></div><button id="bgClipX" class="bgcx" aria-label="Oublier la copie">✕</button></div>
-        <div id="bgChipsBox"><div class="bgchh"><button id="bgChipsT" class="bgfold"><span>Accords du morceau</span><i>▾</i></button><button id="bgBrush" class="bgtool" title="Pinceau : choisis un accord, puis touche ou glisse sur les cases" aria-label="Pinceau">🖌 Peindre</button><button id="bgEraser" class="bgtool" title="Gomme : touche ou glisse sur les cases pour les vider" aria-label="Gomme">🧽</button></div><div class="bgchips" id="bgChips"></div></div>
-        <div class="bgtabs" id="bgTabs"><button data-t="mes">Mesure</button><button data-t="sig">Signes</button><button data-t="sec">Section</button></div>
-        <div class="bgtp" data-t="mes">
-          <h4>Découpage</h4><div class="bggrid4" id="bgSplit"></div>
-          <h4>Temps <small>· glisse ↕ pour changer, appui long = roue</small></h4><div class="bgslots" id="bgSlots"></div>
-          <h4>Mesures</h4>
-          <div id="bgRowList" hidden></div>
-          <div class="bgmrow"><button id="bgIns">＋ avant</button><button id="bgApp">＋ après</button><button id="bgDupRow" title="Dupliquer la ligne">⧉ ligne</button><button id="bgRowFrom" title="Recopier une autre ligne ici">⧉ ligne = …</button><button id="bgDel" class="bgdanger" title="Supprimer la mesure" aria-label="Supprimer la mesure">🗑</button></div>
-        </div>
-        <div class="bgtp" data-t="sig"><h4>Signes de la mesure</h4><div class="bggrid4 bgmeas" id="bgMeas"></div></div>
-        <div class="bgtp" data-t="sec">
-          <h4>Section</h4>
-        <div class="bggrid2"><button id="bgSecAdd" class="bgblue">+ Nouvelle section</button><button id="bgSecCut" class="bgblue">✂ Couper ici</button><button id="bgSecGlue" class="bgblue">⤒ Recoller</button><button id="bgSecRen">Renommer</button><button id="bgSec34" class="bgteal">Section en 3/4</button><button id="bgSecDel" class="bgdanger">Supprimer la section</button></div>
-          <h4>Tout le morceau</h4>
-          <div class="opt bgopt"><span>Mesure</span><span class="bgseg" id="bgMeter"><button data-v="4">4/4</button><button data-v="3">3/4</button></span></div>
-          <div class="opt bgopt"><span>Cases par ligne</span><span class="bgseg" id="bgPer"><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></span></div>
-        </div>
+        <div class="bgrow" id="bgChipsBox"><h4><button id="bgChipsT" class="bgfold"><span>Accords</span><i>▾</i></button></h4><div><div class="bgchips" id="bgChips"></div><div class="bgtools"><button id="bgBrush" class="bgtool" title="Pinceau : choisis un accord, puis touche ou glisse sur les cases" aria-label="Pinceau">🖌 Peindre</button><button id="bgEraser" class="bgtool" title="Gomme : touche ou glisse sur les cases pour les vider" aria-label="Gomme">🧽</button></div></div></div>
+        <div class="bgrow" id="bgRowKeys"><h4>Saisir</h4><div id="bgKeysSlot"></div></div>
+        <div class="bgrow"><h4>Découpage</h4><div class="bggrid4" id="bgSplit"></div></div>
+        <div class="bgrow"><h4>Temps</h4><div><div class="bgslots" id="bgSlots"></div><small class="bgrs">glisse ↕ pour changer · appui long = roue</small></div></div>
+        <div class="bgrow"><h4>Signes</h4><div class="bgmeas" id="bgMeas"></div></div>
+        <div class="bgrow"><h4>Mesure</h4><div><div id="bgRowList" hidden></div><div class="bgmrow"><button id="bgIns">＋ avant</button><button id="bgApp">＋ après</button><button id="bgDupRow" title="Dupliquer la ligne">⧉ ligne</button><button id="bgRowFrom" title="Recopier une autre ligne ici">⧉ ligne = …</button><button id="bgDel" class="bgdanger" title="Supprimer la mesure" aria-label="Supprimer la mesure">🗑</button></div></div></div>
+        <div class="bgrow"><h4>Section</h4><div class="bgsecb"><button id="bgSecAdd" class="bgblue">+ Nouvelle section</button><button id="bgSecCut" class="bgblue">✂ Couper ici</button><button id="bgSecGlue" class="bgblue">⤒ Recoller</button><button id="bgSecRen">Renommer</button><button id="bgSec34" class="bgteal">Section en 3/4</button><button id="bgSecDel" class="bgdanger">Supprimer la section</button></div></div>
+        <div class="bgrow"><h4>Morceau</h4><div class="bgopts"><span class="bgopt"><span>Mesure</span><span class="bgseg" id="bgMeter"><button data-v="4">4/4</button><button data-v="3">3/4</button></span></span><span class="bgopt"><span>Cases / ligne</span><span class="bgseg" id="bgPer"><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></span></span></div></div>
+        <div id="bgTabs" hidden></div>
         <div class="bggrid2" style="display:none"><button id="bgOther">Autre accord…</button><button id="bgPct">% même mesure</button></div>
       </aside>
     </div>
@@ -9867,7 +9888,7 @@ const cwSty=()=>CW_STY.find(x=>x.id===CWS().style)||CW_STY[0];
 function cwStyApply(el){const y=cwSty(); CW_G.rc=y.rc; el.classList.toggle('ol',!!y.ol);
   [['n','n'],['a','a'],['m','m'],['M','mM'],['x','x'],['set','set'],['del','del'],['bg','bg'],['on','on'],['t','t'],['to','to'],['sb','sb']].forEach(([k,v])=>el.style.setProperty('--c'+v,y[k]));}
 function cwRoot(i,acc){const n=CW_N[(i+7)%7]; if(!acc)return n; const fix={'E#':'F','B#':'C','Cb':'B','Fb':'E'}, a=n+(acc>0?'#':'b'); return fix[a]||a;}
-const CW_ACT={'\u0002bar-del':'🗑 Mesure','\u0002bar-dup':'⧉ Mesure','\u0002bar-ins':'＋ Mesure'};
+const CW_ACT={'\u0002bar-insb':'＋ Avant','\u0002bar-ins':'＋ Après','\u0002bar-dup':'⧉ Dupliquer','\u0002bar-clr':'⌫ Vider','\u0002bar-del':'🗑 Mesure'};
 const cwShow=s=>CW_ACT[s]||String(s).replace(/#/g,'♯').replace(/([A-G])b/g,'$1♭');
 const cwPlain=s=>String(s).replace(/♯/g,'#').replace(/♭/g,'b').trim();
 function cwPolar(cx,cy,x,y){const dx=x-cx, dy=cy-y; let a=Math.atan2(dy,dx)*180/Math.PI; if(a<-90)a+=360; return {r:Math.hypot(dx,dy), a};}
@@ -9923,9 +9944,12 @@ function cwStart(rc,existing,list,noRot,label){
   else {cx=o==='L'?Math.max(10,Math.min(rc.left-2,innerWidth-R-8)):Math.min(innerWidth-10,Math.max(rc.left+rc.width+2,R+8)); cy=Math.max(R+56,Math.min(innerHeight-R-8,wy));}
   Object.assign(CW,{gh:pick?null:(existing?{x:rc.left-3,y:rc.top-2,w:rc.width+6,h:rc.height+4,wx,wy}:{x:rc.left-3,y:rc.top-31,w:34,h:28,wx,wy}),label:label||'',pick:null,eS:1,on:true,k,o,cx,cy,phase:'notes',hov:null,base:null,root:null,q:null,t:null,noDwell:null,existing,start:Date.now(),chips:[]});
   // accords du morceau sous le mot (ou sous la roue tournée)
-  if(st.song&&list&&list.length){const cwid=n=>Math.max(46,cwShow(n).length*12+22), tot=list.reduce((s,n)=>s+cwid(n)+8,-8);
+  if((st.song||list&&list.length&&list.every(n=>CW_ACT[n]))&&list&&list.length){const cwid=n=>Math.max(46,cwShow(n).length*12+22), tot=list.reduce((s,n)=>s+cwid(n)+8,-8);
     let y=circ?(cy+Rm+8+44<innerHeight?cy+Rm+8:cy-Rm-54):o==='D'?Math.min(rc.top-54,cy-CW_G.r2*k*Math.sin(Math.PI/7)-56):o?cy+R+8:Math.max(rc.top+rc.height+12,cy+CW_G.r2*k*Math.sin(Math.PI/7)+14); if(y<4)y=o==='D'?cy+(CW_G.x2+20)*k:y; if(y+44>innerHeight-4)y=(o?cy-R-100:rc.top-R-110); let x=Math.max(8,Math.min(innerWidth-tot-8,(o==='L'||o==='R'?cx+(o==='L'?R/2:-R/2):wx)-tot/2));
-    CW.chips=list.map(n=>{const w=cwid(n), c={n,x,y,w,h:42}; x+=w+8; return c;});}
+    if(tot<=innerWidth-16)CW.chips=list.map(n=>{const w=cwid(n), c={n,x,y,w,h:42}; x+=w+8; return c;});
+    else {// trop large (téléphone) : sur deux lignes
+      const rows=[[]]; let ww=-8; list.forEach(n=>{const w=cwid(n)+8; if(ww+w>innerWidth-16&&rows[rows.length-1].length){rows.push([]); ww=-8;} rows[rows.length-1].push(n); ww+=w;}); const y2=y+50+44<innerHeight-4?y+50:y-50; CW.chips=[];
+      rows.forEach((r,ri)=>{const tw=r.reduce((s,n)=>s+cwid(n)+8,-8); let xx=Math.max(8,(innerWidth-tw)/2); r.forEach(n=>{const w=cwid(n); CW.chips.push({n,x:xx,y:ri?y+(y2-y)*ri:y,w,h:42}); xx+=w+8;});});}}
   const el=document.createElement('div'); el.id='cwheel'; cwStyApply(el); document.body.appendChild(el); CW.el=el;
   cwDraw(); cwBuzz(12);}
 function cwOpenChord(ch,cur,ops){
@@ -10885,7 +10909,7 @@ function bgClamp(){const g=BG.g, c=BG.sel; c.si=Math.max(0,Math.min(c.si,g.secs.
 const bgMeter=si=>+(BG.g.secs[si]||{}).m||+BG.g.meter||4;
 const bgBar=()=>BG.g.secs[BG.sel.si].bars[BG.sel.bi];
 function bgMini(n,m){const w=50,h=26,L=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="currentColor" stroke-width="2"/>`;
-  return `<svg width="${w}" height="${h}"><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>${n!=='1'&&n!==1?L(2,h-2,w-2,2):''}${(n===3&&m===4)?L(w/2,h/2,w-2,h-2):''}${n==='3b'||(n===3&&m!==4)?L(2,2,w/2,h/2):''}${n===4?L(2,2,w-2,h-2):''}</svg>`;}
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>${n!=='1'&&n!==1?L(2,h-2,w-2,2):''}${(n===3&&m===4)?L(w/2,h/2,w-2,h-2):''}${n==='3b'||(n===3&&m!==4)?L(2,2,w/2,h/2):''}${n===4?L(2,2,w-2,h-2):''}</svg>`;}
 function bgDraw(){
   bgClamp(); const g=BG.g, c=BG.sel, cn=BG.r.cn, main=$('#bgMain');
   const top=main.scrollTop; const bz=S.bgZoom||1; main.innerHTML=bgHTML(g,cn,Math.round((main.clientWidth-36)*Math.min(1,bz)),9999,{cellH:Math.round(Math.max(64,Math.min(96,Math.round(innerHeight/9)))*bz),sel:c,rng:BG.rng,noForm:true}); bgRngUI(); main.scrollTop=top;
@@ -10894,7 +10918,8 @@ function bgDraw(){
   $$('#bgPer button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(+g.per||4)));
   $$('#bgMeter button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(+g.meter||4)));
   const sc=g.secs[c.si], bar=bgBar(), m=bgMeter(c.si), nb=g.secs.slice(0,c.si).reduce((a,x)=>a+x.bars.length,0)+c.bi+1;
-  $('#bgWhere').textContent='Mesure '+nb+' · '+(sc.n||'—')+(m===3?' · 3/4':'');
+  $('#bgWhere').textContent='Mesure '+nb; $('#bgWhere2').textContent=(sc.n||'—')+' · '+m+'/4';
+  {const pv=$('#bgPv'); if(pv)pv.innerHTML=bgCellSVG(bar,112,66,cn,22,m,bgMtOf(sc,c.bi)); const tot=g.secs.reduce((a,x)=>a+x.bars.length,0); $('#bgPrev').disabled=nb<=1; $('#bgNext').disabled=nb>=tot;}
   const kd=bgKind(bar,m), opts=m===4?[[1,'1'],[2,'2'],[3,'2+1+1'],['3b','1+1+2'],[4,'4']]:[[1,'1'],[2,'2+1'],[3,'1+1+1']];
   $('#bgSplit').style.gridTemplateColumns=`repeat(${opts.length},minmax(0,1fr))`;
   $('#bgSplit').innerHTML=opts.map(([k,l])=>`<button data-n="${k}" aria-pressed="${String(k)===kd}">${bgMini(k,m)}${l}</button>`).join('');
@@ -10991,7 +11016,7 @@ function bgTgTap(k){const t=BG.tg, now=Date.now(), prev=BG.tgLast, dbl=prev&&pre
   BG.tgLast={k,t:now}; t[k]=dbl?2:(t[k]?0:1); bgKeysDraw(null,BG.chips||[]);}
 function bgTgUse(){let ch=false; ['acc','m'].forEach(k=>{if(BG.tg[k]===1){BG.tg[k]=0; ch=true;}}); return ch;}
 function bgKeysDraw(main,chips){BG.chips=chips; const w0=$('#bgKeysW'); if(w0)w0.remove(); const side=bgSide(); main=document.createElement('div'); main.id='bgKeysW'; main.className=side?'inpad':'';
-  if(side){$('#bgHelpTxt').after(main);} else $('#bgEd .bgformed').before(main); $('#bgEd').classList.toggle('haskeys',!side);
+  if(side){$('#bgKeysSlot').appendChild(main);} else $('#bgEd .bgformed').before(main); $('#bgEd').classList.toggle('haskeys',!side);
   if(bgInMode()==='clavier'&&!BG.paint){const t=document.createElement('div'); t.id='bgKeys'; t.className='kb'; t.innerHTML='<span class="bgkh">⌨ Tape l’accord (em7, f#m, bb…) · Entrée ou Espace = case suivante · ← → ↑ ↓ · ⌫ efface · % même mesure</span>'; main.appendChild(t); return;}
   if(bgInMode()==='roue'&&!BG.paint){main.remove(); $('#bgEd').classList.remove('haskeys'); return;}
   const cn=BG.r.cn, big=bgIn().big, k=document.createElement('div'); k.id='bgKeys';
@@ -11061,6 +11086,14 @@ function bgFillAt(si,bi,k,src){const bar=BG.g.secs[si].bars[bi]; if(src==='%'){b
 function bgHit(x,y){const el=document.elementFromPoint(x,y), c=el&&el.closest('#bgMain .bgc'); if(!c||c.classList.contains('bgghostc'))return null; const si=+c.dataset.si, bi=+c.dataset.bi, bar=BG.g.secs[si].bars[bi], rc=c.getBoundingClientRect();
   return {si,bi,k:bgPartAt(bar[0]==='%'?1:bar.length,(x-rc.left)/rc.width,(y-rc.top)/rc.height,bgMeter(si)),el:c};}
 function bgPaint(v){BG.paint=v||null; if(v)BG.erase=false; if(v)BG.lastPaint=v; bgDraw(); if(v)toast('🖌 '+(v==='%'?'%':bgName(v,BG.r.cn))+' : touche ou glisse sur les mesures',2200);}
+const BG_ACTS=['\u0002bar-insb','\u0002bar-ins','\u0002bar-dup','\u0002bar-clr','\u0002bar-del'];
+function bgBarAct(n,si,bi){const sc=BG.g.secs[si]; if(!CW_ACT[n])return false;
+  if(n==='\u0002bar-del'){bgSet(()=>{bgSplice(sc,bi,1); if(!sc.bars.length)sc.bars.push(['']); BG.sel={si,bi:Math.min(bi,sc.bars.length-1),k:0};}); toast('Mesure supprimée · ↶ pour annuler');}
+  else if(n==='\u0002bar-dup'){bgSet(()=>{const mt=sc.mt&&sc.mt[bi]; bgSplice(sc,bi+1,0,JSON.parse(JSON.stringify(sc.bars[bi]))); if(mt){sc.mt=sc.mt||[]; sc.mt[bi+1]=JSON.parse(JSON.stringify(mt));} BG.sel={si,bi:bi+1,k:0};}); toast('Mesure dupliquée');}
+  else if(n==='\u0002bar-ins'){bgSet(()=>{bgSplice(sc,bi+1,0,['']); BG.sel={si,bi:bi+1,k:0};}); toast('Mesure vide ajoutée après');}
+  else if(n==='\u0002bar-insb'){bgSet(()=>{bgSplice(sc,bi,0,['']); BG.sel={si,bi,k:0};}); toast('Mesure vide ajoutée avant');}
+  else if(n==='\u0002bar-clr'){bgSet(()=>{sc.bars[bi]=['']; BG.sel={si,bi,k:0};}); toast('Mesure vidée');}
+  return true;}
 function bgWheel(si,bi,k,el){if(BGD){clearTimeout(BGD.timer); if(BGD.ghost)BGD.ghost.remove(); BGD=null;} BGR=null; BG.noClick=Date.now()+400;
   $$('#bgMain .dropon,#bgMain .dropl,#bgMain .dropr').forEach(e=>e.classList.remove('dropon','dropl','dropr')); {const o=$('#bgDropG'); if(o)o.remove();}
   const bar=BG.g.secs[si].bars[bi], m=bgMeter(si), sl=bgSlotsOf(bar,m), kk=bar[k]==='='?2:k; let ks=sl.findIndex(ix=>ix.includes(kk)); BG.sel={si,bi,k:Math.max(0,ks)};
@@ -11068,13 +11101,10 @@ function bgWheel(si,bi,k,el){if(BGD){clearTimeout(BGD.timer); if(BGD.ghost)BGD.g
   const rc=el.getBoundingClientRect(), split=bar[0]!=='%'&&bar.length>1, pts=bgPartPoly(split?bar:[''],m,k), ux=pts.reduce((s,q)=>s+q[0],0)/pts.length, uy=pts.reduce((s,q)=>s+q[1],0)/pts.length;
   const cx=rc.left+ux*rc.width, cy=rc.top+uy*rc.height, w=Math.min(split?rc.width*.45:rc.width*.8,120), h=split?rc.height*.45:rc.height*.7;
   const cur=bar[0]==='%'?'':bar[kk]||'', name=cur?bgName(cur,BG.r.cn):'';
-  let chips=[...new Set([...(BG.r.chips||[]),...diatonic(BG.r)])].filter(Boolean).slice(0,8); try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
-  chips=chips.slice(0,6).concat(['\u0002bar-dup','\u0002bar-ins','\u0002bar-del']); // en bout de liste : dupliquer, insérer une mesure après, supprimer toute la case (même si elle a plusieurs accords)
+  try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
+  const chips=BG_ACTS; // sous la roue : les actions de la mesure (plus les accords du morceau)
   cwStart({left:cx-w/2,top:cy-h/2,width:w,height:h},cur?{del:()=>{bgSet(()=>bgFillAt(si,bi,kk,'')); toast(split?'Accord retiré de la case':'Accord supprimé');},name}:null,chips,false,name?cwShow(name):'');
-  CW.pick=n=>{const sc=BG.g.secs[si];
-    if(n==='\u0002bar-del'){bgSet(()=>{bgSplice(sc,bi,1); if(!sc.bars.length)sc.bars.push(['']); BG.sel={si,bi:Math.min(bi,sc.bars.length-1),k:0};}); toast('Mesure supprimée · ↶ pour annuler'); return;}
-    if(n==='\u0002bar-dup'){bgSet(()=>{const mt=sc.mt&&sc.mt[bi]; bgSplice(sc,bi+1,0,JSON.parse(JSON.stringify(sc.bars[bi]))); if(mt){sc.mt=sc.mt||[]; sc.mt[bi+1]=JSON.parse(JSON.stringify(mt));} BG.sel={si,bi:bi+1,k:0};}); toast('Mesure dupliquée'); return;}
-    if(n==='\u0002bar-ins'){bgSet(()=>{bgSplice(sc,bi+1,0,['']); BG.sel={si,bi:bi+1,k:0};}); toast('Mesure vide ajoutée après'); return;}
+  CW.pick=n=>{if(bgBarAct(n,si,bi))return;
     BG.sel={si,bi,k:Math.max(0,ks)}; bgPut(n);}; CW.onTap=null;}
 // « Temps » à droite : appui long = roue sur le temps ; glisser vers le haut / le bas = accord suivant / précédent
 let BGSC=null;
@@ -11084,8 +11114,8 @@ $('#bgSlots').addEventListener('pointerdown',ev=>{const b=ev.target.closest('[da
   BG.gest='s'+Date.now(); BGSC={x:ev.clientX,y:ev.clientY,si,bi,k,ks,list,ix,base:ix,step:0,on:false,id:ev.pointerId,
     t:setTimeout(()=>{if(!BGSC||BGSC.on)return; const rc=b.getBoundingClientRect(), S0=BGSC; BGSC=null; BG.noClick=Date.now()+300; BG.sel={si,bi,k:ks};
       try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}
-      const pr=$('#bgPad').getBoundingClientRect(), pc=pr.width<innerWidth*.8?pr.left+pr.width/2:rc.left+rc.width/2; cwStart({left:pc-50,top:rc.top,width:100,height:rc.height},cur?{del:()=>{bgSet(()=>bgFillAt(si,bi,k,'')); toast('Accord supprimé');},name:d0}:null,[...new Set([...(BG.r.chips||[]),...diatonic(BG.r)])].slice(0,8),false,d0?cwShow(d0):'');
-      CW.pick=n=>{BG.sel={si,bi,k:ks}; bgPut(n);}; CW.onTap=null;},420)};
+      const pr=$('#bgPad').getBoundingClientRect(), pc=pr.width<innerWidth*.8?pr.left+pr.width/2:rc.left+rc.width/2; cwStart({left:pc-50,top:rc.top,width:100,height:rc.height},cur?{del:()=>{bgSet(()=>bgFillAt(si,bi,k,'')); toast('Accord supprimé');},name:d0}:null,BG_ACTS,false,d0?cwShow(d0):'');
+      CW.pick=n=>{if(bgBarAct(n,si,bi))return; BG.sel={si,bi,k:ks}; bgPut(n);}; CW.onTap=null;},420)};
   try{$('#bgEd').setPointerCapture(ev.pointerId);}catch(_){} });
 document.addEventListener('pointermove',ev=>{const c=BGSC; if(!c)return; const dy=c.y-ev.clientY;
   if(!c.on){if(Math.abs(dy)<12){if(Math.abs(ev.clientX-c.x)>14){clearTimeout(c.t); BGSC=null;} return;} c.on=true; clearTimeout(c.t); const g=document.createElement('div'); g.className='bgghost'; document.body.appendChild(g); c.g=g;}
@@ -11322,6 +11352,8 @@ function bgDoSave(quiet){bgClose();}
 $('#bgSave').onclick=()=>bgDoSave();
 $('#bgUndo').onclick=$('#bgUndo2').onclick=()=>bgUR(true); $('#bgRedo').onclick=$('#bgRedo2').onclick=()=>bgUR(false);
 $('#bgHelp').onclick=()=>{$('#bgHelpTxt').hidden=!$('#bgHelpTxt').hidden;};
+function bgStep(d){const g=BG.g; let {si,bi}=BG.sel; bi+=d; while(si>=0&&si<g.secs.length&&(bi<0||bi>=g.secs[si].bars.length)){if(bi<0){si--; if(si<0)return; bi=g.secs[si].bars.length-1;} else {si++; if(si>=g.secs.length)return; bi=0;}} BG.sel={si,bi,k:0}; bgDraw(); const on=$('#bgMain .bgc.on'); if(on)on.scrollIntoView({block:'nearest'});}
+$('#bgPrev').onclick=()=>bgStep(-1); $('#bgNext').onclick=()=>bgStep(1);
 function bgTabSet(t){BG.tab=t||BG.tab||'mes'; $('#bgPad').dataset.tab=BG.tab; $$('#bgTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===BG.tab));}
 $('#bgTabs').onclick=e=>{const b=e.target.closest('[data-t]'); if(b)bgTabSet(b.dataset.t);}; bgTabSet('mes');
 function bgFoldSet(){const open=bgIn().chips!==false; $('#bgChipsBox').classList.toggle('shut',!open);}
