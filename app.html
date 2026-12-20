@@ -2156,6 +2156,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 #vstage .s[data-raw]{cursor:pointer}#vstage .fold.fman{background:rgba(127,127,127,.12);color:inherit}#vstage .fold.fman b{opacity:.85}
 #vstage .fold.fman{font-family:system-ui,-apple-system,sans-serif;font-weight:800;font-size:max(12px,.42em);letter-spacing:.09em;color:#2dd4bf;background:rgba(45,212,191,.13);padding:.25em .7em;border-radius:.5em;line-height:1.3;vertical-align:middle;gap:.8em}
 #vstage .fold.fman .fch{border:0;padding:0;border-radius:0;font:700 1em ui-monospace,'JetBrains Mono',monospace;letter-spacing:0;color:var(--chord,#fb923c);opacity:.9}#viewer.sun #vstage .fold.fman{color:#0f5e57;background:#d7f0ec}
+#vtPrev .er>.eg{align-self:stretch}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2269,7 +2270,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.37.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.37.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9835,7 +9836,8 @@ $('#vtPrev').addEventListener('click',ev=>{
       geom:()=>{const c=$(`#vtPrev .c[data-raw="${raw}"] .ch[data-k="${k}"]`); if(!c)return null; const m=/\S+/g; let i=-1,x; const L=ta2().split('\n')[raw]||''; while((x=m.exec(L))){i++; if(i===k)return {col:x.index};} return null;},
       find:()=>$(`#vtPrev .c[data-raw="${raw}"] .ch[data-k="${k}"]`)}); return;}
   if(ev.target.closest('#leIn'))return;
-  const eg=ev.target.closest('.eg'); if(eg){const r=eg.closest('.er[data-i]'); if(r)gutMenu(eg,+r.dataset.i); return;}
+  let eg=ev.target.closest('.eg'); {const r0=ev.target.closest('.er[data-i]'); if(!eg&&r0){const et=r0.querySelector(':scope>.et'); if(et&&ev.clientX<et.getBoundingClientRect().left)eg=r0.querySelector(':scope>.eg');}} // la marge entière = le menu de la ligne, jamais le clavier
+  if(eg){const r=eg.closest('.er[data-i]'); if(r)gutMenu(eg,+r.dataset.i); return;}
   if(ev.target.closest('.er-add')){leOpen(leLines().length,0); return;}
   const sp=ev.target.closest('[data-raw]'); if(sp&&+sp.dataset.raw>=0){const i=+sp.dataset.raw; let col=colAt(sp,ev.clientX,ev.clientY);
     if(sp.classList.contains('c')){const ref=[...$$('#vtPrev .ly')].find(x=>x.textContent.length>3), cw=ref?ref.getBoundingClientRect().width/ref.textContent.length:11, rc=sp.getBoundingClientRect(); const cx=Math.min(160,Math.round((ev.clientX-rc.left)/cw)); if(cx>sp.textContent.length)col=cx;}
