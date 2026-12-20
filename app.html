@@ -2145,7 +2145,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.6</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.33.7</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9786,7 +9786,7 @@ cpWire($('#vtPrev'),cpEdCtx);
 const cpScCtx=()=>{if(!(V.edit&&V.emode!=='text'||V.lite)||FOLLOW||$('#viewer').hidden)return null; const cur=V.list[V.i]; if(!cur)return null;
   return {get:()=>cur.s.text||'',set:t=>{beginEdit(cur.s); cur.s.text=t; afterEdit(cur.s);},noClick:t=>V.noClick=t,cur};};
 cpWire($('#vstage'),cpScCtx);
-setInterval(()=>{if(CP.pat&&$('#vtextArea').offsetParent===null){cpSet(null); CP.src=null;}},1000);
+setInterval(()=>{if(CP.pat&&$('#vtext').hidden&&!(typeof cpScCtx==='function'&&cpScCtx())){cpSet(null); CP.src=null;}},1000); // seulement quand l'édition est fermée (en aperçu, la zone de texte est cachée mais on colle toujours)
 /* ----- demi-roue d'accords : ① note (rester = ♭/♯) → ② couleur (sus2 · m · maj · sus4) → ③ ajout (6 · 7 · maj7 · 9) ; 🗑 à gauche, ⚙ à droite, accords du morceau dessous ; au bord, la roue tourne ----- */
 const CW={on:false};
 const CW_N=['C','D','E','F','G','A','B'], CW_FR={C:'Do',D:'Ré',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
