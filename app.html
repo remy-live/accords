@@ -2261,6 +2261,7 @@ body.selon{padding-bottom:110px!important}
 #vtPrev{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.kbd #vtext .vtnotes{display:none!important}
 .vthead>#vtMoreBtn{order:8}.vthead>#vtKey{order:4}
+#wpop.vtkind .gmins{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:6px;padding-top:6px;border-top:1px solid #2c2c33}#wpop.vtkind .gmins button{height:38px;padding:0 12px;border-radius:10px;background:#26262c;border:1px solid #34343c;color:#e4e4e7;font:700 13.5px Inter,system-ui}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2376,7 +2377,7 @@ body.kbd #vtext .vtnotes{display:none!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.39.2</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.39.3</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -9834,8 +9835,16 @@ function vtInsertChord(name){
 }
 $('#vtOther').onclick=()=>{const ta=$('#vtextArea'), keep=[ta.selectionStart,ta.selectionEnd];
   chordDialog({mode:'pick',r:compute({q:'',text:ta.value,tabs:[]}),cb:n=>{ta.selectionStart=keep[0]; ta.selectionEnd=keep[1]; vtInsertChord(n);}});};
-$('#vtSec').onclick=async()=>{const ta=$('#vtextArea'), p=ta.selectionStart; const v=await ask('Nouvelle section','Couplet 2, Refrain, Pont…',null,''); if(!v||!v.trim())return;
-  const a=ta.value, st=a.lastIndexOf('\n',p-1)+1, ins='['+v.trim()+']\n'; ta.value=a.slice(0,st)+ins+a.slice(st); ta.selectionStart=ta.selectionEnd=st+ins.length; vtAnalyze();};
+// ligne de départ pour insérer « au-dessus » : on garde une ligne d'accords collée à ses paroles
+function vtAbove(v,i){const k=analyzeText(v).kind; return k[i]==='l'&&k[i-1]==='c'?i-1:i;}
+function vtBelow(v,i){const k=analyzeText(v).kind; return k[i]==='c'&&k[i+1]==='l'?i+2:i+1;}
+function vtHereRow(){if(typeof leOn==='function'&&leOn())return LE.i; if(ED&&ED.lastRow!=null&&document.activeElement!==$('#vtextArea'))return ED.lastRow; return null;}
+async function vtInsSection(at){const v0=await ask('Nouvelle section','Couplet 2, Refrain, Pont…',null,''); if(!v0||!v0.trim())return; if(typeof leOn==='function'&&leOn())leCommit();
+  const L=$('#vtextArea').value.split('\n'); at=Math.max(0,Math.min(L.length,at)); const ins=['['+v0.trim()+']']; if(at>0&&(L[at-1]||'').trim())ins.unshift(''); L.splice(at,0,...ins); vtSetText(L.join('\n')); ED.lastRow=at+ins.length-1; toast('Section « '+v0.trim()+' » ajoutée ici · ↶ pour annuler');}
+$('#vtSec').onclick=async()=>{const r=vtHereRow(); if(r!=null)return vtInsSection(vtAbove($('#vtextArea').value,r));
+  const ta=$('#vtextArea'), p=ta.selectionStart, a=ta.value; return vtInsSection(a.slice(0,p).split('\n').length-1);};
+// insérer une ligne vide et l'ouvrir pour écrire
+function vtInsLine(at){if(typeof leOn==='function'&&leOn())leCommit(); const L=$('#vtextArea').value.split('\n'); at=Math.max(0,Math.min(L.length,at)); L.splice(at,0,''); vtSetText(L.join('\n')); ED.lastRow=at; setTimeout(()=>{try{leOpen(at,0);}catch(_){}},60);}
 // tablatures dans le texte : on les écrit au pavé, et on peut les monter / descendre
 function vtTabAt(){ // lignes de la tablature où se trouve le curseur
   const ta=$('#vtextArea'), v=ta.value, L=v.slice(0,ta.selectionStart).split('\n').length-1, k=analyzeText(v).kind;
@@ -9950,6 +9959,7 @@ $('#vtPrev').addEventListener('click',ev=>{
       geom:()=>{const c=$(`#vtPrev .c[data-raw="${raw}"] .ch[data-k="${k}"]`); if(!c)return null; const m=/\S+/g; let i=-1,x; const L=ta2().split('\n')[raw]||''; while((x=m.exec(L))){i++; if(i===k)return {col:x.index};} return null;},
       find:()=>$(`#vtPrev .c[data-raw="${raw}"] .ch[data-k="${k}"]`)}); return;}
   if(ev.target.closest('#leIn'))return;
+  {const rr=ev.target.closest('.er[data-i]'); if(rr)ED.lastRow=+rr.dataset.i;}
   let eg=ev.target.closest('.eg'); {const r0=ev.target.closest('.er[data-i]'); if(!eg&&r0){const et=r0.querySelector(':scope>.et'); if(et&&ev.clientX<et.getBoundingClientRect().left)eg=r0.querySelector(':scope>.eg');}} // la marge entière = le menu de la ligne, jamais le clavier
   if(eg){const r=eg.closest('.er[data-i]'); if(r)gutMenu(eg,+r.dataset.i); return;}
   if(ev.target.closest('.er-add')){leOpen(leLines().length,0); return;}
@@ -9975,7 +9985,7 @@ function vtSetKind(i,k){
 }
 $('#vtGut').addEventListener('click',ev=>{const d=ev.target.closest('#vtGut>div'); if(d)gutMenu(d);});
 function gutMenu(d,ix){
-  const i=ix!=null?ix:[...$('#vtGut').children].indexOf(d), line=$('#vtextArea').value.split('\n')[i]; if(line==null||(!line.trim()&&!(ECLIP&&ix!=null)))return;
+  const i=ix!=null?ix:[...$('#vtGut').children].indexOf(d), line=$('#vtextArea').value.split('\n')[i]; if(line==null)return; ED.lastRow=i;
   wpClose(); const el=document.createElement('div'); el.id='wpop'; el.className='wpop vtkind'; const canCp=!!cpCopy($('#vtextArea').value,i), canPa=!!CP.pat&&CP.src!==i; const isS=analyzeText($('#vtextArea').value).kind[i]==='s', sCp=isS&&cpSecCopy($('#vtextArea').value,i), sPa=isS&&CP.blk&&CP.blk.si!==i;
   el.innerHTML=(sCp||sPa?`<div class="gmcp">${sCp?`<button data-k="scp" class="pri">📋 Copier les accords du couplet (${sCp.pats.filter(Boolean).length} l.)</button>`:''}${sPa?`<button data-k="spa" class="pri">🖌 Coller « ${esc(CP.blk.lab||'couplet')} »</button>`:''}</div>`:'')+(canCp||canPa?`<div class="gmcp">${canCp?'<button data-k="cp" class="pri">📋 Copier les accords</button>':''}${canPa?`<button data-k="pa" class="pri">🖌 Coller ${esc(CP.pat.toks.map(t=>t.s).join(' '))}</button>`:''}</div>`:'')+(ECLIP&&ix!=null?`<div class="gmcp"><button data-k="lab" class="pri">📥 Coller ${eclipN()} ligne${eclipN()>1?'s':''} au-dessus</button><button data-k="lbe" class="pri">📥 Coller en dessous</button></div>`:'')+`<span class="vtkl">Ligne ${i+1} :</span>`+[['c','Accords'],['l','Paroles'],['s','Section'],['k','Repère'],['a','Auto']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')+'<button class="wpx" data-k="x" aria-label="Fermer">✕</button>';
   document.body.appendChild(el); WP.el=el; const r=d.getBoundingClientRect(); el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.right+6))+'px'; el.style.top=Math.max(8,Math.min(innerHeight-el.offsetHeight-8,r.top-8))+'px';
@@ -9985,7 +9995,13 @@ function gutMenu(d,ix){
     if(b.dataset.k==='lab'||b.dataset.k==='lbe'){const n=eclipN(); eselInsert(b.dataset.k==='lab'?i:i+1,ECLIP.split('\n')); toast(n+' ligne'+(n>1?'s':'')+' collée'+(n>1?'s':'')+' · ↶ pour annuler'); return;}
     if(b.dataset.k==='cp'){const p=cpCopy(v,i); if(p){CP.src=i; cpSet(p); cpGutMark();} return;}
     if(b.dataset.k==='pa'){const n=cpPaste(v,i,CP.pat); if(n!=null&&n!==v){const before=v.split('\n').length; vtSetText(n); if(n.split('\n').length>before&&CP.src>i)CP.src++; setTimeout(cpGutMark,250); toast('Accords collés');} return;}
-    if(b.dataset.k!=='x')vtSetKind(i,b.dataset.k);};
+    if(b.dataset.k==='isec'){vtInsSection(vtAbove(v,i)); return;}
+    if(b.dataset.k==='ilu'){vtInsLine(vtAbove(v,i)); return;}
+    if(b.dataset.k==='ild'){vtInsLine(vtBelow(v,i)); return;}
+    if(b.dataset.k!=='x'&&line.trim())vtSetKind(i,b.dataset.k);};
+  el.insertAdjacentHTML('beforeend','<div class="gmins"><span class="vtkl">Insérer</span><button data-k="isec">＋ Section au-dessus</button><button data-k="ilu">＋ Ligne au-dessus</button><button data-k="ild">＋ Ligne en dessous</button></div>');
+  if(!line.trim())el.querySelectorAll('[data-k="c"],[data-k="l"],[data-k="s"],[data-k="m"],[data-k="a"],.vtkl:not(.gmins .vtkl)').forEach(x=>x.remove());
+  {const r2=d.getBoundingClientRect(); el.style.top=Math.max(8,Math.min(innerHeight-el.offsetHeight-8,r2.top-8))+'px';}
 }
 /* ----- copier les accords : appui long sur une ligne = pinceau ; « ↓ idem » ; « ⤓ mêmes accords » pour un bloc entier ----- */
 const CP={pat:null};
@@ -10524,7 +10540,7 @@ function leShift(cl,p,del,ins){const toks=[],re=/\S+/g; let m; while((m=re.exec(
 function leWrite(L){const ta=$('#vtextArea'); if(!LE.pushed){vtHistPush(LE.orig,true); LE.pushed=true;} ta.value=L.join('\n');
   $('#vtext').dispatchEvent(new Event('input',{bubbles:true}));}
 function leMount(again){const row=$(`#vtPrev .er[data-i="${LE.i}"] .et`); if(!row){if(!again){const e=LE.el, i=LE.i; LE.el=null; LE.i=-1; vtRenderEd(); LE.el=e; LE.i=i; return leMount(true);} LE.el=null; LE.i=-1; return;} row.textContent=''; row.appendChild(LE.el);}
-function leOpen(i,col){
+function leOpen(i,col){if(ED)ED.lastRow=i;
   if(ESEL){ESEL=null; eselShow();} leCommit(true); const L=leLines(); if(i>=L.length){L.push(''); $('#vtextArea').value=L.join('\n'); vtRenderEd();}
   const line=leLines()[i]; if(line==null)return; const K=leKinds();
   LE.mark=line.includes(FORCE_C)?FORCE_C:line.includes(FORCE_L)?FORCE_L:''; const core=line.split(FORCE_C).join('').split(FORCE_L).join('').replace(/\s+$/,'');
