@@ -1,0 +1,14 @@
+const APPFILE=require('path').resolve(__dirname,'../app.html'), APPURL='file://'+APPFILE, SHOTS=require('path').resolve(__dirname,'shots'); require('fs').mkdirSync(SHOTS,{recursive:true});
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch(); const errs=[];
+const ctx=await b.newContext({...devices['Galaxy Tab S4 landscape'],locale:'fr-FR'}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.goto(APPURL); await p.waitForTimeout(1500);
+await p.evaluate(()=>{localStorage.setItem('accords-bgclip',JSON.stringify({bars:[['C'],['G']],from:'test'})); const s=newSongObj('Milord'); s.bgrid={per:4,meter:4,secs:[{n:'Chorus',bars:[['G'],['C'],['G'],['Em'],['A7'],['D7','G']]}],form:[0]}; S.songs.push(s); openBG(entryOf(s),0,2);});
+await p.waitForTimeout(600); await p.evaluate(()=>{$('#bgMore').open=true;});
+const n=()=>p.evaluate(()=>document.querySelectorAll('#bgMain .bgghostc').length);
+console.log('fantômes', await n(), 'clip visible', await p.evaluate(()=>!$('#bgClip').hidden));
+await p.click('#bgGhostT'); await p.waitForTimeout(150); console.log('après clic', await n(), await p.textContent('#bgGhostT'));
+await p.click('#bgChipsT2'); await p.waitForTimeout(150); console.log('replié', await p.evaluate(()=>$('#bgChipsBox').classList.contains('shut')+' '+$('#bgChipsT2').textContent+' chips visibles '+($('#bgChips').offsetHeight>0)));
+await p.screenshot({path:SHOTS+'/pad-v2.png'});
+await p.click('#bgChipsT2'); await p.click('#bgGhostT'); await p.waitForTimeout(150); console.log('rétabli', await n());
+console.log('erreurs:',errs); await b.close();})();

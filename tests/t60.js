@@ -1,0 +1,16 @@
+const APPFILE=require('path').resolve(__dirname,'../app.html'), APPURL='file://'+APPFILE, SHOTS=require('path').resolve(__dirname,'shots'); require('fs').mkdirSync(SHOTS,{recursive:true});
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch(); const errs=[];
+const ctx=await b.newContext({...devices['Galaxy Tab S4 landscape'],locale:'fr-FR'}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.goto(APPURL); await p.waitForTimeout(1500);
+await p.evaluate(()=>{const s=newSongObj('Milord'); s.text='[Chorus]\nG C\nla la\n'; s.bgrid={per:4,meter:4,secs:[{n:'Chorus',bars:[['G'],['C'],['E','F','G'],['Em','A','B','C']]},{n:'Verse',bars:[['Gm']]}],form:[0,1]}; S.songs.push(s); S.recent=[s.id].concat(S.recent||[]); save(); window._s=s;});
+await p.evaluate(()=>{showTab('home'); renderHome();}); await p.waitForTimeout(400);
+console.log('boutons row', await p.evaluate(()=>[...document.querySelectorAll('#hRecent .hrow')[0].querySelectorAll('button')].map(b=>b.getAttribute('aria-label')).join(',')));
+await p.click('#hRecent .hrow .ht'); await p.waitForTimeout(500); console.log('scène ouverte', await p.evaluate(()=>!!document.querySelector('#viewer:not([hidden]), #vstage')&&getComputedStyle($('#viewer')).display));
+await p.evaluate(()=>{closeViewer&&closeViewer(); showTab('home'); renderHome();}); await p.waitForTimeout(300);
+await p.click('#hRecent .hrow [data-hed]'); await p.waitForTimeout(500); console.log('éditeur', await p.evaluate(()=>!$('#editor')||getComputedStyle($('#editor')).display));
+await p.evaluate(()=>{openBG(entryOf(_s),0,2); BG.sel={si:0,bi:2,k:2}; bgDraw();}); await p.waitForTimeout(400);
+console.log('slots surlignés', await p.evaluate(()=>document.querySelectorAll('#bgMain .bgslot').length+' pv '+document.querySelectorAll('#bgPv .bgslot').length));
+console.log('ipen', await p.evaluate(()=>document.querySelectorAll('.ipen').length+' '+$('#bgToTxt').innerHTML.slice(0,60)));
+await p.screenshot({path:SHOTS+'/slot.png'});
+console.log('erreurs:',errs); await b.close();})();

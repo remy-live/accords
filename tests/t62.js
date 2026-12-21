@@ -1,0 +1,15 @@
+const APPFILE=require('path').resolve(__dirname,'../app.html'), APPURL='file://'+APPFILE, SHOTS=require('path').resolve(__dirname,'shots'); require('fs').mkdirSync(SHOTS,{recursive:true});
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch(); const errs=[];
+const ctx=await b.newContext({...devices['Galaxy Tab S4 landscape'],locale:'fr-FR'}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.goto(APPURL); await p.waitForTimeout(1500);
+await p.evaluate(()=>{const s=newSongObj('X'); s.bgrid={per:4,meter:4,secs:[{n:'A',bars:[['G'],['C'],['D']]}],form:[0]}; S.songs.push(s); openBG(entryOf(s),0,1);});
+await p.waitForTimeout(400);
+const bars=()=>p.evaluate(()=>JSON.stringify(BG.g.secs[0].bars));
+await p.click('#bgDupBar'); console.log('dup', await bars());
+await p.click('#bgIns'); console.log('ins', await bars());
+await p.click('#bgDel'); console.log('del', await bars());
+await p.click('#bgMore summary'); await p.waitForTimeout(200); await p.evaluate(()=>{$('#bgPad').scrollTop=9999}); await p.waitForTimeout(150);
+console.log('S.bgMore', await p.evaluate(()=>S.bgMore), 'chips visibles', await p.evaluate(()=>$('#bgChips').offsetHeight>0));
+await p.screenshot({path:SHOTS+'/padD-more.png'});
+console.log('erreurs:',errs); await b.close();})();

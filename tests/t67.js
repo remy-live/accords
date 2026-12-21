@@ -1,0 +1,22 @@
+const APPFILE=require('path').resolve(__dirname,'../app.html'), APPURL='file://'+APPFILE, SHOTS=require('path').resolve(__dirname,'shots'); require('fs').mkdirSync(SHOTS,{recursive:true});
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch(); const errs=[];
+const ctx=await b.newContext({...devices['Galaxy Tab S4 landscape'],locale:'fr-FR'}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.goto(APPURL); await p.waitForTimeout(1500);
+await p.evaluate(()=>{const s=newSongObj('Katy Perry - Firework'); s.text='[Verse 1]\nC         Dm\nDo you ever feel\nAm      F\nLike a plastic bag\n\nC     Dm\nDrifting through\n\n[Chorus]\n   C      Dm\nCause baby you\'re a firework\nAm      F\nCome on show\n\n[Verse 2]\nC\nYou don\'t have to\n\n[Chorus]\n   C      Dm\nCause baby you\'re a firework\nAm      F\nCome on show\n'; S.songs.push(s); save(); window._s=s; openViewer([entryOf(s)],0);});
+await p.waitForTimeout(800);
+const st=()=>p.evaluate(()=>[...document.querySelectorAll('#vstage .s[data-raw], #vstage .fold')].map(x=>x.className.includes('fold')?'['+x.textContent.trim()+']':x.textContent.trim()).join(' | '));
+console.log('avant', await st());
+await p.click('#vstage .s[data-raw]:nth-of-type(1)').catch(async()=>{const s=(await p.$$('#vstage .s[data-raw]'))[0]; await s.click();}); await p.waitForTimeout(400);
+console.log('Verse 1 replié', await st(), JSON.stringify(await p.evaluate(()=>_s.foldSec)));
+let ss=await p.$$('#vstage .s[data-raw]'); await ss[2].click(); await p.waitForTimeout(300);
+console.log('2e Chorus replié', await st(), JSON.stringify(await p.evaluate(()=>_s.foldSec)));
+await p.screenshot({path:SHOTS+'/fold.png'});
+await (await p.$('#vstage .fold[data-man]')).click(); await p.waitForTimeout(300);
+console.log('déplié', await st(), JSON.stringify(await p.evaluate(()=>_s.foldSec)));
+// retouche : appui long → menu sobre
+await p.click('#vlite'); await p.waitForTimeout(300);
+ss=await p.$$('#vstage .s[data-raw]'); const bb=await ss[0].boundingBox(); await p.mouse.move(bb.x+10,bb.y+bb.height/2); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); await p.waitForTimeout(200);
+console.log('menu', await p.evaluate(()=>$('#wpop')&&$('#wpop').innerText.replace(/\n/g,' / ')), 'replié par erreur ?', JSON.stringify(await p.evaluate(()=>_s.foldSec)));
+await p.screenshot({path:SHOTS+'/secmenu.png'});
+console.log('erreurs:',errs); await b.close();})();

@@ -1,0 +1,14 @@
+const APPFILE=require('path').resolve(__dirname,'../app.html'), APPURL='file://'+APPFILE, SHOTS=require('path').resolve(__dirname,'shots'); require('fs').mkdirSync(SHOTS,{recursive:true});
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch(); const errs=[];
+const ctx=await b.newContext({...devices['iPhone 13'],locale:'fr-FR'}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.goto(APPURL); await p.waitForTimeout(1500);
+await p.evaluate(()=>{const s=newSongObj('MCR'); s.bgrid={per:4,meter:4,secs:[{n:'Intro',bars:[['F'],['D#']]},{n:'Verse',bars:[['G#'],['D#']]},{n:'Chorus',bars:[['C#']]}],form:[0,1,2,1]}; s.bgMode='lock'; S.songs.push(s); save(); openBG(entryOf(s),0,0);});
+await p.waitForTimeout(800);
+const s=(await p.$$('#bgMain .bgsec'))[1]; const bb=await s.boundingBox(); await p.mouse.move(bb.x+20,bb.y+bb.height/2); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); await p.waitForTimeout(300);
+console.log('menu', await p.evaluate(()=>$('#bgSecPop')&&$('#bgSecPop').innerText.replace(/\n/g,' / ')), 'renommage ouvert ?', await p.evaluate(()=>!!$('.bgnamein')));
+await p.screenshot({path:SHOTS+'/ph-secmenu.png'});
+await p.click('#bgSecPop [data-k="dup"]'); await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>JSON.stringify({secs:BG.g.secs.map(x=>x.n),form:BG.g.form})));
+console.log('header tient ?', await p.evaluate(()=>{const h=$('#bgEd .bghead'); return h.scrollWidth<=h.clientWidth+1;}));
+console.log('erreurs:',errs); await b.close();})();

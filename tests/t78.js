@@ -1,0 +1,10 @@
+const APPFILE=require('path').resolve(__dirname,'../app.html'), APPURL='file://'+APPFILE, SHOTS=require('path').resolve(__dirname,'shots'); require('fs').mkdirSync(SHOTS,{recursive:true});
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch(); const errs=[];
+const ctx=await b.newContext({...devices['Galaxy Tab S4 landscape'],locale:'fr-FR'}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.goto(APPURL); await p.waitForTimeout(1500);
+await p.evaluate(()=>{['C\nla','G\nlo','Am\nli'].forEach((tx,i)=>{const s=newSongObj('S'+i); s.text=tx; S.songs.push(s);}); S.libView='compact'; save(); showTab('lib'); renderAll(); selMode=true; S.songs.slice(-3).forEach(s=>SEL.add(s.id)); renderAll();});
+await p.waitForTimeout(300);
+await p.click('#selTr'); await p.waitForTimeout(200); await p.click('#selTrPop [data-t="1"]'); await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>S.songs.slice(-3).map(s=>{const r=compute(s); return keyName(r.target,r.key.minor);}).join(',')));
+console.log('erreurs:',errs); await b.close();})();

@@ -1,0 +1,16 @@
+const APPFILE=require('path').resolve(__dirname,'../app.html'), APPURL='file://'+APPFILE, SHOTS=require('path').resolve(__dirname,'shots'); require('fs').mkdirSync(SHOTS,{recursive:true});
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch(); const errs=[];
+const ctx=await b.newContext({...devices['Galaxy Tab S4 landscape'],locale:'fr-FR'}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.goto(APPURL); await p.waitForTimeout(1500);
+await p.evaluate(()=>{const s=newSongObj('MCR'); s.bgrid={per:4,meter:4,secs:[{n:'Intro',bars:[['F'],['D#']]},{n:'Verse',bars:[['G#'],['D#'],['C#'],['B']]},{n:'Chorus',bars:[[''],['']]}],form:[0,1,2]}; s.bgMode='lock'; S.songs.push(s); save(); openBG(entryOf(s),0,0);});
+await p.waitForTimeout(700);
+const lp=async i=>{const s=(await p.$$('#bgMain .bgsec'))[i]; const bb=await s.boundingBox(); await p.mouse.move(bb.x+20,bb.y+bb.height/2); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); await p.waitForTimeout(300);};
+await lp(1); await p.click('#bgSecPop [data-k="cpy"]'); await p.waitForTimeout(200);
+await lp(2); console.log('menu', await p.evaluate(()=>$('#bgSecPop').innerText.replace(/\n/g,' / ')));
+await p.click('#bgSecPop [data-k="pst"]'); await p.waitForTimeout(200); console.log('chorus', await p.evaluate(()=>JSON.stringify(BG.g.secs[2].bars)));
+await lp(1); await p.click('#bgSecPop [data-k="fold"]'); await p.waitForTimeout(300);
+console.log('replié', await p.evaluate(()=>document.querySelector('#bgMain .bgfsum')&&document.querySelector('#bgMain .bgfsum').innerText));
+await p.screenshot({path:SHOTS+'/gridfold.png'});
+await p.click('#bgMain .bgfsum'); await p.waitForTimeout(200); console.log('déplié', await p.evaluate(()=>!document.querySelector('#bgMain .bgfsum')));
+console.log('erreurs:',errs); await b.close();})();
