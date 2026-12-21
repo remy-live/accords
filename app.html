@@ -2191,6 +2191,25 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 @media (max-width:600px){#bgEd .bghead #bgRegen{display:none!important}#bgEd .bghead .bgsw button{padding:0 8px!important;font-size:13px!important}}
 @media (max-width:600px){#bgEd .bghead{gap:4px!important}#bgEd .bghead .bgsw button{padding:0 7px!important;font-size:12.5px!important}#bgEd .bghead .bgsw{padding:2px!important;gap:2px!important}#bgEd .bghead #bgModeBtn{padding:0 8px!important}}
 @media (max-width:600px){#bgEd .bghead #bgBack{min-width:34px!important;width:34px!important;padding:0!important}#bgEd .bghead #bgBassBtn,#bgEd .bghead #bgInBtn{min-width:38px!important;padding:0 8px!important}}
+
+/* aperçu d'un morceau dans la bibliothèque : plus calme */
+#songs .lcprev,#songs .lt2 tr.lprev td{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.25)!important;padding:14px!important}
+#songs .lpw{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr)!important;gap:18px!important;align-items:stretch}
+#songs .lpv{border:0!important;background:color-mix(in srgb,var(--ink) 4%,var(--bg))!important;border-radius:12px!important;padding:12px 16px!important;max-height:230px!important}#songs .lpv pre{font-size:14px;line-height:1.38;max-height:206px;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+#songs .lpr{display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0}
+#songs .lph{display:flex;flex-direction:column;gap:2px;min-width:0}#songs .lph b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#songs .lph small{color:var(--mute);font-size:13.5px}
+#songs .lpnav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}#songs .lpnav button{width:34px;height:34px;border-radius:10px;padding:0}#songs .lpnav small{margin-left:auto;font-size:11.5px}
+#songs .lpq{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#songs .lpb2{display:flex;gap:6px;margin-top:auto;align-items:stretch}
+#songs .lpb2 .pri{flex:1;min-width:110px;height:48px;border-radius:13px;font-size:16px;font-weight:800}
+#songs .lpb2 .lpi{flex:none;width:52px;height:48px;padding:0;border-radius:13px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+#songs .lpb2 .lpi span{font-size:9.5px;font-weight:700;color:var(--mute);white-space:nowrap}#songs .lpb2 .lpi b{font-size:17px;line-height:1}
+#songs .lpb2 .lpi[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+@media (max-width:760px){#songs .lpw{grid-template-columns:1fr!important}#songs .lpv{max-height:160px!important}#songs .lpb2 .lpi{width:46px}}
+#libCols[hidden]{display:none!important}#libCols{white-space:nowrap}
+body.selon #songs .lci,body.selon #songs .lcard{-webkit-user-select:none;user-select:none}
+#songs .lci,#songs .lcard,#songs tr.lrow,#songs .lsi{-webkit-touch-callout:none}
+body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-transform:none!important;letter-spacing:0!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2224,7 +2243,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
   <section id="lib">
     <div class="noprint">
       <div class="libhead"><h2>Bibliothèque</h2><span class="lab" id="libCount"></span><span class="grow"></span>
-        <span class="seg2" id="libSw"><button data-v="tableau">☰ Tableau</button><button data-v="cartes">▦ Cartes</button><button data-v="compact">≡ Compact</button></span>
+        <span class="seg2" id="libSw"><button data-v="tableau">☰ Tableau</button><button data-v="cartes">▦ Cartes</button><button data-v="compact">≡ Compact</button></span><button id="libCols" type="button" class="selbtn" title="Nombre de colonnes (toucher pour changer)">▥ <span>Auto</span></button>
         <button id="infoBtn" class="selbtn hgone" title="Ajouter vite l’artiste, la durée, le tempo (avec recherche)">🎤 Compléter</button><button id="triBtn" class="selbtn" title="Ranger vite beaucoup de morceaux">⚡ Tri rapide</button><button id="selMode" class="selbtn">✓ Sélectionner</button><button class="pri" id="scene">▶ Scène</button></div>
       <div id="libChips" class="chips"></div>
       <textarea id="liste" rows="2" placeholder="Une chanson par ligne : Artiste - Titre"></textarea>
@@ -2244,7 +2263,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       </div>
       <div id="selBar" hidden>
         <b><span id="selCount">0</span> sélectionné(s)</b>
-        <button class="pri" id="selList">+ Playlist</button><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selAll">Tout</button><button id="selTv" hidden>📺</button><button id="selShare" hidden>Partager</button><button id="selInfo">🎤 Infos</button><button id="selDel">🗑 Supprimer</button>
+        <button class="pri" id="selPlay">▶ Scène</button><button id="selList">+ Playlist</button><button id="selWork">🎸 À répéter</button><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selAll">Tout</button><button id="selTv" hidden>📺</button><button id="selShare" hidden>Partager</button><button id="selInfo">🎤 Infos</button><button id="selDel">🗑 Supprimer</button>
         <button id="selDone" aria-label="Terminer la sélection">✕</button>
       </div>
       <datalist id="dlFolders"></datalist><datalist id="dlTypes"></datalist><datalist id="dlLists"></datalist>
@@ -2304,7 +2323,7 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.37.3</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.38.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -5343,6 +5362,7 @@ function update(song){
 const TYPES=[WORK,LEARN,'reprise','compo','instrumental','medley','ballade','rock','chanson française','exercice'];
 const allTags=()=>[...new Set(S.songs.flatMap(tagsOf))].sort(coll.compare);
 let selMode=false, shownIds=[]; const SEL=new Set();
+function libLongSel(id){const was=selMode; selMode=true; if(SEL.has(id)&&was)SEL.delete(id); else SEL.add(id); setTimeout(()=>{try{bacBarClose();}catch(_){}},0); renderAll(); if(!was)toast('Sélection : touche d’autres morceaux, puis choisis l’action en bas',2600);}
 function refreshFilters(){
   const folders=[...new Set(S.songs.map(s=>s.folder).filter(Boolean))].sort(coll.compare);
   const used=allTags();
@@ -5484,7 +5504,7 @@ function libItemClick(e,box){
 const libKey=(s,r)=>r.key?esc(keyName(r.target,r.key.minor)):'';
 function libPreviewHTML(s,max){const r=s._r||compute(s); let lines=[], k=0; for(const L of r.grid){if(L.t==='b'&&!lines.length)continue; if(L.t==='x')continue; lines.push(L); if(L.t!=='b'&&++k>=max)break;}
   return lines.length?lines.map(lineHTML).join('\n'):'<span class="lab">Morceau encore vide : ✎ pour l’écrire.</span>';}
-function renderLibCards(box,list){const g=document.createElement('div'); g.className='lcards'+(selMode||SEL.size?' sel':'');
+function renderLibCards(box,list){const g=document.createElement('div'); g.className='lcards'+(selMode||SEL.size?' sel':''); libColsApply(g);
   g.innerHTML=list.map(s=>{const r=s._r||compute(s), sp=split(s.q), mk=muPref(s), op=LIBOPEN===s.id;
     return `<div class="lcard${SEL.has(s.id)?' picked':''}${op?' open':''}" data-id="${s.id}">
       <div class="lch"><div class="lct"><b>${esc(sp.titre)}</b><small>${artPill(sp.artiste)}</small></div>${r.key?`<button class="lcell lk" data-pk="${s.id}" title="Changer la tonalité">${libKey(s,r)}</button>`:''}</div>
@@ -5493,7 +5513,8 @@ function renderLibCards(box,list){const g=document.createElement('div'); g.class
       ${mk?`<button class="spmu" data-sp="${s.id}" style="color:${MU[mk].c}" title="Écouter sur ${MU[mk].n}">♫</button>`:''}<button class="lic lplay" data-scene="${s.id}" aria-label="Jouer en scène">▶</button><button class="lic" data-ed="${s.id}" aria-label="Éditer">✎</button></div></div>`;}).join('');
   g.onclick=e=>{if(libItemClick(e,g))return; const c=e.target.closest('.lcard'); if(!c)return; LIBPICK=c.dataset.id; LIBOPEN=LIBOPEN===c.dataset.id?null:c.dataset.id; renderAll();};
   box.appendChild(g);}
-function renderLibCompact(box,list){const g=document.createElement('div'); g.className='lcomp'+(selMode||SEL.size?' sel':'');
+function libColsApply(g){const n=+S.libCols||0; if(n)g.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;}
+function renderLibCompact(box,list){const g=document.createElement('div'); g.className='lcomp'+(selMode||SEL.size?' sel':''); libColsApply(g);
   g.innerHTML=list.map(s=>{const r=s._r||compute(s), sp=split(s.q);
     const op=LIBOPEN===s.id;
     return `<div class="lci${SEL.has(s.id)?' picked':''}${op?' open':''}" data-id="${s.id}"><span class="lcn"><b>${esc(sp.titre)}</b>${sp.artiste?` <small>${esc(sp.artiste)}</small>`:''}</span><span class="lck">${libKey(s,r)}</span><button class="lic" data-ed="${s.id}" aria-label="Éditer" title="Éditer">✎</button><button class="lic lplay" data-scene="${s.id}" aria-label="Jouer en scène" title="Scène">▶</button></div>${op?`<div class="lcprev">${libPrevInner(s)}</div>`:''}`;}).join('');
@@ -5524,10 +5545,10 @@ function libPrevInner(s){const r=s._r||compute(s), sp=split(s.q);
   const body=lines.length?lines.map(lineHTML).join('\n'):'<span class="lab">Morceau encore vide : ✎ pour l\'écrire.</span>';
   const tmp=+s.tempo?`♩ ${+s.tempo}`:'', mk=muPref(s);
   const ix=shownIds.indexOf(s.id), nn=shownIds.length;
-  return `<div class="lpw"><div class="lpv"><pre>${body}</pre></div><div class="lpr">${nn>1&&ix>=0?`<div class="lpnav"><button data-nav="-1" aria-label="Morceau précédent"${ix?'':' disabled'}>‹</button><span>${ix+1} / ${nn}</span><button data-nav="1" aria-label="Morceau suivant"${ix<nn-1?'':' disabled'}>›</button><small>← → ou balayer</small></div>`:''}
+  return `<div class="lpw"><div class="lpv"><pre>${body}</pre></div><div class="lpr"><div class="lph"><b>${esc(sp.titre)}</b>${sp.artiste?`<small>${esc(sp.artiste)}</small>`:''}</div>${nn>1&&ix>=0?`<div class="lpnav"><button data-nav="-1" aria-label="Morceau précédent"${ix?'':' disabled'}>‹</button><span>${ix+1} / ${nn}</span><button data-nav="1" aria-label="Morceau suivant"${ix<nn-1?'':' disabled'}>›</button><small>← → ou balayer</small></div>`:''}
     <div class="lpq">${r.key?`<button class="lcell lk" data-pk="${s.id}" title="Tonalité">${esc(keyName(r.target,r.key.minor))} ▾</button>`:''}<button class="lcell lc${+s.capoInfo?'':' none'}" data-pc="${s.id}">Capo ${+s.capoInfo||0} ▾</button>${tagsOf(s).map(t=>`<span class="tpill${t===WORK?' work':''}" data-pt="${s.id}">${esc(t)}</span>`).join('')}<button class="lcell lt" data-pt="${s.id}" aria-label="Étiquettes">＋</button>${mk?`<button class="spmu" data-sp="${s.id}" style="color:${MU[mk].c}" title="Écouter sur ${MU[mk].n}">♫ ${MU[mk].n}</button>`:''}${artBtns(sp.artiste)}</div>
     <div class="lpm">${tmp?`<span>${tmp}</span>`:''}${s.note?`<span>📝 ${esc(String(s.note).slice(0,60))}</span>`:''}</div>
-    <div class="lpb"><button class="pri" data-scene="${s.id}">▶ Scène</button><button data-ed="${s.id}">✎ Éditer</button><button data-work="${s.id}" aria-pressed="${tagsOf(s).includes(WORK)}">${tagsOf(s).includes(WORK)?'✓ À répéter':'🎸 À répéter'}</button><button data-shr="${s.id}">⇪ Partager</button>${s.audio?`<button data-aud="${s.id}">🎵 Son</button>`:''}<button data-eye="${s.id}" title="Tout : structure, liens, mémos, playlists…">👁 Détails</button></div></div></div>`;}
+    <div class="lpb2"><button class="pri" data-scene="${s.id}">▶ Scène</button><button class="lpi" data-ed="${s.id}" title="Éditer" aria-label="Éditer"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span>Éditer</span></button><button class="lpi" data-work="${s.id}" aria-pressed="${tagsOf(s).includes(WORK)}" title="À répéter" aria-label="À répéter"><b>🎸</b><span>À répéter</span></button><button class="lpi" data-shr="${s.id}" title="Partager" aria-label="Partager"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span></button>${s.audio?`<button class="lpi" data-aud="${s.id}" title="Son" aria-label="Son"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Son</span></button>`:''}<button class="lpi" data-eye="${s.id}" title="Détails : structure, liens, mémos, playlists…" aria-label="Détails"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Détails</span></button></div></div></div>`;}
 function libPrevRow(s,n){const tr=document.createElement('tr'); tr.className='lprev'; tr.dataset.id=s.id; tr.innerHTML=`<td colspan="${n}">${libPrevInner(s)}</td>`; return tr;}
 // bulles : ton, capo, étiquettes, réglés sur place
 function lpClose(){const p=$('#lpop'); if(p)p.remove();}
@@ -5579,7 +5600,8 @@ function renderLibNav(box,list){
   h.querySelector('.np').onclick=()=>openViewer(songs.filter(s=>hasBody(s)).map(s=>entryOf(s)),-1);
   box.appendChild(h); songs.forEach(s=>{box.appendChild(buildCard(s)); update(s);});
 }
-function selBarUI(){$('#selBar').hidden=!(selMode||SEL.size); document.body.classList.toggle('selon',!$('#selBar').hidden); $('#selMode').textContent=selMode?'✓ Sélection en cours':'✓ Sélectionner'; $('#selCount').textContent=SEL.size; $('#selMode').setAttribute('aria-pressed',selMode);}
+function libColsUI(){const b=$('#libCols'); if(!b)return; b.hidden=!['compact','cartes'].includes(S.libView); b.querySelector('span').textContent=S.libCols?S.libCols+' col.':'Auto';}
+function selBarUI(){try{libColsUI();}catch(_){}$('#selBar').hidden=!(selMode||SEL.size); document.body.classList.toggle('selon',!$('#selBar').hidden); $('#selMode').textContent=selMode?'✓ Sélection en cours':'✓ Sélectionner'; $('#selCount').textContent=SEL.size; $('#selMode').setAttribute('aria-pressed',selMode);}
 let askRes=null;
 function ask(title,ph,dl,val){return new Promise(ok=>{askRes=ok; $('#askTitle').textContent=title; const i=$('#askIn'); i.placeholder=ph||''; i.value=val||''; if(dl)i.setAttribute('list',dl); else i.removeAttribute('list'); modal('#askBox',true);});}
 function askDone(v){const r=askRes; askRes=null; modal('#askBox',false); r&&r(v);}
@@ -6721,12 +6743,12 @@ function songMenu(s,x,y){
 }
 /* ---------- en-tête de la bibliothèque : une seule barre (B) ; sur téléphone, bouton Filtres + panneau (D) ---------- */
 function libHeadB(tl,fl,tbB,smB){const hd=$('#lib .libhead'); if(!hd.dataset.b){hd.dataset.b=1; hd.classList.add('lhb');
-    const h2=hd.querySelector('h2'), cnt=$('#libCount'), sw=$('#libSw'), sc=$('#scene'), gr=hd.querySelector('.grow');
+    const h2=hd.querySelector('h2'), cnt=$('#libCount'), sw=$('#libSw'), lc=$('#libCols'), sc=$('#scene'), gr=hd.querySelector('.grow');
     const sep=document.createElement('span'); sep.className='lhsep';
     const more=document.createElement('button'); more.id='libMore'; more.className='lhico'; more.title='Plus d’actions'; more.textContent='⋯';
     const filt=document.createElement('button'); filt.id='libFilt'; filt.className='lhfilt'; filt.type='button';
     const box=document.createElement('span'); box.id='libChipsBox'; box.append($('#libChips'));
-    hd.innerHTML=''; hd.append(h2,cnt,sw,sep,box,tl,fl,filt,more,sc); if(gr)gr.remove();
+    hd.innerHTML=''; hd.append(h2,cnt,sw,...(lc?[lc]:[]),sep,box,tl,fl,filt,more,sc); if(gr)gr.remove();
     const act=document.createElement('div'); act.id='libAct'; hd.after(act); const hid=document.createElement('span'); hid.id='libHid'; hid.hidden=true; act.after(hid);
     more.onclick=e=>{e.stopPropagation(); libMoreMenu(more);}; filt.onclick=()=>libFilters();
     $$('#libSw [data-v]').forEach(b=>{b.title=b.textContent.trim().replace(/^\S+\s/,''); b.innerHTML=({tableau:'☰',cartes:'▦',compact:'≡'}[b.dataset.v]||'')+'<span class="swl"> '+esc(b.title)+'</span>';});}
@@ -6751,7 +6773,7 @@ function libFilters(){let el=$('#lfSheet'); if(!el){el=document.createElement('d
     el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-close]')){el.hidden=true; return;}
       const b=e.target.closest('[data-g]'); if(!b)return; const g=b.dataset.g, v=b.dataset.v;
       if(g==='tag'){if(v==='')S.fType='',S.fKind=''; else if(v[0]==='~')S.fKind=S.fKind===v?'':v; else S.fType=S.fType===v?'':v;}
-      if(g==='dos'){S.fFolder=v; $('#fFolder').value=v;} if(g==='tri'){S.sort=v; $('#tri').value=v;} if(g==='vue'){S.libView=v; S.libNavAt=null;}
+      if(g==='dos'){S.fFolder=v; $('#fFolder').value=v;} if(g==='tri'){S.sort=v; $('#tri').value=v;} if(g==='vue'){S.libView=v; S.libNavAt=null;} if(g==='col'){S.libCols=+v||0;}
       save(); renderAll(); libFilters();});}
   const tags=allTags(), cur=S.fType||'', k=S.fKind||'', c=(g,v,t,on,n)=>`<button type="button" data-g="${g}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(t)}${n!=null?` <small>${n}</small>`:''}</button>`;
   const nt=t=>S.songs.filter(x=>tagsOf(x).includes(t)).length, nb=S.songs.filter(x=>validGrid(x.bgrid)).length, ns=S.songs.filter(x=>x.kind==='sheet').length, nm=S.songs.filter(x=>muPref(x)).length;
@@ -6759,7 +6781,7 @@ function libFilters(){let el=$('#lfSheet'); if(!el){el=document.createElement('d
    <h5>Étiquettes</h5><div class="lfc">${c('tag','','Tous',!cur&&!k,S.songs.length)}${tags.map(t=>c('tag',t,t,cur===t,nt(t))).join('')}${nb?c('tag','~bg','▦ Grille',k==='~bg',nb):''}${ns?c('tag','~sheet','Partitions',k==='~sheet',ns):''}${nm?c('tag','~sp','Écoute liée',k==='~sp',nm):''}</div>
    <h5>Dossier</h5><div class="lfc">${[...$('#fFolder').options].map(o=>c('dos',o.value,o.text,(S.fFolder||'')===o.value)).join('')}</div>
    <h5>Trier par</h5><div class="lfc">${[...$('#tri').options].map(o=>c('tri',o.value,o.text,$('#tri').value===o.value)).join('')}</div>
-   <h5>Affichage</h5><div class="lfc">${c('vue','tableau','☰ Tableau',S.libView==='tableau')}${c('vue','cartes','▦ Cartes',S.libView==='cartes')}${c('vue','compact','≡ Compact',S.libView==='compact')}</div></div>`;
+   <h5>Affichage</h5><div class="lfc">${c('vue','tableau','☰ Tableau',S.libView==='tableau')}${c('vue','cartes','▦ Cartes',S.libView==='cartes')}${c('vue','compact','≡ Compact',S.libView==='compact')}</div>${['compact','cartes'].includes(S.libView)?`<h5>Colonnes</h5><div class="lfc">${[0,1,2,3,4].map(n=>c('col',String(n),n?String(n):'Auto',(+S.libCols||0)===n)).join('')}</div>`:''}</div>`;
   el.hidden=false;}
 /* ---------- listes déroulantes en pastilles (le <select> reste caché et garde la logique) ---------- */
 function ddMake(sel,ico,lab){if(!sel)return; let b=sel.nextElementSibling; if(!b||!b.classList.contains('dd')){b=document.createElement('button'); b.type='button'; b.className='dd'; sel.after(b); b.onclick=e=>{e.preventDefault(); e.stopPropagation(); ddOpen(sel,b);};}
@@ -6772,6 +6794,7 @@ function ddOpen(sel,b){let m=$('#ddPop'); if(m&&m.dataset.for===sel.id){m.remove
   m.onclick=e=>{const it=e.target.closest('[data-i]'); if(!it)return; sel.selectedIndex=+it.dataset.i; m.remove(); sel.dispatchEvent(new Event('change',{bubbles:true})); const dl=b.querySelector('.ddl'); if(dl)ddMake(sel,b.querySelector('.ddi').textContent,dl.textContent);};
   setTimeout(()=>{const off=e=>{if(!m.contains(e.target)&&e.target!==b){m.remove(); removeEventListener('pointerdown',off,true);}}; addEventListener('pointerdown',off,true);},0);}
 /* ---------- bibliothèque : bascule liste / tableau, pastilles, sélection ---------- */
+$('#libCols').onclick=()=>{S.libCols=((+S.libCols||0)+1)%5; save(); renderAll(); toast('Colonnes : '+(S.libCols||'automatique'));};
 $('#libSw').onclick=e=>{const b=e.target.closest('[data-v]'); if(!b)return; S.libView=b.dataset.v; S.libNavAt=null; save(); renderAll();};
 $('#libChips').onclick=e=>{const b=e.target.closest('[data-f]'); if(!b)return; const f=b.dataset.f;
   if(f==='')S.fType='',S.fKind=''; else if(f==='~bg'||f==='~sheet'||f==='~sp')S.fKind=S.fKind===f?'':f; else S.fType=S.fType===f?'':f; save(); renderAll();};
@@ -6793,7 +6816,7 @@ function tableSelectClick(e,id){
   LASTSEL=id; return false;
 }
 longPress($('#songs'),'tr.lrow,.card,.lsi,.lcard,.lci',(el,x,y)=>{const id=el.dataset.id||(el.closest('[data-id]')||{}).dataset?.id; const s=songById(id); if(!s)return;
-  const ids=SEL.size&&SEL.has(s.id)?[...SEL]:[s.id]; bacArm(x,y,{songs:ids,lists:[]},()=>songMenu(s,x,y),ids.length>1?'🎵 '+ids.length+' morceaux':'🎵 '+(split(s.q).titre||s.q));});
+  const ids=SEL.size&&SEL.has(s.id)?[...SEL]:[s.id]; bacArm(x,y,{songs:ids,lists:[]},()=>{if(matchMedia('(pointer:fine)').matches&&!BAC.down)return songMenu(s,x,y); libLongSel(s.id);},ids.length>1?'🎵 '+ids.length+' morceaux':'🎵 '+(split(s.q).titre||s.q));});
 window._selBac=()=>{if(!SEL.size)return toast('Coche d\'abord des morceaux'); bacBarOpen({songs:[...SEL],lists:[]},'tap');};
 $('#selShare2').onclick=()=>{if(!SEL.size)return toast('Coche d\'abord des morceaux'); openShareSel({songs:[...SEL]});};
 
@@ -12396,6 +12419,8 @@ $('#selList').onclick=async()=>{
 $('#selTv').onclick=async()=>{const es=selSongs().filter(x=>(x.text||'').trim()).map(x=>entryOf(x)); if(!es.length)return toast('Coche d\'abord des morceaux');
   if(!Kara.linked()){Kara.afterLink=()=>Kara.sendList(es); toast('Scanne le QR affiché par le karaoké'); startScan(); return;} Kara.sendList(es);};
 $('#selShare').onclick=()=>{openShareSel({songs:selSongs().map(s=>s.id)});};
+$('#selPlay').onclick=()=>{const L=shownIds.filter(id=>SEL.has(id)).map(songById).filter(s=>s&&hasBody(s)); if(!L.length){toast('Ces morceaux sont encore vides'); return;} openViewer(L.map(entryOf),0);};
+$('#selWork').onclick=()=>{const L=S.songs.filter(s=>SEL.has(s.id)); if(!L.length)return; const on=!L.every(s=>tagsOf(s).includes(WORK)); L.forEach(s=>{setTag(s,WORK,on); touch(s);}); save(); renderAll(); toast(on?'🎸 '+L.length+' ajouté(s) à « à répéter »':'Retiré(s) de « à répéter »');};
 $('#selDel').onclick=()=>{
   if(!SEL.size)return; return deleteSongs([...SEL]);
   selSongs().forEach(s=>{S.del.songs[s.id]=Date.now(); Media.del(s.id); S.lists.forEach(l=>l.items=l.items.filter(it=>it.sid!==s.id));});
