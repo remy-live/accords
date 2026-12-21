@@ -2233,6 +2233,34 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
 #bgMain .bgfsum{margin:0 0 8px;padding:10px 14px;border:1px dashed #33405a;border-radius:10px;color:#a1a1aa;font:600 13px Inter,system-ui;cursor:pointer}#bgMain .bgfsum b{font:800 15px ui-monospace,'JetBrains Mono',monospace;color:#ececf0;margin:0 4px}#bgMain .bgfsum i{font-style:normal;font-size:11.5px;color:#6b7280;margin-left:6px}
 #selTrPop{position:fixed;z-index:90}#selTrPop .sttr{display:flex;gap:6px;padding:4px}#selTrPop .sttr button{flex:1;height:46px;border-radius:12px;background:#26262c;border:1px solid #34343c;color:#ececf0;font:800 16px Inter,system-ui}
 #wpop.vtkind .gmcp button{box-shadow:none!important}
+
+/* barre de sélection : une seule ligne, l'essentiel visible, le reste dans « Plus » */
+#selBar{flex-wrap:nowrap!important;gap:6px!important;padding:8px!important;border-radius:16px!important;width:min(980px,calc(100vw - 16px));box-sizing:border-box;justify-content:flex-start!important;background:#1c1c21!important;border:1px solid #3a3a42!important}
+#selBar .sbx{flex:none;width:40px;height:40px;padding:0!important;border-radius:11px!important;background:transparent!important;color:#a1a1aa!important;font-size:17px}
+#selBar .sbn{flex:none;display:flex;align-items:baseline;gap:4px;margin:0 2px!important;font-size:16px}#selBar .sbn small{font-weight:600;color:#a1a1aa;font-size:13px}
+#selBar .sbg{flex:none;background:transparent!important;border:1px solid #3a3a42!important;color:#e4e4e7!important}
+#selBar .sbsep{flex:none;width:1px;height:26px;background:#34343c;margin:0 2px}
+#selBar .sbacts{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#selBar .sbacts::-webkit-scrollbar{display:none}
+#selBar button{flex:none;height:40px;white-space:nowrap;padding:0 12px!important;font-size:14px!important;border-radius:11px!important}
+#selBar #selMoreBtn[aria-expanded=true]{background:#3a3633!important}
+#selMore{position:absolute;right:8px;bottom:calc(100% + 8px);display:flex;flex-direction:column;gap:2px;padding:6px;min-width:200px;background:#1c1c21;border:1px solid #3a3a42;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#selMore[hidden]{display:none}#selMore button{width:100%;justify-content:flex-start;text-align:left;background:transparent!important;font-weight:700}#selMore button:active{background:#2a2a31!important}#selMore button[hidden]{display:none}#selMore .sbdel{color:#f87171!important}
+body.selon{padding-bottom:110px!important}
+@media (max-width:600px){#selBar .sbn small{display:none}#selBar{bottom:72px!important}}
+
+/* en-tête de l'édition : tout tient sur une ligne */
+#vtext>.vthead #vtextCancel{flex:none!important;width:40px!important;height:40px!important;min-width:40px;border-radius:11px;font-size:22px!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important}
+#vtext>.vthead>*{flex:none}#vtext>.vthead>.vtt{flex:0 1 auto;min-width:0}#vtext>.vthead .vtti input{width:150px}#vtext>.vthead #vtArtiste{width:120px}
+#vtext>.vthead .vttempo input{width:64px}
+#vtMoreBtn{width:40px;height:40px!important;padding:0;border-radius:11px;font-size:18px;flex:none}
+#vtext>.vthead #vtextSave{margin-left:auto;background:var(--ok,#2dd4bf)!important;color:var(--onok,#04211d)!important}
+#vtMorePop{position:fixed;z-index:90;display:flex;flex-direction:column;gap:4px;padding:6px;min-width:210px;background:#1c1c21;border:1px solid #34343c;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5)}#vtMorePop[hidden]{display:none}
+#vtMorePop>button{display:flex;align-items:center;gap:8px;width:100%;height:42px;justify-content:flex-start;padding:0 10px;border-radius:10px;background:transparent;border:0;color:#ececf0;font:700 14px Inter,system-ui}#vtMorePop>button:active{background:#2a2a31}
+#vtMorePop .zoomc{display:flex!important;justify-content:space-between;padding:4px}
+.vtnotes{display:flex;gap:8px}.vtnotes>.vtnote{flex:1;min-width:0}.vtnotes>.vtnote[hidden]{display:none}
+#vtPrev{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.kbd #vtext .vtnotes{display:none!important}
+.vthead>#vtMoreBtn{order:8}.vthead>#vtKey{order:4}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2285,9 +2313,11 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
         <button class="sm" id="foldAll">Tout plier</button><button class="sm" id="unfoldAll">Tout déplier</button>
       </div>
       <div id="selBar" hidden>
-        <b><span id="selCount">0</span> sélectionné(s)</b>
-        <button class="pri" id="selPlay">▶ Scène</button><button id="selList">+ Playlist</button><button id="selWork">🎸 À répéter</button><button id="selTr">♯♭ Transposer</button><button id="selPdf">📄 PDF</button><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selAll">Tout</button><button id="selTv" hidden>📺</button><button id="selShare" hidden>Partager</button><button id="selInfo">🎤 Infos</button><button id="selDel">🗑 Supprimer</button>
-        <button id="selDone" aria-label="Terminer la sélection">✕</button>
+        <button id="selDone" class="sbx" aria-label="Terminer la sélection">✕</button><b class="sbn"><span id="selCount">0</span><small> sélectionné(s)</small></b><button id="selAll" class="sbg">Tout</button>
+        <span class="sbsep"></span>
+        <span class="sbacts"><button class="pri" id="selPlay">▶ Scène</button><button id="selList">＋ Playlist</button><button id="selWork">🎸 À répéter</button><button id="selTr">♯♭ Transposer</button><button id="selPdf">📄 PDF</button></span>
+        <button id="selMoreBtn" class="sbg" aria-expanded="false">⋯ Plus</button>
+        <div id="selMore" hidden><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selInfo">🎤 Infos</button><button id="selTv" hidden>📺 Projeter</button><button id="selShare" hidden>Partager</button><button id="selDel" class="sbdel">🗑 Supprimer</button></div>
       </div>
       <datalist id="dlFolders"></datalist><datalist id="dlTypes"></datalist><datalist id="dlLists"></datalist>
     </div>
@@ -2346,7 +2376,7 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.39.1</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.39.2</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -3177,14 +3207,13 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
     <div class="vthead">
       <button id="vtextCancel" aria-label="Fermer (enregistré automatiquement)">‹</button>
       <div class="vtt"><span>ÉDITION</span><div class="vtti"><input type="text" id="vtTitre" placeholder="Titre" autocomplete="off" aria-label="Titre"><input type="text" id="vtArtiste" placeholder="Artiste" autocomplete="off" aria-label="Artiste"></div></div>
-      <div class="vtnote"><input type="text" id="vtextNotes" placeholder="Note du morceau : intro seul, qui chante…"></div>
       <button id="vtKey" class="vtkey" title="Tonalité : réécrire les accords du texte dans une autre tonalité">🎼 <b>?</b></button>
       <label class="lab vttempo">♩ <input type="number" id="vtextTempo" class="num" placeholder="bpm"></label>
-      <span class="seg vtmode" id="vtMode"><button data-m="text" title="Le texte brut, pour coller un morceau entier">✎ Texte brut</button><button data-m="both" class="vtboth hgone">⇆ Les deux</button><button data-m="prev" class="hgone">👆 Aperçu</button></span>
+      <span class="seg vtmode" id="vtMode"><button data-m="text" title="Le texte brut, pour coller un morceau entier">✎ Texte</button><button data-m="both" class="vtboth hgone">⇆ Les deux</button><button data-m="prev" class="hgone">👆 Aperçu</button></span>
       <button id="vtHist" aria-label="Historique des versions" title="Historique des versions">🕘</button><button id="vtFull" aria-label="Plein écran" title="Plein écran">⛶</button><span class="zoomc" data-zt="ed"><button type="button" data-z="-" aria-label="Dézoomer" title="Dézoomer (Ctrl + molette)">−</button><button type="button" data-z="0" title="Taille normale">100 %</button><button type="button" data-z="+" aria-label="Zoomer" title="Zoomer (Ctrl + molette)">＋</button></span>
       <span class="bgsw"><button class="on" tabindex="-1">✎ Paroles</button><button id="vtToGrid" title="La grille du bassiste">▦ Grille</button></span><button class="pri" id="vtextSave">Terminé<small id="vtSv" data-st="ok">✓ enregistré</small></button>
     </div>
-    <div class="row vtitem" id="vtextItemWrap"><div class="vtnote"><input type="text" id="vtextItem" placeholder="Note pour ce concert"></div></div>
+    <div class="row vtitem vtnotes"><div class="vtnote vtsong"><input type="text" id="vtextNotes" placeholder="Note du morceau : intro seul, qui chante…"></div><div class="vtnote" id="vtextItemWrap"><input type="text" id="vtextItem" placeholder="Note pour ce concert"></div></div>
     <div class="vtwrap"><div id="vtGut" title="Touche un libellé pour changer le type de la ligne"></div><textarea id="vtextArea" spellcheck="false" wrap="off" inputmode="none" placeholder="Colle ou écris le morceau ici : une ligne d'accords au-dessus de chaque ligne de paroles."></textarea><pre id="vtPrev" aria-label="Aperçu" hidden></pre></div>
     <div id="vtWarn"></div>
     <div class="vtfoot">
@@ -12481,6 +12510,9 @@ $('#selTv').onclick=async()=>{const es=selSongs().filter(x=>(x.text||'').trim())
   if(!Kara.linked()){Kara.afterLink=()=>Kara.sendList(es); toast('Scanne le QR affiché par le karaoké'); startScan(); return;} Kara.sendList(es);};
 $('#selShare').onclick=()=>{openShareSel({songs:selSongs().map(s=>s.id)});};
 $('#selPlay').onclick=()=>{const L=shownIds.filter(id=>SEL.has(id)).map(songById).filter(s=>s&&hasBody(s)); if(!L.length){toast('Ces morceaux sont encore vides'); return;} openViewer(L.map(entryOf),0);};
+{const mb=$('#selMoreBtn'), mp=$('#selMore'); const close=()=>{mp.hidden=true; mb.setAttribute('aria-expanded','false');};
+  mb.onclick=e=>{e.stopPropagation(); mp.hidden=!mp.hidden; mb.setAttribute('aria-expanded',!mp.hidden);};
+  mp.addEventListener('click',()=>setTimeout(close,0)); document.addEventListener('pointerdown',e=>{if(!mp.hidden&&!e.target.closest('#selMore,#selMoreBtn'))close();},true);}
 $('#selPdf').onclick=async()=>{const L=shownIds.filter(id=>SEL.has(id)).map(songById).filter(s=>s&&hasBody(s)); if(!L.length){toast('Ces morceaux sont encore vides'); return;} toast('PDF de '+L.length+' morceau'+(L.length>1?'x':'')+'…'); const b=await makePDF(L.map(s=>entryOf(s)),L.length>1?'Sélection':null); if(b)saveBlob(L.length>1?'selection.pdf':(split(L[0].q).titre||'morceau')+'.pdf',b);};
 $('#selTr').onclick=e=>{e.stopPropagation(); const L=S.songs.filter(s=>SEL.has(s.id)); if(!L.length)return; let p=$('#selTrPop'); if(p){p.remove(); return;}
   p=document.createElement('div'); p.id='selTrPop'; p.className='wpop secmenu'; p.innerHTML=`<div class="smh"><b>Transposer ${L.length} morceau${L.length>1?'x':''}</b><button data-t="x" aria-label="Fermer">✕</button></div><div class="sttr"><button data-t="-1">−½ ton</button><button data-t="1">+½ ton</button></div><button data-t="0"><i>↺</i><span>Revenir aux tonalités d’origine</span></button>`;
@@ -12704,6 +12736,14 @@ function penFix(root){(root.matches&&root.matches('button')?[root]:[]).concat([.
     if(n.nodeType===1)break;}});}
 {let q=new Set(), pend=false; new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)q.add(n); else if(n.nodeType===3&&n.parentElement&&n.parentElement.closest('button'))q.add(n.parentElement.closest('button'));}));
   if(q.size&&!pend){pend=true; requestAnimationFrame(()=>{pend=false; const a=[...q]; q.clear(); a.forEach(n=>{if(n.isConnected)penFix(n);});});}}).observe(document.body,{childList:true,subtree:true,characterData:false}); setTimeout(()=>penFix(document.body),0);}
+setTimeout(()=>{const h=$('#vtext .vthead'), save=$('#vtextSave'); if(!h||!save||$('#vtMoreBtn'))return;
+  const b=document.createElement('button'); b.id='vtMoreBtn'; b.type='button'; b.setAttribute('aria-label','Plus : historique, plein écran, zoom'); b.title='Historique, plein écran, zoom'; b.textContent='⋯';
+  const pop=document.createElement('div'); pop.id='vtMorePop'; pop.hidden=true; ['#vtHist','#vtFull','#vtext .vthead .zoomc'].forEach(s=>{const x=$(s); if(x)pop.appendChild(x);});
+  {const hb=pop.querySelector('#vtHist'); if(hb)hb.insertAdjacentHTML('beforeend','<span> Historique</span>'); const fb=pop.querySelector('#vtFull'); if(fb)fb.insertAdjacentHTML('beforeend','<span> Plein écran</span>');}
+  h.insertBefore(b,save); document.body.appendChild(pop);
+  const close=()=>{pop.hidden=true;}; b.onclick=e=>{e.stopPropagation(); if(!pop.hidden)return close(); pop.hidden=false; const r=b.getBoundingClientRect(); pop.style.top=(r.bottom+6)+'px'; pop.style.right=Math.max(8,innerWidth-r.right)+'px';};
+  pop.addEventListener('click',e=>{if(e.target.closest('#vtHist,#vtFull'))setTimeout(close,0);});
+  document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!e.target.closest('#vtMorePop,#vtMoreBtn'))close();},true);},0);
 function iconize(){
   const tile={vedit:'pencil',vsearch:'search',vtuner:'gauge',vspot:'phones',vpdf:'file',vyt:'play',vkara:'tv',vlive:'radio',vmsgItem:'mega',vfollowBtn:'users',vcleanBtn:'max',vdispBtn:'sliders',vquit:'out',vgroup:'users',vsend:'share',vmemo:'mic',vrythm:'drum'};
   Object.entries(tile).forEach(([id,n])=>{const i=document.querySelector('#'+id+' > i'); if(i)i.innerHTML=icon(n,21);});
