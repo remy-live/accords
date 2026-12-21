@@ -2288,15 +2288,30 @@ body.kbd #vtext .vtnotes{display:none!important}
 #vrec.on{border-color:#ef4444}
 #vrec.snap-r{box-shadow:12px 0 0 0 #5eead4,0 16px 44px rgba(0,0,0,.55)}#vrec.snap-l{box-shadow:-12px 0 0 0 #5eead4,0 16px 44px rgba(0,0,0,.55)}
 /* couloir : la vignette se colle sur toute la hauteur, la partition se resserre */
-#vrec.dock{top:0!important;bottom:0!important;right:0!important;left:auto!important;width:300px;border-radius:0;border-width:0 0 0 1px;box-shadow:none}
+#vrec.dock{top:0!important;bottom:0!important;right:0!important;left:auto!important;width:var(--recw,300px)!important;border-radius:0;border-width:0 0 0 1px;box-shadow:none}
 #vrec.dock.dock-l{left:0!important;right:auto!important;border-width:0 1px 0 0}
 #vrec.dock{overflow-y:auto}#vrec.dock .vrvid{flex:1 1 auto;min-height:150px}#vrec.dock .vrvid video{height:100%;aspect-ratio:auto;max-height:none}#vrec.dock .vropt[open]{flex:none}#vrec.dock .vrb{margin-top:auto}#vrec.dock .vrh{cursor:grab}
-#viewer.recdock-r{right:300px}#viewer.recdock-l{left:300px}
+#viewer.recdock-r{right:var(--recw,300px)}#viewer.recdock-l{left:var(--recw,300px)}
 #vrec.mini{width:auto;flex-direction:row;align-items:center;border-radius:999px}
 #vrec.mini .vrvid,#vrec.mini .vropt,#vrec.mini .vrlast,#vrec.mini .vrgo span,#vrec.mini .vrlist,#vrec.mini [data-r=dock]{display:none!important}
 #vrec.mini .vrh{padding:4px 4px 4px 10px;min-height:0}#vrec.mini .vrb{padding:4px 0 4px 5px;border:0;order:-1}#vrec.mini .vrgo{width:40px;height:36px;flex:none;border-radius:999px}
 #vrec:not(.dock){max-height:calc(100vh - 24px);overflow-y:auto}
 @media (max-width:699px){#vrec{bottom:96px;right:10px;width:220px}#vrec:not(.dock){max-height:calc(100vh - 170px)}#vrec .vrh>button[data-r=dock]{display:none}}
+
+#vrec .vrrs{position:absolute;left:0;bottom:0;width:26px;height:26px;cursor:nesw-resize;touch-action:none;z-index:3;background:linear-gradient(225deg,transparent 50%,rgba(94,234,212,.9) 50%,rgba(94,234,212,.9) 60%,transparent 60%,transparent 70%,rgba(94,234,212,.9) 70%,rgba(94,234,212,.9) 80%,transparent 80%)}
+#vrec.dock .vrrs,#vrec.mini .vrrs{display:none}
+#vrec .vrgrip{display:none}#vrec.dock .vrgrip{display:block;position:absolute;top:0;bottom:0;left:0;width:18px;cursor:ew-resize;touch-action:none;z-index:4}
+#vrec.dock.dock-l .vrgrip{left:auto;right:0}
+#vrec.dock .vrgrip::after{content:'';position:absolute;top:50%;left:6px;width:6px;height:56px;margin-top:-28px;border-radius:3px;background:#5eead4;opacity:.75}
+
+#vrec .vrpipbar{display:none}
+#vrec.pip{border-radius:14px}#vrec.pip .vrh,#vrec.pip .vropt,#vrec.pip .vrlast,#vrec.pip .vrb,#vrec.pip .vrflip{display:none!important}
+#vrec.pip .vrvid{cursor:grab;touch-action:none}
+#vrec.pip .vrpipbar{display:flex;position:absolute;left:6px;right:6px;bottom:6px;align-items:center;gap:6px}
+#vrec .vrpt{flex:1;font:800 13px ui-monospace,monospace;color:#fca5a5;text-shadow:0 1px 4px #000}
+#vrec .vrpipbar button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+#vrec .vrpgo i{width:13px;height:13px;border-radius:50%;background:#ef4444}#vrec .vrpgo.on i{border-radius:2px;background:#fff}#vrec .vrpgo.on{background:#7f1d1d}
+#vrec.pip.on{box-shadow:0 0 0 2px #ef4444,0 12px 30px rgba(0,0,0,.55)}
 #vrecPill[aria-pressed=true]{color:#f87171!important;border-color:#ef4444!important}
 /* Mes vidéos */
 #vlistV{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Inter,system-ui,sans-serif}
@@ -2331,6 +2346,13 @@ html.vedon #dlgBox,html.vedon #toast{z-index:200}
 #vidEd .vesongs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#vidEd .vesongs small{color:#a1a1aa;font-size:11.5px;flex:1 1 100%}
 #vidEd .vesongs button{height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--c);background:transparent;color:var(--c)!important;font-weight:700;font-size:12.5px}#vidEd .vesongs button.on{background:var(--c);color:#111!important}
 #vidEd .vesongs button small{opacity:.75;font-size:11px}
+#vidEd .vefmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+#vidEd .vefmt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;background:#1d1d24;border:1px solid #2f2f38;text-align:center}
+#vidEd .vefmt i{height:26px;border:2px solid #a1a1aa;border-radius:4px;display:block}#vidEd .vefmt i.orig{width:30px;border-style:dashed}
+#vidEd .vefmt b{font-size:13px}#vidEd .vefmt small{font-size:10.5px;color:#a1a1aa;line-height:1.2}
+#vidEd .vefmt.on{border-color:#5eead4;background:#123a3a}#vidEd .vefmt.on i{border-color:#5eead4}
+#vidEd .vechip{height:34px;padding:0 10px;border-radius:999px;background:#1d1d24;border:1px solid #2f2f38;font-weight:700;font-size:12.5px}#vidEd .vechip.on{border-color:#5eead4;color:#5eead4!important;background:#123a3a}
+#vidEd #veFitRow[hidden]{display:none}#vidEd #veCv{touch-action:none}
 #vidEd .velink{background:none;border:0;color:#5eead4!important;font-weight:700;align-self:flex-start;padding:4px 0}
 #vidEd .veadd{height:40px;border-radius:11px;border:1.5px dashed #3a3a44;background:transparent;font-weight:800;color:#5eead4!important}
 #vidEd .veitem{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-radius:10px;background:#1d1d24}
@@ -2470,7 +2492,7 @@ html.vedon #dlgBox,html.vedon #toast{z-index:200}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.40.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.41.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -4830,7 +4852,7 @@ $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=
 /* ======================================================================
    4. Fichiers : enregistrement, partage
    ====================================================================== */
-function blobB64(blob){return new Promise(ok=>{const rd=new FileReader(); rd.onload=()=>ok(String(rd.result).split(',')[1]||''); rd.readAsDataURL(blob);});}
+function blobB64(blob){return new Promise(ok=>{const rd=new FileReader(); rd.onload=()=>{const s=String(rd.result), i=s.indexOf(';base64,'); ok(i>=0?s.slice(i+8):(s.split(',').pop()||''));}; rd.readAsDataURL(blob);});}
 async function saveBlob(name,blob){
   if(APP){const where=window.Android.saveFile(name,blob.type||'application/octet-stream',await blobB64(blob)); toast(where?'Enregistré : '+where:'Échec de l\'enregistrement.'); return;}
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
@@ -10411,7 +10433,8 @@ function cpSecPaste(text,si,blk){const {out}=cpSecLines(text,si); if(!out.length
 const REC={stream:null,mr:null,t0:0,tick:null,q:Promise.resolve(),ok:true,mime:'',ext:'webm',chunks:[],android:false,name:'',marks:[],cur:null,mem:{},wl:null,last:null,cd:null};
 const VREC_ICO=(d,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const VI={flip:'<path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M9 13a3 3 0 0 1 5-2.2M15 13a3 3 0 0 1-5 2.2"/>',
-  dock:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>', min:'<path d="M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  dock:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>', pip:'<rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="8" height="6" rx="1" fill="currentColor"/>', max:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  fmt:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', min:'<path d="M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
   list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', scis:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   save:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
@@ -10432,20 +10455,23 @@ function recSong(){const e=V.list&&V.list[V.i]; if(!e)return {id:'',ti:''}; cons
 
 /* --- la vignette --- */
 function recEl(){let el=$('#vrec'); if(el)return el; el=document.createElement('div'); el.id='vrec'; el.hidden=true;
-  el.innerHTML=`<div class="vrh"><span class="vrt" id="vrecT">${VREC_ICO(VI.cam,17)}<b>Vidéo</b></span><button data-r="dock" title="Coller dans un couloir / détacher">${VREC_ICO(VI.dock)}</button><button data-r="mini" title="Réduire">${VREC_ICO(VI.min)}</button><button data-r="x" title="Fermer">${VREC_ICO(VI.x)}</button></div>
-   <div class="vrvid"><video id="vrecV" muted playsinline autoplay></video><span class="vrcd" id="vrecCd" hidden></span><button class="vrflip" data-r="flip" title="Changer de caméra">${VREC_ICO(VI.flip,20)}</button></div>
+  el.innerHTML=`<div class="vrh"><span class="vrt" id="vrecT">${VREC_ICO(VI.cam,17)}<b>Vidéo</b></span><button data-r="pip" title="Image seule, dans un coin">${VREC_ICO(VI.pip)}</button><button data-r="dock" title="Coller dans un couloir / détacher">${VREC_ICO(VI.dock)}</button><button data-r="mini" title="Réduire">${VREC_ICO(VI.min)}</button><button data-r="x" title="Fermer">${VREC_ICO(VI.x)}</button></div>
+   <div class="vrvid"><video id="vrecV" muted playsinline autoplay></video><span class="vrcd" id="vrecCd" hidden></span><button class="vrflip" data-r="flip" title="Changer de caméra">${VREC_ICO(VI.flip,20)}</button>
+     <div class="vrpipbar"><span class="vrpt" id="vrecPT"></span><button data-r="pipgo" class="vrpgo" aria-label="Enregistrer / arrêter"><i></i></button><button data-r="pip" class="vrpx" aria-label="Revenir à la vignette">${VREC_ICO(VI.max,16)}</button></div></div>
    <details class="vropt" id="vrecOpt"><summary>Options</summary>
      <label>Caméra<select id="vrecCam"></select></label><label>Micro<select id="vrecMic"></select></label>
      <label>Qualité<select id="vrecQ"><option value="720">720p (léger)</option><option value="1080">1080p</option></select></label>
      <label class="vrchk"><input type="checkbox" id="vrecMir"> Aperçu en miroir</label><label class="vrchk"><input type="checkbox" id="vrecCdOn"> Compte à rebours 3 s</label>
      <label class="vrchk"><input type="checkbox" id="vrecPrev"> Cacher l’aperçu pendant l’enregistrement</label></details>
    <div class="vrlast" id="vrecLast" hidden></div>
-   <div class="vrb"><button data-r="list" class="vrlist" title="Mes vidéos">${VREC_ICO(VI.list)}<span id="vrecN"></span></button><button id="vrecGo" class="vrgo"><i></i><span>Enregistrer</span></button></div>`;
-  document.body.appendChild(el);
+   <div class="vrb"><button data-r="list" class="vrlist" title="Mes vidéos">${VREC_ICO(VI.list)}<span id="vrecN"></span></button><button id="vrecGo" class="vrgo"><i></i><span>Enregistrer</span></button></div><i class="vrrs" title="Tirer pour agrandir / réduire"></i><i class="vrgrip" title="Tirer pour élargir / rétrécir le couloir"></i>`;
+  document.body.appendChild(el); try{new ResizeObserver(()=>recClamp()).observe(el);}catch(_){}
   el.addEventListener('click',e=>{const b=e.target.closest('[data-r]'); if(!b)return; const k=b.dataset.r;
     if(k==='x'){if(REC.mr){toast('Arrête d’abord l’enregistrement (■)'); return;} recClose();}
     else if(k==='mini'){el.classList.toggle('mini'); if(el.classList.contains('mini')&&S.recDock)recDock('');}
     else if(k==='dock')recDock(S.recDock?'':(recPosSide()||'r'));
+    else if(k==='pip')recPip(!el.classList.contains('pip'));
+    else if(k==='pipgo')$('#vrecGo').click();
     else if(k==='flip')recFlip();
     else if(k==='list')vlistOpen();
     else if(k==='edit')vedOpen(b.dataset.n);
@@ -10455,19 +10481,34 @@ function recEl(){let el=$('#vrec'); if(el)return el; el=document.createElement('
   $('#vrecMir').onchange=()=>{S.recMir=$('#vrecMir').checked; save(); el.classList.toggle('mir',!!S.recMir);};
   $('#vrecCdOn').onchange=()=>{S.recCd=$('#vrecCdOn').checked; save();};
   $('#vrecPrev').onchange=()=>{S.recHide=$('#vrecPrev').checked; save(); el.classList.toggle('hidep',!!(S.recHide&&REC.mr));};
-  $('#vrecOpt').ontoggle=()=>{S.recOpt=$('#vrecOpt').open; save();};
+  $('#vrecOpt').ontoggle=()=>{S.recOpt=$('#vrecOpt').open; save(); recClamp();};
   // tirer par le titre ; lâchée contre un bord (écran large) → couloir
   const h=el.querySelector('.vrh'); let d=null;
   h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return; const r=el.getBoundingClientRect(); d={x:e.clientX-r.left,y:e.clientY-r.top,moved:false}; h.setPointerCapture(e.pointerId);});
   h.addEventListener('pointermove',e=>{if(!d)return; if(!d.moved){if(Math.hypot(e.movementX,e.movementY)<1&&!S.recDock)return; d.moved=true; if(S.recDock){recDock('',true); d.x=Math.min(d.x,el.offsetWidth-40);}}
     const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,e.clientX-d.x)), y=Math.max(0,Math.min(innerHeight-el.offsetHeight,e.clientY-d.y));
     el.style.left=x+'px'; el.style.top=y+'px'; el.style.right='auto'; el.style.bottom='auto'; S.recPos=[x,y];
-    el.classList.toggle('snap-r',recWide()&&e.clientX>innerWidth-50); el.classList.toggle('snap-l',recWide()&&e.clientX<50);});
+    const sn=recWide()&&!el.classList.contains('pip'); el.classList.toggle('snap-r',sn&&e.clientX>innerWidth-50); el.classList.toggle('snap-l',sn&&e.clientX<50);});
+  el.querySelector('.vrvid').addEventListener('pointerdown',e=>{if(!el.classList.contains('pip')||e.target.closest('button'))return; const r=el.getBoundingClientRect(); d={x:e.clientX-r.left,y:e.clientY-r.top,moved:false}; h.setPointerCapture(e.pointerId);});
+  const rs=el.querySelector('.vrrs'), gr=el.querySelector('.vrgrip'); let z=null;
+  rs.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect(); z={sx:e.clientX,w:r.width,right:r.right,top:r.top}; rs.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation();});
+  rs.addEventListener('pointermove',e=>{if(!z)return; const w=Math.max(el.classList.contains('pip')?110:220,Math.min(innerWidth-8,z.w-(e.clientX-z.sx))); recSize(w); const x=Math.max(0,z.right-w); el.style.left=x+'px'; el.style.top=Math.max(0,Math.min(z.top,innerHeight-el.offsetHeight))+'px'; el.style.right='auto'; el.style.bottom='auto'; S.recPos=[x,parseFloat(el.style.top)];});
+  rs.addEventListener('pointerup',()=>{if(z){z=null; save();}});
+  gr.addEventListener('pointerdown',e=>{z={sx:e.clientX,w:el.offsetWidth}; gr.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation();});
+  gr.addEventListener('pointermove',e=>{if(!z)return; const dx=e.clientX-z.sx; recDockW(z.w+(S.recDock==='l'?dx:-dx));});
+  gr.addEventListener('pointerup',()=>{if(!z)return; z=null; save(); if(!$('#viewer').hidden)try{vRender();}catch(_){}});
   h.addEventListener('pointerup',e=>{if(!d)return; const mv=d.moved; d=null; const side=el.classList.contains('snap-r')?'r':el.classList.contains('snap-l')?'l':''; el.classList.remove('snap-r','snap-l'); if(side)recDock(side); else if(mv)save();});
   return el;}
 const recWide=()=>innerWidth>=700;
+function recSize(w){const el=$('#vrec'); w=Math.round(w); if(el.classList.contains('pip'))S.recPipW=w; else S.recW=w; el.style.width=w+'px';}
+function recDockW(w){w=Math.round(Math.max(200,Math.min(innerWidth*0.7,w))); S.recDockW=w; document.documentElement.style.setProperty('--recw',w+'px');}
+function recPip(on){const el=recEl(); if(on&&S.recDock)recDock('',false); el.classList.toggle('pip',!!on); el.classList.remove('mini'); S.recPip=!!on; save();
+  el.style.width=((on?S.recPipW:S.recW)||(on?200:(recWide()?264:220)))+'px'; recPipBar(); recClamp();}
+function recClamp(){const el=$('#vrec'); if(!el||el.hidden||S.recDock)return; requestAnimationFrame(()=>{const r=el.getBoundingClientRect(); if(r.right<=innerWidth&&r.bottom<=innerHeight&&r.left>=0&&r.top>=0)return; const x=Math.max(0,Math.min(r.left,innerWidth-r.width)), y=Math.max(0,Math.min(r.top,innerHeight-r.height)); el.style.left=x+'px'; el.style.top=y+'px'; el.style.right='auto'; el.style.bottom='auto'; S.recPos=[x,y];});}
+function recPipBar(){const el=$('#vrec'); if(!el)return; $('#vrecPT').textContent=REC.mr?vfmt(recTime()):''; el.querySelector('.vrpgo').classList.toggle('on',!!REC.mr);}
 function recPosSide(){const r=$('#vrec').getBoundingClientRect(); return r.left+r.width/2<innerWidth/2?'l':'r';}
 function recDock(side,keep){const el=recEl(), v=$('#viewer'); if(side&&!recWide())side='';
+  if(side)el.classList.remove('pip'); recDockW(S.recDockW||300); el.style.width=side?'':((S.recW||(recWide()?264:220))+'px');
   S.recDock=side; save(); el.classList.toggle('dock',!!side); el.classList.toggle('dock-l',side==='l'); el.classList.remove('mini');
   v.classList.toggle('recdock-r',side==='r'&&!el.hidden); v.classList.toggle('recdock-l',side==='l'&&!el.hidden);
   if(side){el.style.left=el.style.top=el.style.right=el.style.bottom='';} else if(!keep)recPlace();
@@ -10476,7 +10517,7 @@ function recPlace(){const el=$('#vrec'); if(S.recPos){el.style.left=Math.max(0,M
 async function recOpen(){if(!navigator.mediaDevices||!window.MediaRecorder){toast('Cet appareil ne permet pas de filmer ici'); return;}
   const el=recEl(); el.hidden=false; el.classList.toggle('mir',!!S.recMir); $('#vrecMir').checked=!!S.recMir; $('#vrecCdOn').checked=!!S.recCd; $('#vrecPrev').checked=!!S.recHide; $('#vrecQ').value=S.recQ||'720';
   $('#vrecOpt').open=S.recOpt!=null?!!S.recOpt:(!S.recCam&&recWide()); recLastShow(); recCount();
-  try{$('#vmenu').hidden=true;}catch(_){} if(S.recDock)recDock(S.recDock); else recPlace(); await recPreview();}
+  try{$('#vmenu').hidden=true;}catch(_){} if(S.recDock)recDock(S.recDock); else {recPlace(); recPip(!!S.recPip);} await recPreview();}
 function recCount(){const n=vidList().length; $('#vrecN').textContent=n?String(n):'';}
 function recStopTracks(){if(REC.stream){REC.stream.getTracks().forEach(t=>t.stop()); REC.stream=null;}}
 async function recPreview(){recStopTracks(); const q=S.recQ||'720';
@@ -10500,17 +10541,17 @@ function recGo(){REC.mime=recMime(); REC.ext=/mp4/.test(REC.mime)?'mp4':'webm'; 
   REC.android=!!(APP&&window.Android&&window.Android.videoOpen); REC.chunks=[]; REC.ok=true; REC.q=Promise.resolve();
   if(REC.android&&!window.Android.videoOpen(REC.name,REC.mime.split(';')[0]||'video/webm')){toast('Impossible de créer le fichier vidéo'); return;}
   try{REC.mr=new MediaRecorder(REC.stream,Object.assign({videoBitsPerSecond:(S.recQ==='1080'?6e6:3.5e6),audioBitsPerSecond:192000},REC.mime?{mimeType:REC.mime}:{}));}catch(err){toast('Enregistrement impossible : '+err.message); if(REC.android)Android.videoAbort(); REC.mr=null; return;}
-  REC.mr.ondataavailable=ev=>{if(!ev.data||!ev.data.size)return; if(REC.android){const b=ev.data; REC.q=REC.q.then(async()=>{if(!window.Android.videoAppend(await blobB64(b)))REC.ok=false;});} else REC.chunks.push(ev.data);};
-  REC.mr.onstop=recSave; REC.mr.start(2000); REC.t0=Date.now();
+  REC.mr.ondataavailable=ev=>{if(!ev.data||!ev.data.size)return; if(REC.android){const b=ev.data; REC.q=REC.q.then(async()=>{if(!window.Android.videoAppend(await blobB64(b))){REC.ok=false; REC.err=REC.err||'écriture du fichier';}});} else REC.chunks.push(ev.data);};
+  REC.mr.onerror=ev=>{REC.ok=false; REC.err=(ev.error&&(ev.error.name+' '+ev.error.message))||'erreur de l’enregistreur';}; REC.err=''; REC.mr.onstop=recSave; REC.mr.start(2000); REC.t0=Date.now();
   const s=recSong(); REC.cur=s.id; REC.marks=[{t:0,ti:s.ti}]; REC.ti=s.ti;
   const el=$('#vrec'); el.classList.add('on'); el.classList.toggle('hidep',!!S.recHide); $('#vrecGo span').textContent='Arrêter'; $('#vrecLast').hidden=true;
-  const tk=()=>{$('#vrecT').innerHTML='<i class="vrdot"></i><b>'+vfmt(recTime())+'</b>'; const so=recSong(); if(so.id!==REC.cur){REC.cur=so.id; REC.marks.push({t:recTime(),ti:so.ti});}}; tk(); REC.tick=setInterval(tk,500);
+  const tk=()=>{$('#vrecT').innerHTML='<i class="vrdot"></i><b>'+vfmt(recTime())+'</b>'; const so=recSong(); if(so.id!==REC.cur){REC.cur=so.id; REC.marks.push({t:recTime(),ti:so.ti});} recPipBar();}; tk(); REC.tick=setInterval(tk,500);
   {const p=$('#vrecPill'); if(p)p.setAttribute('aria-pressed','true');} try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>REC.wl=l).catch(()=>{});}catch(_){}}
 function recStop(){if(!REC.mr)return; try{REC.mr.stop();}catch(_){}}
 async function recSave(){clearInterval(REC.tick); const dur=recTime(); const el=$('#vrec'); el.classList.remove('on','hidep'); $('#vrecGo span').textContent='Enregistrer'; $('#vrecT').innerHTML=VREC_ICO(VI.cam,17)+'<b>Vidéo</b>'; {const p=$('#vrecPill'); if(p)p.setAttribute('aria-pressed','false');}
-  const mr=REC.mr; REC.mr=null; try{REC.wl&&REC.wl.release(); REC.wl=null;}catch(_){}
+  const mr=REC.mr; REC.mr=null; recPipBar(); try{REC.wl&&REC.wl.release(); REC.wl=null;}catch(_){}
   let name=REC.name;
-  if(REC.android){await REC.q; const n=window.Android.videoClose(); if(!n||!REC.ok){toast('Échec de l’enregistrement de la vidéo',4000); return;} name=n;}
+  if(REC.android){await REC.q; const n=window.Android.videoClose(); if(!n||!REC.ok){toast('Échec de l’enregistrement de la vidéo'+(REC.err?' ('+REC.err+')':''),6000); return;} name=n;}
   else {const blob=new Blob(REC.chunks,{type:(mr&&mr.mimeType)||REC.mime||'video/webm'}); REC.chunks=[]; REC.mem[name]={blob,url:URL.createObjectURL(blob),m:Date.now()};}
   const titles=[...new Set(REC.marks.map(m=>m.ti).filter(Boolean))];
   S.vidMeta=S.vidMeta||{}; S.vidMeta[name]={ti:titles.length>1?titles[0]+' + '+(titles.length-1):(titles[0]||'Prise'),d:Date.now(),dur,marks:REC.marks}; save();
@@ -10532,7 +10573,7 @@ async function vidDelete(n){if(!(await confirmBox('Supprimer la prise « '+(vidM
 
 /* --- Éditeur : couper, flouter, texte, image, son --- */
 const VE={n:null,v:null,cv:null,raf:0,p:null,dur:0,drag:null,busy:false,out:null};
-function vedDefaults(m){return {a:0,b:m.dur||0,zones:[],inv:false,blur:14,texts:[],song:false,bri:100,con:100,sat:100,mir:false,vol:100,lite:false};}
+function vedDefaults(m){return {a:0,b:m.dur||0,zones:[],inv:false,blur:14,texts:[],song:false,bri:100,con:100,sat:100,mir:false,vol:100,lite:false,fmt:'orig',fit:'fill',zoom:100,px:0,py:0};}
 function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); return;} const m=vidMeta(n); VE.n=n; VE.p=Object.assign(vedDefaults(m),m.edit||{}); VE.out=null; VE.dur=m.dur||0;
   let el=$('#vidEd'); if(!el){el=document.createElement('div'); el.id='vidEd'; document.body.appendChild(el); vedWire(el);}
   el.hidden=false; document.documentElement.classList.add('vedon');
@@ -10540,7 +10581,12 @@ function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); re
     <button data-e="del" class="vedel" title="Supprimer la prise">${VREC_ICO(VI.trash)}<span>Supprimer</span></button><button data-e="save" title="Copier dans la Galerie">${VREC_ICO(VI.save)}<span>Enregistrer</span></button><button data-e="share" class="veacc">${VREC_ICO(VI.share)}<span>Partager</span></button></div>
    <div class="vebody"><div class="vestage" id="veStage"><canvas id="veCv"></canvas><div class="veov" id="veOv"></div></div>
    <div class="vepanel">
-    <details open data-s="cut"><summary>${VREC_ICO(VI.scis)}Couper</summary><div class="vesec">
+    <details open data-s="fmt"><summary>${VREC_ICO(VI.fmt)}Format</summary><div class="vesec">
+      <div class="vefmts" id="veFmts"></div>
+      <div class="verow" id="veFitRow"><button data-e="fit" data-v="fill" class="vechip">Remplir (recadrer)</button><button data-e="fit" data-v="fit" class="vechip">Image entière + fond flou</button></div>
+      <label class="verng">Zoom <b id="veZoomV"></b><input type="range" min="100" max="300" step="5" id="veZoom"></label>
+      <p class="vehint">Fais glisser l’image pour la cadrer.</p></div></details>
+    <details data-s="cut"><summary>${VREC_ICO(VI.scis)}Couper</summary><div class="vesec">
       <div class="verow"><span>Début</span><b id="veA"></b><button data-e="seta">Ici</button><span class="sp"></span><span>Fin</span><b id="veB"></b><button data-e="setb">Ici</button></div>
       <div class="vesongs" id="veSongs"></div><button data-e="all" class="velink">Tout garder</button></div></details>
     <details data-s="blur"><summary>${VREC_ICO(VI.blur)}Flou</summary><div class="vesec">
@@ -10562,7 +10608,7 @@ function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); re
    <div class="vebusy" id="veBusy" hidden><div><b id="veBusyT">Préparation…</b><div class="vebar"><i id="veBusyP"></i></div><button data-e="cancel">Annuler</button></div></div>`;
   const v=document.createElement('video'); v.playsInline=true; v.preload='auto'; v.crossOrigin='anonymous'; v.src=vidSrc(n); VE.v=v; VE.cv=$('#veCv');
   v.onloadedmetadata=()=>{if(isFinite(v.duration)&&v.duration>0){VE.dur=v.duration; if(!m.dur||Math.abs(m.dur-v.duration)>1){m.dur=v.duration; save();} if(!VE.p.b||VE.p.b>VE.dur)VE.p.b=VE.dur;} else if(!VE.dur)VE.dur=m.dur||0;
-    VE.cv.width=v.videoWidth||1280; VE.cv.height=v.videoHeight||720; vedUI(); v.currentTime=Math.min(VE.p.a+0.05,VE.dur);};
+    vedCvSize(); vedUI(); v.currentTime=Math.min(VE.p.a+0.05,VE.dur);};
   v.onseeked=()=>vedDraw(); v.onerror=()=>toast('Lecture de la vidéo impossible');
   v.onplay=v.onpause=()=>{$('#vePlay').innerHTML=VREC_ICO(v.paused?VI.play:VI.pause,20);};
   const loop=()=>{VE.raf=requestAnimationFrame(loop); if(!v.paused){if(v.currentTime>=VE.p.b-0.03){v.pause(); v.currentTime=VE.p.a;} vedDraw();} vedHead();}; loop();
@@ -10570,10 +10616,20 @@ function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); re
 function vedClose(){const el=$('#vidEd'); if(!el)return; cancelAnimationFrame(VE.raf); if(VE.v){VE.v.pause(); VE.v.removeAttribute('src'); VE.v.load(); VE.v=null;} el.hidden=true; el.innerHTML=''; document.documentElement.classList.remove('vedon'); vedStore();}
 function vedStore(){if(!VE.n||!S.vidMeta||!S.vidMeta[VE.n])return; const m=S.vidMeta[VE.n]; m.edit=VE.p; const ti=$('#veTi'); if(ti&&ti.value.trim())m.ti=ti.value.trim(); save();}
 function vedSongAt(t){const mk=vidMeta(VE.n).marks||[]; let s=''; for(const k of mk)if(k.t<=t+0.01)s=k.ti; return s;}
-function vedEffects(p){return p.zones.length||p.texts.some(t=>t.s.trim())||p.song||p.bri!=100||p.con!=100||p.sat!=100||p.mir||p.vol!=100||p.lite;}
+const VE_FMT=[['orig','Comme filmé',0,0],['16:9','YouTube · paysage',16,9],['1:1','Carré',1,1],['4:5','Instagram · publication',4,5],['9:16','Reels · TikTok · Shorts · Stories',9,16]];
+function vedSize(p,W0,H0,lite){const f=VE_FMT.find(x=>x[0]===p.fmt)||VE_FMT[0]; let W,H;
+  if(!f[2]){W=W0; H=H0;} else {const base=Math.min(W0,H0)>=1000?1080:720; if(f[2]>=f[3]){H=base; W=base*f[2]/f[3];} else {W=base; H=base*f[3]/f[2];}}
+  if(lite){const s=Math.min(1,480/Math.min(W,H)); W*=s; H*=s;} return [Math.round(W/2)*2,Math.round(H/2)*2];}
+function vedFrame(ctx,v,W,H,p){const W0=v.videoWidth||W, H0=v.videoHeight||H, z=(p.zoom||100)/100;
+  const place=s=>{const dw=W0*s, dh=H0*s; return [(W-dw)/2+(p.px||0)*Math.abs(W-dw)/2,(H-dh)/2+(p.py||0)*Math.abs(H-dh)/2,dw,dh];};
+  if(p.fit==='fit'&&p.fmt!=='orig'){const c=place(Math.max(W/W0,H/H0)*1.05), sw=Math.max(8,Math.round(W/24)), sh=Math.max(8,Math.round(H/24)); VE_BLUR.width=sw; VE_BLUR.height=sh; const b=VE_BLUR.getContext('2d'); b.drawImage(v,c[0]/24,c[1]/24,c[2]/24,c[3]/24); ctx.imageSmoothingEnabled=true; ctx.drawImage(VE_BLUR,0,0,W,H); ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,0,W,H);
+    const d=place(Math.min(W/W0,H/H0)*z); ctx.drawImage(v,d[0],d[1],d[2],d[3]);}
+  else {const d=place(Math.max(W/W0,H/H0)*z); ctx.drawImage(v,d[0],d[1],d[2],d[3]);}}
+function vedEffects(p){return p.fmt!=='orig'||p.zoom!=100||p.zones.length||p.texts.some(t=>t.s.trim())||p.song||p.bri!=100||p.con!=100||p.sat!=100||p.mir||p.vol!=100||p.lite;}
 const VE_BLUR=document.createElement('canvas');
+function el_on(root,sel,f){if(root)root.querySelectorAll(sel).forEach(x=>x.classList.toggle('on',!!f(x)));}
 function vedRender(ctx,v,W,H,p,t){ctx.save(); const flt=(p.bri!=100||p.con!=100||p.sat!=100)?`brightness(${p.bri}%) contrast(${p.con}%) saturate(${p.sat}%)`:'none'; if('filter' in ctx)ctx.filter=flt;
-  if(p.mir){ctx.translate(W,0); ctx.scale(-1,1);} ctx.drawImage(v,0,0,W,H); ctx.restore();
+  if(p.mir){ctx.translate(W,0); ctx.scale(-1,1);} ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H); vedFrame(ctx,v,W,H,p); ctx.restore();
   if(p.zones.length){// flou par réduction / agrandissement (marche partout, rapide)
     const k=Math.max(2,Math.round(p.blur/2)), bw=Math.max(8,Math.round(W/k)), bh=Math.max(8,Math.round(H/k)); VE_BLUR.width=bw; VE_BLUR.height=bh; const b=VE_BLUR.getContext('2d'); b.imageSmoothingEnabled=true; b.drawImage(ctx.canvas,0,0,bw,bh);
     ctx.save(); ctx.beginPath(); if(p.inv)ctx.rect(0,0,W,H); for(const z of p.zones)ctx.rect(z.x*W,z.y*H,z.w*W,z.h*H); ctx.clip(p.inv?'evenodd':'nonzero'); ctx.imageSmoothingEnabled=true; ctx.drawImage(VE_BLUR,0,0,W,H); ctx.restore();}
@@ -10582,9 +10638,12 @@ function vedRender(ctx,v,W,H,p,t){ctx.save(); const flt=(p.bri!=100||p.con!=100|
     ctx.fillStyle=col; ctx.fillText(s,px,py); ctx.shadowBlur=0;};
   for(const x of p.texts)draw(x.s,x.x,x.y,x.z,x.c,x.bg);
   if(p.song){const s=vedSongAt(t); draw(s?'♪ '+s:'',0.04,0.9,5,'#fff',true,'left');}}
+function vedCvSize(){const v=VE.v; if(!v||!VE.cv)return; const [W,H]=vedSize(VE.p,v.videoWidth||1280,v.videoHeight||720,false), s=Math.min(1,1280/Math.max(W,H)); VE.cv.width=Math.round(W*s); VE.cv.height=Math.round(H*s);}
 function vedDraw(){const v=VE.v, cv=VE.cv; if(!v||!cv||v.readyState<2)return; vedRender(cv.getContext('2d'),v,cv.width,cv.height,VE.p,v.currentTime); vedOverlay();}
 function vedHead(){const v=VE.v; if(!v||!VE.dur)return; $('#veHead').style.left=(v.currentTime/VE.dur*100)+'%'; $('#veCur').textContent=vfmt(v.currentTime);}
 function vedUI(){const p=VE.p, d=VE.dur||1, m=vidMeta(VE.n);
+  $('#veFmts').innerHTML=VE_FMT.map(f=>`<button data-e="fmt" data-v="${f[0]}" class="vefmt${p.fmt===f[0]?' on':''}"><i style="${f[2]?`aspect-ratio:${f[2]}/${f[3]}`:''}" class="${f[2]?'':'orig'}"></i><b>${f[0]==='orig'?'Origine':f[0]}</b><small>${f[1]}</small></button>`).join('');
+  $('#veFitRow').hidden=p.fmt==='orig'; el_on($('#veFitRow'),'[data-v]',x=>x.dataset.v===p.fit); $('#veZoom').value=p.zoom; $('#veZoomV').textContent=p.zoom+' %';
   $('#veDur').textContent=vfmt(VE.dur); $('#veA').textContent=vfmt(p.a); $('#veB').textContent=vfmt(p.b);
   $('#veKeep').textContent=(p.a>0.5||p.b<VE.dur-0.5)?'Gardé : '+vfmt(p.a)+' → '+vfmt(p.b)+' ('+vfmt(p.b-p.a)+')':'';
   $('#veTrim').style.left=(p.a/d*100)+'%'; $('#veTrim').style.width=((p.b-p.a)/d*100)+'%';
@@ -10612,6 +10671,8 @@ function vedWire(el){
     else if(k==='setb'){p.b=Math.max(v.currentTime,p.a+0.5); vedUI();}
     else if(k==='all'){p.a=0; p.b=VE.dur; vedUI();}
     else if(k==='song'){const s=VE.segs[i]; p.a=s.a; p.b=s.b; v.currentTime=s.a; vedUI();}
+    else if(k==='fmt'){p.fmt=b.dataset.v; p.px=p.py=0; vedCvSize(); $('#veOv').dataset.k=''; vedUI();}
+    else if(k==='fit'){p.fit=b.dataset.v; vedUI();}
     else if(k==='zone'){p.zones.push({x:.35,y:.25,w:.3,h:.35}); vedUI();}
     else if(k==='zdel'){p.zones.splice(i,1); vedUI();}
     else if(k==='text'){const t=$('#veTi').value.trim(); p.texts.push({s:t||'Mon texte',x:.5,y:.12,z:7,c:'#ffffff',bg:false}); vedUI();}
@@ -10622,13 +10683,14 @@ function vedWire(el){
     else if(k==='save'||k==='share')vedExport(k);
     else if(k==='cancel')VE.cancel=true;});
   el.addEventListener('input',e=>{const t=e.target, p=VE.p; if(!p)return;
-    const map={veBlur:'blur',veBri:'bri',veCon:'con',veSat:'sat',veVol:'vol'}; if(map[t.id]){p[map[t.id]]=+t.value; if(t.id==='veVol')$('#veVolV').textContent=t.value+' %'; vedDraw(); return;}
+    const map={veBlur:'blur',veBri:'bri',veCon:'con',veSat:'sat',veVol:'vol',veZoom:'zoom'}; if(map[t.id]){p[map[t.id]]=+t.value; if(t.id==='veVol')$('#veVolV').textContent=t.value+' %'; if(t.id==='veZoom')$('#veZoomV').textContent=t.value+' %'; vedDraw(); return;}
     if(t.id==='veInv'){p.inv=t.checked;} else if(t.id==='veSong'){p.song=t.checked;} else if(t.id==='veMir'){p.mir=t.checked;} else if(t.id==='veLite'){p.lite=t.checked;}
     else if(t.dataset.t){const x=p.texts[+t.dataset.i]; if(t.dataset.t==='s')x.s=t.value; else if(t.dataset.t==='z')x.z=+t.value; else if(t.dataset.t==='bg')x.bg=t.checked;}
     vedDraw();});
   // glisser : zones, textes, poignées de coupe, tête de lecture
   el.addEventListener('pointerdown',e=>{const p=VE.p; if(!p)return; const z=e.target.closest('.vez'), tx=e.target.closest('.vet'), h=e.target.closest('[data-h]'), tl=e.target.closest('#veTl');
     if(z||tx){const ov=$('#veOv').getBoundingClientRect(), o=z?p.zones[+z.dataset.z]:p.texts[+tx.dataset.t]; VE.drag={kind:z?(e.target.dataset.rs?'rs':'z'):'t',o,ov,sx:e.clientX,sy:e.clientY,x:o.x,y:o.y,w:o.w,h:o.h}; e.preventDefault(); el.setPointerCapture(e.pointerId);}
+    else if(e.target.id==='veCv'&&(p.fmt!=='orig'||p.zoom>100)){VE.drag={kind:'pan',sx:e.clientX,sy:e.clientY,px:p.px||0,py:p.py||0,r:VE.cv.getBoundingClientRect()}; e.preventDefault(); el.setPointerCapture(e.pointerId);}
     else if(h){VE.drag={kind:'h',w:h.dataset.h,tl:$('#veTl').getBoundingClientRect()}; e.preventDefault(); el.setPointerCapture(e.pointerId);}
     else if(tl){VE.drag={kind:'seek',tl:tl.getBoundingClientRect()}; vedMove(e); el.setPointerCapture(e.pointerId);}});
   el.addEventListener('pointermove',e=>{if(VE.drag)vedMove(e);});
@@ -10637,6 +10699,7 @@ function vedWire(el){
   window.addEventListener('keydown',e=>{if(el.hidden)return; if(e.target.closest&&e.target.closest('input,textarea,select'))return; if(e.key==='Escape'){vedStore(); vedClose();} else if(e.key===' '){e.preventDefault(); el.querySelector('[data-e=play]').click();} e.stopImmediatePropagation();},true);}
 function vedMove(e){const d=VE.drag, p=VE.p; const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
   if(d.kind==='z'||d.kind==='t'){d.o.x=cl(d.x+(e.clientX-d.sx)/d.ov.width,d.kind==='t'?0:0,d.kind==='t'?1:1-d.o.w); d.o.y=cl(d.y+(e.clientY-d.sy)/d.ov.height,0,d.kind==='t'?1:1-d.o.h); vedDraw();}
+  else if(d.kind==='pan'){p.px=cl(d.px+(e.clientX-d.sx)/d.r.width*2,-1,1); p.py=cl(d.py+(e.clientY-d.sy)/d.r.height*2,-1,1); vedDraw();}
   else if(d.kind==='rs'){d.o.w=cl(d.w+(e.clientX-d.sx)/d.ov.width,.05,1-d.o.x); d.o.h=cl(d.h+(e.clientY-d.sy)/d.ov.height,.05,1-d.o.y); vedDraw();}
   else {const t=cl((e.clientX-d.tl.left)/d.tl.width,0,1)*VE.dur;
     if(d.kind==='h'){if(d.w==='a')p.a=Math.min(t,p.b-0.5); else p.b=Math.max(t,p.a+0.5); if(VE.v)VE.v.currentTime=d.w==='a'?p.a:p.b; vedUI();}
@@ -10656,7 +10719,7 @@ async function vedBuild(){const p=VE.p, n=VE.n, full=p.a<0.3&&p.b>VE.dur-0.3, fx
 async function vedRecode(){const p=VE.p, n=VE.n; VE.cancel=false; vedBusy(true,'Montage de la vidéo… (en temps réel, garde l’écran allumé)',0);
   const v=document.createElement('video'); v.playsInline=true; v.crossOrigin='anonymous'; v.preload='auto'; v.src=vidSrc(n);
   await new Promise((ok,ko)=>{v.onloadeddata=ok; v.onerror=()=>ko(new Error('lecture'));}).catch(()=>null); if(v.readyState<2){toast('Lecture impossible'); return null;}
-  const W0=v.videoWidth||1280, H0=v.videoHeight||720, sc=p.lite?Math.min(1,480/Math.min(W0,H0)):1, W=Math.round(W0*sc/2)*2, H=Math.round(H0*sc/2)*2;
+  const [W,H]=vedSize(p,v.videoWidth||1280,v.videoHeight||720,p.lite);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d');
   const vs=cv.captureStream(30); let ac=null;
   try{ac=new (window.AudioContext||window.webkitAudioContext)(); const src=ac.createMediaElementSource(v), g=ac.createGain(); g.gain.value=p.vol/100; const dst=ac.createMediaStreamDestination(); src.connect(g); g.connect(dst); dst.stream.getAudioTracks().forEach(t=>vs.addTrack(t));}catch(_){}
