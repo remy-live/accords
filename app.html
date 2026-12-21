@@ -2312,6 +2312,12 @@ body.kbd #vtext .vtnotes{display:none!important}
 #vrec .vrpipbar button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 #vrec .vrpgo i{width:13px;height:13px;border-radius:50%;background:#ef4444}#vrec .vrpgo.on i{border-radius:2px;background:#fff}#vrec .vrpgo.on{background:#7f1d1d}
 #vrec.pip.on{box-shadow:0 0 0 2px #ef4444,0 12px 30px rgba(0,0,0,.55)}
+
+#vrec .vrvu{position:absolute;left:8px;right:54px;bottom:8px;height:8px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden;pointer-events:none}#vrec .vrvu[hidden]{display:none}
+#vrec .vrvu i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .06s linear}#vrec .vrvu s{position:absolute;top:0;bottom:0;width:2px;background:#fff;margin-left:-1px}
+#vrec .vrvu b{position:absolute;right:4px;top:-1px;font:900 8px Inter,system-ui;color:#fff;opacity:0}#vrec .vrvu b.on{opacity:1}
+#vrec .vrvu:has(b.on){box-shadow:0 0 0 2px #ef4444}
+#vrec.pip .vrvu{bottom:auto;top:6px;right:6px;left:6px;height:5px}#vrec.pip .vrvu b{display:none}
 #vrecPill[aria-pressed=true]{color:#f87171!important;border-color:#ef4444!important}
 /* Mes vidéos */
 #vlistV{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Inter,system-ui,sans-serif}
@@ -2353,6 +2359,21 @@ html.vedon #dlgBox,html.vedon #toast{z-index:200}
 #vidEd .vefmt.on{border-color:#5eead4;background:#123a3a}#vidEd .vefmt.on i{border-color:#5eead4}
 #vidEd .vechip{height:34px;padding:0 10px;border-radius:999px;background:#1d1d24;border:1px solid #2f2f38;font-weight:700;font-size:12.5px}#vidEd .vechip.on{border-color:#5eead4;color:#5eead4!important;background:#123a3a}
 #vidEd #veFitRow[hidden]{display:none}#vidEd #veCv{touch-action:none}
+#vlistV .vlsec{margin:8px 2px 0;font:800 12px Inter,system-ui;color:#5eead4;letter-spacing:.04em}
+#vlistV .vlic{width:96px;height:54px;position:relative;overflow:hidden}#vlistV .vlic img{width:100%;height:100%;object-fit:cover;display:block}
+#vlistV .vlic em{position:absolute;right:3px;bottom:3px;font:700 10.5px ui-monospace,monospace;font-style:normal;background:rgba(0,0,0,.7);color:#fff;padding:1px 4px;border-radius:4px}
+#muVids .muvl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#muVids .muv{flex:none;width:150px;display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+#muVids .muv img,#muVids .muv>span{width:150px;height:84px;border-radius:10px;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center}#muVids .muv small{font-size:11.5px;opacity:.75}
+#vidEd .veun{width:40px;height:40px;border-radius:12px;background:#1b1b22;border:1px solid #2c2c34;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}#vidEd .veun:disabled{opacity:.3}
+#vidEd .venav{display:flex;align-items:center;gap:4px}#vidEd .venav button{height:38px;min-width:42px;padding:0 8px;border-radius:10px;background:#1b1b22;border:1px solid #2c2c34;font:700 12.5px Inter,system-ui}
+#vidEd .venav .veplay{width:46px;height:46px;border-radius:50%;background:#5eead4;color:#062a26!important;border:0;display:flex;align-items:center;justify-content:center;padding:0;margin:0 4px}
+#vidEd .vestrip,#vidEd .vewave{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:10px;pointer-events:none}#vidEd .vestrip{opacity:.45}#vidEd .vewave{top:auto;bottom:0;height:55%}#vidEd .vewave[hidden]{display:none}
+#vidEd .vecut{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(239,68,68,.55) 0 6px,rgba(239,68,68,.25) 6px 12px);border:2px solid #ef4444;box-sizing:border-box;border-radius:4px}
+#vidEd .vecut i{position:absolute;top:50%;width:14px;height:28px;margin-top:-14px;background:#ef4444;border-radius:4px;cursor:ew-resize;touch-action:none}#vidEd .vecut i:first-child{left:-8px}#vidEd .vecut i:last-child{right:-8px}
+#vidEd .vecutit{flex-wrap:wrap;padding:8px 6px 6px 10px}#vidEd .vecutit>span:first-child{flex:1 1 100%}#vidEd .vecutit b{font:700 12.5px ui-monospace,monospace;color:#fca5a5}#vidEd .vecutit button{height:30px!important;font-size:12px}
+#vidEd .vecard{display:flex;flex-direction:column;gap:6px}#vidEd .vecard[hidden]{display:none}#vidEd .vecard input:not([type]){height:36px;border-radius:9px;background:#0e0e12;border:1px solid #2f2f38;color:#fff;padding:0 10px;font:700 14px Inter,system-ui}
+#vidEd .vetime2{font-size:12px}#vidEd .vetime2 button{height:28px!important;font-size:12px}#vidEd .vet.off{opacity:.3}
+#vidEd .vetl{height:64px}
 #vidEd .velink{background:none;border:0;color:#5eead4!important;font-weight:700;align-self:flex-start;padding:4px 0}
 #vidEd .veadd{height:40px;border-radius:11px;border:1.5px dashed #3a3a44;background:transparent;font-weight:800;color:#5eead4!important}
 #vidEd .veitem{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-radius:10px;background:#1d1d24}
@@ -2492,7 +2513,7 @@ html.vedon #dlgBox,html.vedon #toast{z-index:200}
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.41.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.42.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -10434,7 +10455,7 @@ const REC={stream:null,mr:null,t0:0,tick:null,q:Promise.resolve(),ok:true,mime:'
 const VREC_ICO=(d,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const VI={flip:'<path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M9 13a3 3 0 0 1 5-2.2M15 13a3 3 0 0 1-5 2.2"/>',
   dock:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>', pip:'<rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="8" height="6" rx="1" fill="currentColor"/>', max:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
-  fmt:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', min:'<path d="M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  fmt:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>', card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 10h10M9 14h6"/>', min:'<path d="M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
   list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', scis:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   save:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
@@ -10457,6 +10478,7 @@ function recSong(){const e=V.list&&V.list[V.i]; if(!e)return {id:'',ti:''}; cons
 function recEl(){let el=$('#vrec'); if(el)return el; el=document.createElement('div'); el.id='vrec'; el.hidden=true;
   el.innerHTML=`<div class="vrh"><span class="vrt" id="vrecT">${VREC_ICO(VI.cam,17)}<b>Vidéo</b></span><button data-r="pip" title="Image seule, dans un coin">${VREC_ICO(VI.pip)}</button><button data-r="dock" title="Coller dans un couloir / détacher">${VREC_ICO(VI.dock)}</button><button data-r="mini" title="Réduire">${VREC_ICO(VI.min)}</button><button data-r="x" title="Fermer">${VREC_ICO(VI.x)}</button></div>
    <div class="vrvid"><video id="vrecV" muted playsinline autoplay></video><span class="vrcd" id="vrecCd" hidden></span><button class="vrflip" data-r="flip" title="Changer de caméra">${VREC_ICO(VI.flip,20)}</button>
+     <div class="vrvu" title="Niveau du son"><i id="vrecVu"></i><s id="vrecPk"></s><b id="vrecClip">SATURE</b></div>
      <div class="vrpipbar"><span class="vrpt" id="vrecPT"></span><button data-r="pipgo" class="vrpgo" aria-label="Enregistrer / arrêter"><i></i></button><button data-r="pip" class="vrpx" aria-label="Revenir à la vignette">${VREC_ICO(VI.max,16)}</button></div></div>
    <details class="vropt" id="vrecOpt"><summary>Options</summary>
      <label>Caméra<select id="vrecCam"></select></label><label>Micro<select id="vrecMic"></select></label>
@@ -10473,7 +10495,7 @@ function recEl(){let el=$('#vrec'); if(el)return el; el=document.createElement('
     else if(k==='pip')recPip(!el.classList.contains('pip'));
     else if(k==='pipgo')$('#vrecGo').click();
     else if(k==='flip')recFlip();
-    else if(k==='list')vlistOpen();
+    else if(k==='list')vlistOpen(recSong().id);
     else if(k==='edit')vedOpen(b.dataset.n);
     else if(k==='share')vedQuick(b.dataset.n,'share');});
   $('#vrecGo').onclick=()=>REC.cd?recCdCancel():REC.mr?recStop():recStart();
@@ -10519,13 +10541,24 @@ async function recOpen(){if(!navigator.mediaDevices||!window.MediaRecorder){toas
   $('#vrecOpt').open=S.recOpt!=null?!!S.recOpt:(!S.recCam&&recWide()); recLastShow(); recCount();
   try{$('#vmenu').hidden=true;}catch(_){} if(S.recDock)recDock(S.recDock); else {recPlace(); recPip(!!S.recPip);} await recPreview();}
 function recCount(){const n=vidList().length; $('#vrecN').textContent=n?String(n):'';}
-function recStopTracks(){if(REC.stream){REC.stream.getTracks().forEach(t=>t.stop()); REC.stream=null;}}
+function recStopTracks(){recMeterStop(); if(REC.stream){REC.stream.getTracks().forEach(t=>t.stop()); REC.stream=null;}}
+/* vumètre : niveau moyen (barre), crête tenue (trait), saturation (≥ −0,5 dBFS) */
+function recMeterStop(){cancelAnimationFrame(REC.mraf); try{REC.mac&&REC.mac.close();}catch(_){} REC.mac=null;}
+function recMeter(){recMeterStop(); const st=REC.stream; if(!st||!st.getAudioTracks().length){const w=$('#vrec .vrvu'); if(w)w.hidden=true; return;}
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)(), an=ac.createAnalyser(); an.fftSize=2048; ac.createMediaStreamSource(st).connect(an); REC.mac=ac; ac.resume&&ac.resume();
+    const buf=new Float32Array(an.fftSize), bar=$('#vrecVu'), pk=$('#vrecPk'), clip=$('#vrecClip'), w=$('#vrec .vrvu'); w.hidden=false; let hold=0, holdT=0, clipT=0;
+    const db=x=>x>0?20*Math.log10(x):-100, pos=d=>Math.max(0,Math.min(1,(d+60)/60));
+    const loop=()=>{REC.mraf=requestAnimationFrame(loop); an.getFloatTimeDomainData(buf); let s=0, m=0; for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]); s+=a*a; if(a>m)m=a;}
+      const rms=db(Math.sqrt(s/buf.length)), peak=db(m), now=performance.now(); REC.lvMax=Math.max(REC.lvMax||0,m);
+      if(peak>hold||now-holdT>1500){hold=peak; holdT=now;} if(peak>-0.5)clipT=now;
+      bar.style.width=(pos(rms)*100)+'%'; bar.style.background=rms>-6?'#ef4444':rms>-18?'#facc15':'#22c55e'; pk.style.left=(pos(hold)*100)+'%'; clip.classList.toggle('on',now-clipT<1500);};
+    loop();}catch(_){}}
 async function recPreview(){recStopTracks(); const q=S.recQ||'720';
   const video=S.recCam?{deviceId:{exact:S.recCam}}:{facingMode:S.recFace||'user'}; Object.assign(video,{width:{ideal:q==='1080'?1920:1280},height:{ideal:q==='1080'?1080:720},frameRate:{ideal:30}});
   const audio=S.recMic==='off'?false:Object.assign({echoCancellation:false,noiseSuppression:false,autoGainControl:false},S.recMic?{deviceId:{exact:S.recMic}}:{}); // musique : pas de traitement « voix »
   try{REC.stream=await navigator.mediaDevices.getUserMedia({video,audio});}
   catch(e){try{REC.stream=await navigator.mediaDevices.getUserMedia({video:true,audio:S.recMic!=='off'});}catch(e2){toast('Caméra inaccessible : '+(e2.name==='NotAllowedError'?'autorise la caméra et le micro':e2.message)); return;}}
-  $('#vrecV').srcObject=REC.stream;
+  $('#vrecV').srcObject=REC.stream; recMeter();
   try{const d=await navigator.mediaDevices.enumerateDevices(), cams=d.filter(x=>x.kind==='videoinput'), mics=d.filter(x=>x.kind==='audioinput'), vt=REC.stream.getVideoTracks()[0], cur=vt&&vt.getSettings().deviceId;
     REC.cams=cams; $('#vrecCam').innerHTML=cams.map((c,i)=>`<option value="${esc(c.deviceId)}">${esc(c.label||('Caméra '+(i+1)))}</option>`).join(''); $('#vrecCam').value=S.recCam||cur||'';
     $('#vrec .vrflip').hidden=cams.length<2;
@@ -10543,9 +10576,9 @@ function recGo(){REC.mime=recMime(); REC.ext=/mp4/.test(REC.mime)?'mp4':'webm'; 
   try{REC.mr=new MediaRecorder(REC.stream,Object.assign({videoBitsPerSecond:(S.recQ==='1080'?6e6:3.5e6),audioBitsPerSecond:192000},REC.mime?{mimeType:REC.mime}:{}));}catch(err){toast('Enregistrement impossible : '+err.message); if(REC.android)Android.videoAbort(); REC.mr=null; return;}
   REC.mr.ondataavailable=ev=>{if(!ev.data||!ev.data.size)return; if(REC.android){const b=ev.data; REC.q=REC.q.then(async()=>{if(!window.Android.videoAppend(await blobB64(b))){REC.ok=false; REC.err=REC.err||'écriture du fichier';}});} else REC.chunks.push(ev.data);};
   REC.mr.onerror=ev=>{REC.ok=false; REC.err=(ev.error&&(ev.error.name+' '+ev.error.message))||'erreur de l’enregistreur';}; REC.err=''; REC.mr.onstop=recSave; REC.mr.start(2000); REC.t0=Date.now();
-  const s=recSong(); REC.cur=s.id; REC.marks=[{t:0,ti:s.ti}]; REC.ti=s.ti;
+  const s=recSong(); REC.cur=s.id; REC.marks=[{t:0,ti:s.ti,id:s.id}]; REC.ti=s.ti; REC.lv=[]; REC.lvMax=0;
   const el=$('#vrec'); el.classList.add('on'); el.classList.toggle('hidep',!!S.recHide); $('#vrecGo span').textContent='Arrêter'; $('#vrecLast').hidden=true;
-  const tk=()=>{$('#vrecT').innerHTML='<i class="vrdot"></i><b>'+vfmt(recTime())+'</b>'; const so=recSong(); if(so.id!==REC.cur){REC.cur=so.id; REC.marks.push({t:recTime(),ti:so.ti});} recPipBar();}; tk(); REC.tick=setInterval(tk,500);
+  const tk=()=>{$('#vrecT').innerHTML='<i class="vrdot"></i><b>'+vfmt(recTime())+'</b>'; const so=recSong(); if(so.id!==REC.cur){REC.cur=so.id; REC.marks.push({t:recTime(),ti:so.ti,id:so.id});} REC.lv.push(Math.min(99,Math.round(Math.sqrt(REC.lvMax||0)*99))); REC.lvMax=0; recPipBar();}; tk(); REC.tick=setInterval(tk,500);
   {const p=$('#vrecPill'); if(p)p.setAttribute('aria-pressed','true');} try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>REC.wl=l).catch(()=>{});}catch(_){}}
 function recStop(){if(!REC.mr)return; try{REC.mr.stop();}catch(_){}}
 async function recSave(){clearInterval(REC.tick); const dur=recTime(); const el=$('#vrec'); el.classList.remove('on','hidep'); $('#vrecGo span').textContent='Enregistrer'; $('#vrecT').innerHTML=VREC_ICO(VI.cam,17)+'<b>Vidéo</b>'; {const p=$('#vrecPill'); if(p)p.setAttribute('aria-pressed','false');}
@@ -10554,30 +10587,54 @@ async function recSave(){clearInterval(REC.tick); const dur=recTime(); const el=
   if(REC.android){await REC.q; const n=window.Android.videoClose(); if(!n||!REC.ok){toast('Échec de l’enregistrement de la vidéo'+(REC.err?' ('+REC.err+')':''),6000); return;} name=n;}
   else {const blob=new Blob(REC.chunks,{type:(mr&&mr.mimeType)||REC.mime||'video/webm'}); REC.chunks=[]; REC.mem[name]={blob,url:URL.createObjectURL(blob),m:Date.now()};}
   const titles=[...new Set(REC.marks.map(m=>m.ti).filter(Boolean))];
-  S.vidMeta=S.vidMeta||{}; S.vidMeta[name]={ti:titles.length>1?titles[0]+' + '+(titles.length-1):(titles[0]||'Prise'),d:Date.now(),dur,marks:REC.marks}; save();
-  REC.last=name; recLastShow(); recCount(); toast('🎥 Prise enregistrée ('+vfmt(dur)+')',2500);}
+  S.vidMeta=S.vidMeta||{}; S.vidMeta[name]={ti:titles.length>1?titles[0]+' + '+(titles.length-1):(titles[0]||'Prise'),d:Date.now(),dur,marks:REC.marks,songs:[...new Set(REC.marks.map(m=>m.id).filter(Boolean))],lv:REC.lv,lvr:2}; save();
+  REC.last=name; recLastShow(); recCount(); vidThumb(name); toast('🎥 Prise enregistrée ('+vfmt(dur)+')',2500);}
 function recLastShow(){const b=$('#vrecLast'); if(!b)return; const n=REC.last; if(!n||REC.mr){b.hidden=true; return;} const m=vidMeta(n);
   b.hidden=false; b.innerHTML=`<span>Dernière prise · ${vfmt(m.dur)}</span><button data-r="edit" data-n="${esc(n)}">${VREC_ICO(VI.scis,16)}Éditer</button><button data-r="share" data-n="${esc(n)}">${VREC_ICO(VI.share,16)}Partager</button>`;}
 function recClose(){recCdCancel(); recStopTracks(); const el=$('#vrec'); if(el)el.hidden=true; const v=$('#viewer'); if(v.classList.contains('recdock-r')||v.classList.contains('recdock-l')){v.classList.remove('recdock-r','recdock-l'); if(!v.hidden)setTimeout(()=>{try{vRender();}catch(_){}},30);}}
 
-/* --- Mes vidéos --- */
-function vlistOpen(){let el=$('#vlistV'); if(!el){el=document.createElement('div'); el.id='vlistV'; el.className='vedx'; document.body.appendChild(el);
+/* --- Mes vidéos : miniatures, prises du morceau en premier --- */
+function vidThumb(n){const m=vidMeta(n); if(m.th)return Promise.resolve(m.th); return new Promise(res=>{const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.crossOrigin='anonymous'; v.preload='auto';
+  let done=false; const end=th=>{if(done)return; done=true; clearTimeout(to); v.removeAttribute('src'); v.load(); if(th){m.th=th; save();} res(th||'');}, to=setTimeout(()=>end(''),9000);
+  v.onloadeddata=()=>{const d=isFinite(v.duration)&&v.duration>0?v.duration:(m.dur||3); v.currentTime=Math.min(1.5,d/3);};
+  v.onseeked=()=>{try{const c=document.createElement('canvas'); c.width=192; c.height=108; const x=c.getContext('2d'), W0=v.videoWidth||16, H0=v.videoHeight||9, s=Math.max(192/W0,108/H0); x.drawImage(v,(192-W0*s)/2,(108-H0*s)/2,W0*s,H0*s); end(c.toDataURL('image/jpeg',.62));}catch(_){end('');}};
+  v.onerror=()=>end(''); v.src=vidSrc(n);});}
+function vidForSong(L,id,ti){return L.filter(o=>(o.meta.songs||[]).includes(id)||(!o.meta.songs&&ti&&(o.meta.marks||[]).some(k=>k.ti===ti)));}
+function vidRow(o){return `<div class="vlit"><button data-a="open" data-n="${esc(o.n)}" class="vlmain"><span class="vlic">${o.meta.th?`<img src="${o.meta.th}" alt="">`:VREC_ICO(VI.play,18)}<em>${vfmt(o.meta.dur)}</em></span><span class="vltx"><b>${esc(o.meta.ti||'Prise')}</b><small>${vfmtD(o.meta.d||o.m)} · ${Math.max(1,Math.round(o.s/1048576))} Mo</small></span></button><button data-a="del" data-n="${esc(o.n)}" class="vldel" aria-label="Supprimer">${VREC_ICO(VI.trash)}</button></div>`;}
+function vlistOpen(sid){let el=$('#vlistV'); if(!el){el=document.createElement('div'); el.id='vlistV'; document.body.appendChild(el);
     el.addEventListener('click',e=>{const b=e.target.closest('[data-a]'); if(!b){if(e.target===el)el.hidden=true; return;} const n=b.dataset.n;
-      if(b.dataset.a==='x')el.hidden=true; else if(b.dataset.a==='open'){el.hidden=true; vedOpen(n);} else if(b.dataset.a==='del')vidDelete(n).then(vlistOpen);});}
-  const L=vidList(); el.hidden=false;
-  el.innerHTML=`<div class="vlbox"><div class="vlh"><b>Mes vidéos</b><button data-a="x" aria-label="Fermer">${VREC_ICO(VI.x)}</button></div>`+(L.length?L.map(o=>`<div class="vlit"><button data-a="open" data-n="${esc(o.n)}" class="vlmain"><span class="vlic">${VREC_ICO(VI.play,18)}</span><span class="vltx"><b>${esc(o.meta.ti||'Prise')}</b><small>${vfmtD(o.meta.d||o.m)} · ${vfmt(o.meta.dur)} · ${Math.max(1,Math.round(o.s/1048576))} Mo</small></span></button><button data-a="del" data-n="${esc(o.n)}" class="vldel" aria-label="Supprimer">${VREC_ICO(VI.trash)}</button></div>`).join('')
-    :`<p class="vlempty">Aucune prise pour l’instant. Lance ● Enregistrer depuis la scène.</p>`)+`<p class="vlnote">${APP?'Les prises restent dans l’appli. « Enregistrer » les copie dans Films / Accords (Galerie).':'Dans le navigateur, les prises ne sont gardées que jusqu’à la fermeture de la page.'}</p></div>`;}
+      if(b.dataset.a==='x')el.hidden=true; else if(b.dataset.a==='open'){el.hidden=true; vedOpen(n);} else if(b.dataset.a==='del')vidDelete(n).then(()=>vlistOpen(VLS));});}
+  VLS=sid; const L=vidList(), s=sid&&songById(sid), mine=s?vidForSong(L,sid,(split(s.q).titre||s.q||'').trim()):[], rest=L.filter(o=>!mine.includes(o)); el.hidden=false;
+  el.innerHTML=`<div class="vlbox"><div class="vlh"><b>Mes vidéos</b><button data-a="x" aria-label="Fermer">${VREC_ICO(VI.x)}</button></div>`
+    +(mine.length?`<p class="vlsec">♪ ${esc((split(s.q).titre||s.q||'').trim())}</p>`+mine.map(vidRow).join('')+(rest.length?'<p class="vlsec">Toutes les prises</p>':''):'')
+    +(L.length?rest.map(vidRow).join(''):`<p class="vlempty">Aucune prise pour l’instant. Lance ● Enregistrer depuis la scène.</p>`)
+    +`<p class="vlnote">${APP?'Les prises restent dans l’appli. « Enregistrer » les copie dans Films / Accords (Galerie).':'Dans le navigateur, les prises ne sont gardées que jusqu’à la fermeture de la page.'}</p></div>`;
+  (async()=>{for(const o of L)if(!o.meta.th){const th=await vidThumb(o.n); if(th&&!el.hidden){const b=el.querySelector(`.vlmain[data-n="${CSS.escape(o.n)}"] .vlic`); if(b)b.innerHTML=`<img src="${th}" alt=""><em>${vfmt(o.meta.dur)}</em>`;}}})();}
+let VLS=null;
 async function vidDelete(n){if(!(await confirmBox('Supprimer la prise « '+(vidMeta(n).ti||'Prise')+' » ?',{ok:'Supprimer',danger:1})))return false;
   if(APP&&Android.videoDelete)Android.videoDelete(n); else if(REC.mem[n]){URL.revokeObjectURL(REC.mem[n].url); delete REC.mem[n];}
-  if(S.vidMeta)delete S.vidMeta[n]; save(); if(REC.last===n){REC.last=null; recLastShow();} recCount&&$('#vrecN')&&recCount(); return true;}
+  if(S.vidMeta)delete S.vidMeta[n]; save(); if(REC.last===n){REC.last=null; recLastShow();} if($('#vrecN'))recCount(); return true;}
+// fiche « Écouter » du morceau : ses prises vidéo
+function vidSongBlock(s){let b=$('#muVids'); if(!b){b=document.createElement('div'); b.id='muVids'; $('#muSvcs').after(b);}
+  const L=vidForSong(vidList(),s.id,(split(s.q).titre||s.q||'').trim()); if(!L.length){b.innerHTML=''; return;}
+  b.innerHTML=`<p class="lab" style="margin:12px 0 6px"><b>🎥 Mes prises vidéo</b></p><div class="muvl">`+L.map(o=>`<button class="muv" data-vn="${esc(o.n)}">${o.meta.th?`<img src="${o.meta.th}" alt="">`:'<span>▶</span>'}<small>${vfmtD(o.meta.d||o.m)} · ${vfmt(o.meta.dur)}</small></button>`).join('')+'</div>';
+  b.onclick=e=>{const x=e.target.closest('[data-vn]'); if(!x)return; modal('#muBox',false); vedOpen(x.dataset.vn);};}
 
-/* --- Éditeur : couper, flouter, texte, image, son --- */
-const VE={n:null,v:null,cv:null,raf:0,p:null,dur:0,drag:null,busy:false,out:null};
-function vedDefaults(m){return {a:0,b:m.dur||0,zones:[],inv:false,blur:14,texts:[],song:false,bri:100,con:100,sat:100,mir:false,vol:100,lite:false,fmt:'orig',fit:'fill',zoom:100,px:0,py:0};}
-function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); return;} const m=vidMeta(n); VE.n=n; VE.p=Object.assign(vedDefaults(m),m.edit||{}); VE.out=null; VE.dur=m.dur||0;
+/* --- Éditeur : format, couper (et retirer des passages), fondus, carton titre, flou, texte, image, son --- */
+const VE={n:null,v:null,cv:null,raf:0,p:null,dur:0,drag:null,busy:false,out:null,hist:[],fut:[]};
+function vedDefaults(m){return {a:0,b:m.dur||0,cuts:[],zones:[],inv:false,blur:14,texts:[],song:false,bri:100,con:100,sat:100,mir:false,vol:100,lite:false,fmt:'orig',fit:'fill',zoom:100,px:0,py:0,fin:0,fout:0,card:{on:false,t1:'',t2:'',d:3}};}
+// passages gardés : [a,b] moins les passages retirés
+function vedKeep(p){let segs=[[p.a,p.b]]; for(const c of [...(p.cuts||[])].sort((x,y)=>x[0]-y[0])){const n=[]; for(const [s,e] of segs){if(c[1]<=s||c[0]>=e){n.push([s,e]); continue;} if(c[0]>s)n.push([s,c[0]]); if(c[1]<e)n.push([c[1],e]);} segs=n;} return segs.filter(([s,e])=>e-s>0.05);}
+function vedOutDur(p){return vedKeep(p).reduce((a,[s,e])=>a+e-s,0);}
+function vedOutT(p,t){let o=0; for(const [s,e] of vedKeep(p)){if(t<s)return o; if(t<=e)return o+t-s; o+=e-s;} return o;}
+function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); return;} const m=vidMeta(n); VE.n=n; VE.p=Object.assign(vedDefaults(m),JSON.parse(JSON.stringify(m.edit||{}))); VE.out=null; VE.dur=m.dur||0;
+  if(!VE.p.card)VE.p.card={on:false,t1:'',t2:'',d:3}; if(!VE.p.cuts)VE.p.cuts=[];
+  if(!VE.p.card.t1){const id=(m.songs||[])[0], s=id&&songById(id), sp=s?split(s.q):null; VE.p.card.t1=(sp&&sp.titre)||m.ti||'Prise'; VE.p.card.t2=[sp&&sp.artiste,new Date(m.d).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ');}
+  VE.hist=[JSON.stringify(VE.p)]; VE.fut=[];
   let el=$('#vidEd'); if(!el){el=document.createElement('div'); el.id='vidEd'; document.body.appendChild(el); vedWire(el);}
   el.hidden=false; document.documentElement.classList.add('vedon');
-  el.innerHTML=`<div class="veh"><button data-e="back" aria-label="Retour">${VREC_ICO(VI.back,20)}</button><span class="vetit"><small>${vfmtD(m.d)} · ${vfmt(m.dur)}</small><input id="veTi" value="${esc(m.ti||'Prise')}" aria-label="Titre de la vidéo"></span><span class="sp"></span>
+  el.innerHTML=`<div class="veh"><button data-e="back" aria-label="Retour">${VREC_ICO(VI.back,20)}</button><span class="vetit"><small>${vfmtD(m.d)} · ${vfmt(m.dur)}</small><input id="veTi" value="${esc(m.ti||'Prise')}" aria-label="Titre de la vidéo"></span>
+    <button data-e="undo" class="veun" title="Annuler" aria-label="Annuler">${VREC_ICO(VI.undo)}</button><button data-e="redo" class="veun" title="Rétablir" aria-label="Rétablir">${VREC_ICO(VI.redo)}</button><span class="sp"></span>
     <button data-e="del" class="vedel" title="Supprimer la prise">${VREC_ICO(VI.trash)}<span>Supprimer</span></button><button data-e="save" title="Copier dans la Galerie">${VREC_ICO(VI.save)}<span>Enregistrer</span></button><button data-e="share" class="veacc">${VREC_ICO(VI.share)}<span>Partager</span></button></div>
    <div class="vebody"><div class="vestage" id="veStage"><canvas id="veCv"></canvas><div class="veov" id="veOv"></div></div>
    <div class="vepanel">
@@ -10588,7 +10645,15 @@ function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); re
       <p class="vehint">Fais glisser l’image pour la cadrer.</p></div></details>
     <details data-s="cut"><summary>${VREC_ICO(VI.scis)}Couper</summary><div class="vesec">
       <div class="verow"><span>Début</span><b id="veA"></b><button data-e="seta">Ici</button><span class="sp"></span><span>Fin</span><b id="veB"></b><button data-e="setb">Ici</button></div>
-      <div class="vesongs" id="veSongs"></div><button data-e="all" class="velink">Tout garder</button></div></details>
+      <div class="vesongs" id="veSongs"></div>
+      <button data-e="cut" class="veadd">✂ Retirer un passage (à partir d’ici)</button><div id="veCuts"></div>
+      <button data-e="all" class="velink">Tout garder</button></div></details>
+    <details data-s="fade"><summary>${VREC_ICO(VI.card)}Début &amp; fin</summary><div class="vesec">
+      <label class="vechk"><input type="checkbox" id="veCard"> Carton titre au début</label>
+      <div class="vecard" id="veCardF"><input id="veC1" placeholder="Titre"><input id="veC2" placeholder="Sous-titre (artiste, date…)"><label class="verng">Durée <b id="veCdV"></b><input type="range" min="2" max="8" step="0.5" id="veCd"></label></div>
+      <label class="verng">Fondu au début <b id="veFinV"></b><input type="range" min="0" max="3" step="0.5" id="veFin"></label>
+      <label class="verng">Fondu à la fin <b id="veFoutV"></b><input type="range" min="0" max="3" step="0.5" id="veFout"></label>
+      <p class="vehint">Le son suit le fondu de l’image.</p></div></details>
     <details data-s="blur"><summary>${VREC_ICO(VI.blur)}Flou</summary><div class="vesec">
       <button data-e="zone" class="veadd">＋ Zone floue</button><div id="veZones"></div>
       <label class="verng">Intensité<input type="range" min="4" max="40" id="veBlur"></label>
@@ -10603,18 +10668,26 @@ function vedOpen(n){if(REC.mr){toast('Arrête d’abord l’enregistrement'); re
       <label class="verng">Volume <b id="veVolV"></b><input type="range" min="0" max="300" step="10" id="veVol"></label>
       <label class="vechk"><input type="checkbox" id="veLite"> Version légère pour l’envoi (480p, WhatsApp)</label></div></details>
    </div></div>
-   <div class="vefoot"><button data-e="play" id="vePlay" aria-label="Lecture">${VREC_ICO(VI.play,20)}</button><span class="vetime"><b id="veCur">0:00</b> / <span id="veDur"></span></span><span class="sp"></span><span class="vekeep" id="veKeep"></span>
-    <div class="vetl" id="veTl"><div class="vesegs" id="veSegs"></div><div class="vetrim" id="veTrim"><i data-h="a"></i><i data-h="b"></i></div><div class="vehead" id="veHead"></div></div></div>
+   <div class="vefoot"><div class="venav"><button data-e="j" data-d="-5" title="Reculer de 5 s">−5 s</button><button data-e="j" data-d="-f" title="Image précédente">◂|</button><button data-e="play" id="vePlay" class="veplay" aria-label="Lecture">${VREC_ICO(VI.play,20)}</button><button data-e="j" data-d="f" title="Image suivante">|▸</button><button data-e="j" data-d="5" title="Avancer de 5 s">+5 s</button></div>
+    <span class="vetime"><b id="veCur">0:00</b> / <span id="veDur"></span></span><span class="sp"></span><span class="vekeep" id="veKeep"></span>
+    <div class="vetl" id="veTl"><canvas class="vestrip" id="veStrip"></canvas><canvas class="vewave" id="veWave"></canvas><div class="vesegs" id="veSegs"></div><div id="veCutTl"></div><div class="vetrim" id="veTrim"><i data-h="a"></i><i data-h="b"></i></div><div class="vehead" id="veHead"></div></div></div>
    <div class="vebusy" id="veBusy" hidden><div><b id="veBusyT">Préparation…</b><div class="vebar"><i id="veBusyP"></i></div><button data-e="cancel">Annuler</button></div></div>`;
   const v=document.createElement('video'); v.playsInline=true; v.preload='auto'; v.crossOrigin='anonymous'; v.src=vidSrc(n); VE.v=v; VE.cv=$('#veCv');
   v.onloadedmetadata=()=>{if(isFinite(v.duration)&&v.duration>0){VE.dur=v.duration; if(!m.dur||Math.abs(m.dur-v.duration)>1){m.dur=v.duration; save();} if(!VE.p.b||VE.p.b>VE.dur)VE.p.b=VE.dur;} else if(!VE.dur)VE.dur=m.dur||0;
-    vedCvSize(); vedUI(); v.currentTime=Math.min(VE.p.a+0.05,VE.dur);};
+    vedCvSize(); vedUI(); v.currentTime=Math.min(VE.p.a+0.05,VE.dur); vedWave(); vedStrip(n);};
   v.onseeked=()=>vedDraw(); v.onerror=()=>toast('Lecture de la vidéo impossible');
   v.onplay=v.onpause=()=>{$('#vePlay').innerHTML=VREC_ICO(v.paused?VI.play:VI.pause,20);};
-  const loop=()=>{VE.raf=requestAnimationFrame(loop); if(!v.paused){if(v.currentTime>=VE.p.b-0.03){v.pause(); v.currentTime=VE.p.a;} vedDraw();} vedHead();}; loop();
-  vedUI();}
-function vedClose(){const el=$('#vidEd'); if(!el)return; cancelAnimationFrame(VE.raf); if(VE.v){VE.v.pause(); VE.v.removeAttribute('src'); VE.v.load(); VE.v=null;} el.hidden=true; el.innerHTML=''; document.documentElement.classList.remove('vedon'); vedStore();}
+  const loop=()=>{VE.raf=requestAnimationFrame(loop); if(!v.paused){const p=VE.p, c=(p.cuts||[]).find(c=>v.currentTime>=c[0]&&v.currentTime<c[1]-0.05);
+      if(c)v.currentTime=c[1]; else if(v.currentTime>=p.b-0.03){v.pause(); v.currentTime=p.a;} vedDraw();} vedHead();}; loop();
+  vedUI(); vedUndoUI();}
+function vedClose(){const el=$('#vidEd'); if(!el)return; vedStore(); cancelAnimationFrame(VE.raf); if(VE.v){VE.v.pause(); VE.v.removeAttribute('src'); VE.v.load(); VE.v=null;} VE.n=null; el.hidden=true; el.innerHTML=''; document.documentElement.classList.remove('vedon');}
 function vedStore(){if(!VE.n||!S.vidMeta||!S.vidMeta[VE.n])return; const m=S.vidMeta[VE.n]; m.edit=VE.p; const ti=$('#veTi'); if(ti&&ti.value.trim())m.ti=ti.value.trim(); save();}
+// annuler / rétablir : un instantané après chaque changement
+function vedCommit(){const s=JSON.stringify(VE.p); if(VE.hist[VE.hist.length-1]!==s){VE.hist.push(s); if(VE.hist.length>80)VE.hist.shift(); VE.fut=[];} vedUndoUI();}
+function vedUndoUI(){const u=$('#vidEd [data-e=undo]'), r=$('#vidEd [data-e=redo]'); if(u)u.disabled=VE.hist.length<2; if(r)r.disabled=!VE.fut.length;}
+function vedApply(s){const f=VE.p.fmt; VE.p=JSON.parse(s); if(VE.p.fmt!==f)vedCvSize(); const ov=$('#veOv'); if(ov)ov.dataset.k=''; vedUI(); vedUndoUI();}
+function vedUndo(){if(VE.hist.length<2)return; VE.fut.push(VE.hist.pop()); vedApply(VE.hist[VE.hist.length-1]);}
+function vedRedo(){if(!VE.fut.length)return; const s=VE.fut.pop(); VE.hist.push(s); vedApply(s);}
 function vedSongAt(t){const mk=vidMeta(VE.n).marks||[]; let s=''; for(const k of mk)if(k.t<=t+0.01)s=k.ti; return s;}
 const VE_FMT=[['orig','Comme filmé',0,0],['16:9','YouTube · paysage',16,9],['1:1','Carré',1,1],['4:5','Instagram · publication',4,5],['9:16','Reels · TikTok · Shorts · Stories',9,16]];
 function vedSize(p,W0,H0,lite){const f=VE_FMT.find(x=>x[0]===p.fmt)||VE_FMT[0]; let W,H;
@@ -10625,88 +10698,128 @@ function vedFrame(ctx,v,W,H,p){const W0=v.videoWidth||W, H0=v.videoHeight||H, z=
   if(p.fit==='fit'&&p.fmt!=='orig'){const c=place(Math.max(W/W0,H/H0)*1.05), sw=Math.max(8,Math.round(W/24)), sh=Math.max(8,Math.round(H/24)); VE_BLUR.width=sw; VE_BLUR.height=sh; const b=VE_BLUR.getContext('2d'); b.drawImage(v,c[0]/24,c[1]/24,c[2]/24,c[3]/24); ctx.imageSmoothingEnabled=true; ctx.drawImage(VE_BLUR,0,0,W,H); ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,0,W,H);
     const d=place(Math.min(W/W0,H/H0)*z); ctx.drawImage(v,d[0],d[1],d[2],d[3]);}
   else {const d=place(Math.max(W/W0,H/H0)*z); ctx.drawImage(v,d[0],d[1],d[2],d[3]);}}
-function vedEffects(p){return p.fmt!=='orig'||p.zoom!=100||p.zones.length||p.texts.some(t=>t.s.trim())||p.song||p.bri!=100||p.con!=100||p.sat!=100||p.mir||p.vol!=100||p.lite;}
+function vedEffects(p){return p.fmt!=='orig'||p.zoom!=100||p.zones.length||p.texts.some(t=>t.s.trim())||p.song||p.bri!=100||p.con!=100||p.sat!=100||p.mir||p.vol!=100||p.lite||p.fin>0||p.fout>0||(p.card&&p.card.on)||(p.cuts||[]).length>0;}
 const VE_BLUR=document.createElement('canvas');
 function el_on(root,sel,f){if(root)root.querySelectorAll(sel).forEach(x=>x.classList.toggle('on',!!f(x)));}
+// niveau du fondu (0 = noir, 1 = image) à l'instant t, sur la durée finale
+function vedFade(p,t){const o=vedOutT(p,t), D=vedOutDur(p); let g=1; if(p.fin>0)g=Math.min(g,o/p.fin); if(p.fout>0)g=Math.min(g,(D-o)/p.fout); return Math.max(0,Math.min(1,g));}
 function vedRender(ctx,v,W,H,p,t){ctx.save(); const flt=(p.bri!=100||p.con!=100||p.sat!=100)?`brightness(${p.bri}%) contrast(${p.con}%) saturate(${p.sat}%)`:'none'; if('filter' in ctx)ctx.filter=flt;
   if(p.mir){ctx.translate(W,0); ctx.scale(-1,1);} ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H); vedFrame(ctx,v,W,H,p); ctx.restore();
   if(p.zones.length){// flou par réduction / agrandissement (marche partout, rapide)
     const k=Math.max(2,Math.round(p.blur/2)), bw=Math.max(8,Math.round(W/k)), bh=Math.max(8,Math.round(H/k)); VE_BLUR.width=bw; VE_BLUR.height=bh; const b=VE_BLUR.getContext('2d'); b.imageSmoothingEnabled=true; b.drawImage(ctx.canvas,0,0,bw,bh);
     ctx.save(); ctx.beginPath(); if(p.inv)ctx.rect(0,0,W,H); for(const z of p.zones)ctx.rect(z.x*W,z.y*H,z.w*W,z.h*H); ctx.clip(p.inv?'evenodd':'nonzero'); ctx.imageSmoothingEnabled=true; ctx.drawImage(VE_BLUR,0,0,W,H); ctx.restore();}
-  const draw=(s,x,y,size,col,bg,al)=>{if(!s)return; const fs=Math.round(size*H/100); ctx.font=`800 ${fs}px Inter,system-ui,sans-serif`; ctx.textBaseline='middle'; ctx.textAlign=al||'center'; const w=ctx.measureText(s).width, px=x*W, py=y*H;
+  const draw=(s,x,y,size,col,bg,al,wt)=>{if(!s)return; const fs=Math.round(size*Math.min(W,H*1.4)/100); ctx.font=`${wt||800} ${fs}px Inter,system-ui,sans-serif`; ctx.textBaseline='middle'; ctx.textAlign=al||'center'; const w=ctx.measureText(s).width, px=x*W, py=y*H;
     if(bg){ctx.fillStyle='rgba(0,0,0,.55)'; const x0=al==='left'?px:px-w/2; ctx.beginPath(); (ctx.roundRect?ctx.roundRect(x0-fs*.4,py-fs*.7,w+fs*.8,fs*1.4,fs*.3):ctx.rect(x0-fs*.4,py-fs*.7,w+fs*.8,fs*1.4)); ctx.fill();} else {ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=fs*.25;}
     ctx.fillStyle=col; ctx.fillText(s,px,py); ctx.shadowBlur=0;};
-  for(const x of p.texts)draw(x.s,x.x,x.y,x.z,x.c,x.bg);
-  if(p.song){const s=vedSongAt(t); draw(s?'♪ '+s:'',0.04,0.9,5,'#fff',true,'left');}}
+  for(const x of p.texts)if((x.f==null||t>=x.f)&&(x.t==null||t<=x.t))draw(x.s,x.x,x.y,x.z,x.c,x.bg);
+  if(p.song){const s=vedSongAt(t); draw(s?'♪ '+s:'',0.04,0.9,5,'#fff',true,'left');}
+  const c=p.card, o=vedOutT(p,t);
+  if(c&&c.on&&o<c.d){const al=Math.max(0,Math.min(1,(c.d-o)/0.5)); ctx.save(); ctx.globalAlpha=al; ctx.fillStyle='rgba(8,8,12,.72)'; ctx.fillRect(0,0,W,H);
+    draw(c.t1,.5,c.t2?.44:.5,9,'#ffffff',false); draw(c.t2,.5,.57,4.6,'#5eead4',false,'center',600); ctx.restore();}
+  const g=vedFade(p,t); if(g<1){ctx.fillStyle=`rgba(0,0,0,${1-g})`; ctx.fillRect(0,0,W,H);}}
 function vedCvSize(){const v=VE.v; if(!v||!VE.cv)return; const [W,H]=vedSize(VE.p,v.videoWidth||1280,v.videoHeight||720,false), s=Math.min(1,1280/Math.max(W,H)); VE.cv.width=Math.round(W*s); VE.cv.height=Math.round(H*s);}
 function vedDraw(){const v=VE.v, cv=VE.cv; if(!v||!cv||v.readyState<2)return; vedRender(cv.getContext('2d'),v,cv.width,cv.height,VE.p,v.currentTime); vedOverlay();}
 function vedHead(){const v=VE.v; if(!v||!VE.dur)return; $('#veHead').style.left=(v.currentTime/VE.dur*100)+'%'; $('#veCur').textContent=vfmt(v.currentTime);}
+// frise : images de la vidéo + forme d'onde du son (relevée pendant l'enregistrement)
+function vedWave(){const m=vidMeta(VE.n), c=$('#veWave'); if(!c)return; const lv=m.lv||[]; c.hidden=!lv.length; if(!lv.length)return;
+  const r=c.getBoundingClientRect(), W=c.width=Math.max(200,Math.round(r.width*2)), H=c.height=60, x=c.getContext('2d'), span=(lv.length/(m.lvr||2))||VE.dur, k=span/(VE.dur||span);
+  x.clearRect(0,0,W,H); x.fillStyle='rgba(255,255,255,.55)'; for(let i=0;i<W;i++){const j=Math.floor(i/W*lv.length/k); if(j>=lv.length)break; const a=(lv[j]||0)/99*H; x.fillRect(i,H-a,1,a);}}
+async function vedStrip(n){const c=$('#veStrip'); if(!c||!VE.dur)return; const r=c.getBoundingClientRect(), N=Math.max(6,Math.min(16,Math.round(r.width/70))), H=c.height=90, cw=Math.round(H*16/9), W=c.width=N*cw, x=c.getContext('2d');
+  const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.crossOrigin='anonymous'; v.preload='auto'; v.src=vidSrc(n);
+  try{await new Promise((ok,ko)=>{v.onloadeddata=ok; v.onerror=ko; setTimeout(ko,8000);});
+    for(let i=0;i<N;i++){if(VE.n!==n)break; v.currentTime=(i+0.5)*VE.dur/N; await new Promise((ok,ko)=>{v.onseeked=ok; setTimeout(ok,2500);}); const W0=v.videoWidth||16, H0=v.videoHeight||9, s=Math.max(cw/W0,H/H0); x.save(); x.beginPath(); x.rect(i*cw,0,cw,H); x.clip(); x.drawImage(v,i*cw+(cw-W0*s)/2,(H-H0*s)/2,W0*s,H0*s); x.restore();}}catch(_){}
+  v.removeAttribute('src'); v.load();}
 function vedUI(){const p=VE.p, d=VE.dur||1, m=vidMeta(VE.n);
   $('#veFmts').innerHTML=VE_FMT.map(f=>`<button data-e="fmt" data-v="${f[0]}" class="vefmt${p.fmt===f[0]?' on':''}"><i style="${f[2]?`aspect-ratio:${f[2]}/${f[3]}`:''}" class="${f[2]?'':'orig'}"></i><b>${f[0]==='orig'?'Origine':f[0]}</b><small>${f[1]}</small></button>`).join('');
   $('#veFitRow').hidden=p.fmt==='orig'; el_on($('#veFitRow'),'[data-v]',x=>x.dataset.v===p.fit); $('#veZoom').value=p.zoom; $('#veZoomV').textContent=p.zoom+' %';
   $('#veDur').textContent=vfmt(VE.dur); $('#veA').textContent=vfmt(p.a); $('#veB').textContent=vfmt(p.b);
-  $('#veKeep').textContent=(p.a>0.5||p.b<VE.dur-0.5)?'Gardé : '+vfmt(p.a)+' → '+vfmt(p.b)+' ('+vfmt(p.b-p.a)+')':'';
+  const od=vedOutDur(p); $('#veKeep').textContent=Math.abs(od-VE.dur)>0.5?'Durée finale '+vfmt(od):'';
   $('#veTrim').style.left=(p.a/d*100)+'%'; $('#veTrim').style.width=((p.b-p.a)/d*100)+'%';
+  $('#veCutTl').innerHTML=(p.cuts||[]).map((c,i)=>`<div class="vecut" style="left:${c[0]/d*100}%;width:${(c[1]-c[0])/d*100}%"><i data-c="${i}:0"></i><i data-c="${i}:1"></i></div>`).join('');
+  $('#veCuts').innerHTML=(p.cuts||[]).map((c,i)=>`<div class="veitem vecutit"><span>Retiré <b>${vfmt(c[0])} → ${vfmt(c[1])}</b></span><span class="sp"></span><button data-e="cuta" data-i="${i}">Début ici</button><button data-e="cutb" data-i="${i}">Fin ici</button><button data-e="cutdel" data-i="${i}" aria-label="Remettre ce passage">${VREC_ICO(VI.trash,16)}</button></div>`).join('');
   const mk=(m.marks||[]).filter(x=>x.ti), cols=['#5eead4','#a78bfa','#fb923c','#f472b6','#60a5fa','#facc15'];
   const segs=mk.map((x,i)=>({ti:x.ti,a:x.t,b:i+1<mk.length?mk[i+1].t:VE.dur,c:cols[i%cols.length]}));
   $('#veSegs').innerHTML=segs.map(s=>`<span style="left:${s.a/d*100}%;width:${(s.b-s.a)/d*100}%;--c:${s.c}">♪ ${esc(s.ti)}</span>`).join('');
   $('#veSongs').innerHTML=segs.length>1?'<small>Garder seulement :</small>'+segs.map((s,i)=>`<button data-e="song" data-i="${i}" style="--c:${s.c}" class="${Math.abs(p.a-s.a)<0.3&&Math.abs(p.b-s.b)<0.3?'on':''}">♪ ${esc(s.ti)} <small>${vfmt(s.b-s.a)}</small></button>`).join(''):'';
   VE.segs=segs;
+  $('#veCard').checked=!!p.card.on; $('#veCardF').hidden=!p.card.on; if(document.activeElement!==$('#veC1'))$('#veC1').value=p.card.t1||''; if(document.activeElement!==$('#veC2'))$('#veC2').value=p.card.t2||''; $('#veCd').value=p.card.d; $('#veCdV').textContent=p.card.d+' s';
+  $('#veFin').value=p.fin; $('#veFinV').textContent=p.fin?p.fin+' s':'aucun'; $('#veFout').value=p.fout; $('#veFoutV').textContent=p.fout?p.fout+' s':'aucun';
   $('#veZones').innerHTML=p.zones.map((z,i)=>`<div class="veitem"><span>Zone ${i+1}</span><span class="sp"></span><button data-e="zdel" data-i="${i}" aria-label="Supprimer">${VREC_ICO(VI.trash,16)}</button></div>`).join('');
   $('#veBlur').value=p.blur; $('#veInv').checked=p.inv; $('#veSong').checked=p.song; $('#veBri').value=p.bri; $('#veCon').value=p.con; $('#veSat').value=p.sat; $('#veMir').checked=p.mir; $('#veVol').value=p.vol; $('#veVolV').textContent=p.vol+' %'; $('#veLite').checked=p.lite;
   const COLS=['#ffffff','#fde047','#5eead4','#fb923c','#f472b6','#111111'];
-  $('#veTexts').innerHTML=p.texts.map((x,i)=>`<div class="vetx"><input data-t="s" data-i="${i}" value="${esc(x.s)}" placeholder="Ton texte"><div class="verow"><input type="range" min="3" max="14" data-t="z" data-i="${i}" value="${x.z}" aria-label="Taille">${COLS.map(c=>`<button data-e="tcol" data-i="${i}" data-c="${c}" class="vesw${x.c===c?' on':''}" style="--c:${c}" aria-label="Couleur"></button>`).join('')}<label class="vechk"><input type="checkbox" data-t="bg" data-i="${i}"${x.bg?' checked':''}>Fond</label><button data-e="tdel" data-i="${i}" aria-label="Supprimer">${VREC_ICO(VI.trash,16)}</button></div></div>`).join('');
+  $('#veTexts').innerHTML=p.texts.map((x,i)=>`<div class="vetx"><input data-t="s" data-i="${i}" value="${esc(x.s)}" placeholder="Ton texte"><div class="verow"><input type="range" min="3" max="14" data-t="z" data-i="${i}" value="${x.z}" aria-label="Taille">${COLS.map(c=>`<button data-e="tcol" data-i="${i}" data-c="${c}" class="vesw${x.c===c?' on':''}" style="--c:${c}" aria-label="Couleur"></button>`).join('')}<label class="vechk"><input type="checkbox" data-t="bg" data-i="${i}"${x.bg?' checked':''}>Fond</label><button data-e="tdel" data-i="${i}" aria-label="Supprimer">${VREC_ICO(VI.trash,16)}</button></div>
+    <div class="verow vetime2"><span>${x.f==null&&x.t==null?'Toute la vidéo':`De ${x.f==null?'début':vfmt(x.f)} à ${x.t==null?'fin':vfmt(x.t)}`}</span><span class="sp"></span><button data-e="tfrom" data-i="${i}">Dès ici</button><button data-e="tto" data-i="${i}">Jusqu’ici</button>${x.f!=null||x.t!=null?`<button data-e="tall" data-i="${i}">Partout</button>`:''}</div></div>`).join('');
   vedDraw(); vedOverlay();}
 function vedOverlay(){const ov=$('#veOv'), cv=VE.cv; if(!ov||!cv)return; const r=cv.getBoundingClientRect(), pr=ov.parentNode.getBoundingClientRect();
   Object.assign(ov.style,{left:(r.left-pr.left)+'px',top:(r.top-pr.top)+'px',width:r.width+'px',height:r.height+'px'});
   const want=VE.p.zones.length+'|'+VE.p.texts.length; if(ov.dataset.k!==want){ov.dataset.k=want;
     ov.innerHTML=VE.p.zones.map((z,i)=>`<div class="vez" data-z="${i}"><i data-rs="1"></i></div>`).join('')+VE.p.texts.map((x,i)=>`<div class="vet" data-t="${i}"></div>`).join('');}
+  const t=VE.v?VE.v.currentTime:0;
   ov.querySelectorAll('.vez').forEach(d=>{const z=VE.p.zones[+d.dataset.z]; Object.assign(d.style,{left:z.x*100+'%',top:z.y*100+'%',width:z.w*100+'%',height:z.h*100+'%'});});
-  ov.querySelectorAll('.vet').forEach(d=>{const x=VE.p.texts[+d.dataset.t], fs=x.z*r.height/100; Object.assign(d.style,{left:x.x*100+'%',top:x.y*100+'%',width:Math.max(40,(x.s.length||4)*fs*.6)+'px',height:fs*1.5+'px'});});}
+  ov.querySelectorAll('.vet').forEach(d=>{const x=VE.p.texts[+d.dataset.t], fs=x.z*Math.min(r.width,r.height*1.4)/100; d.classList.toggle('off',!((x.f==null||t>=x.f)&&(x.t==null||t<=x.t))); Object.assign(d.style,{left:x.x*100+'%',top:x.y*100+'%',width:Math.max(40,(x.s.length||4)*fs*.6)+'px',height:fs*1.5+'px'});});}
 function vedWire(el){
-  el.addEventListener('click',async e=>{const b=e.target.closest('[data-e]'); if(!b)return; const k=b.dataset.e, p=VE.p, v=VE.v, i=+b.dataset.i;
-    if(k==='back'){vedStore(); vedClose();}
-    else if(k==='play'){if(!v)return; if(v.paused){if(v.currentTime<p.a||v.currentTime>=p.b-0.1)v.currentTime=p.a; v.play().catch(()=>{});} else v.pause();}
-    else if(k==='seta'){p.a=Math.min(v.currentTime,p.b-0.5); vedUI();}
-    else if(k==='setb'){p.b=Math.max(v.currentTime,p.a+0.5); vedUI();}
-    else if(k==='all'){p.a=0; p.b=VE.dur; vedUI();}
-    else if(k==='song'){const s=VE.segs[i]; p.a=s.a; p.b=s.b; v.currentTime=s.a; vedUI();}
-    else if(k==='fmt'){p.fmt=b.dataset.v; p.px=p.py=0; vedCvSize(); $('#veOv').dataset.k=''; vedUI();}
-    else if(k==='fit'){p.fit=b.dataset.v; vedUI();}
-    else if(k==='zone'){p.zones.push({x:.35,y:.25,w:.3,h:.35}); vedUI();}
-    else if(k==='zdel'){p.zones.splice(i,1); vedUI();}
-    else if(k==='text'){const t=$('#veTi').value.trim(); p.texts.push({s:t||'Mon texte',x:.5,y:.12,z:7,c:'#ffffff',bg:false}); vedUI();}
-    else if(k==='tdel'){p.texts.splice(i,1); vedUI();}
-    else if(k==='tcol'){p.texts[i].c=b.dataset.c; vedUI();}
-    else if(k==='imgreset'){Object.assign(p,{bri:100,con:100,sat:100,mir:false}); vedUI();}
-    else if(k==='del'){if(await vidDelete(VE.n)){vedClose(); toast('Prise supprimée');}}
-    else if(k==='save'||k==='share')vedExport(k);
-    else if(k==='cancel')VE.cancel=true;});
+  el.addEventListener('click',async e=>{const b=e.target.closest('[data-e]'); if(!b)return; const k=b.dataset.e, p=VE.p, v=VE.v, i=+b.dataset.i, now=v?v.currentTime:0;
+    if(k==='back'){vedClose(); return;}
+    if(k==='play'){if(!v)return; if(v.paused){if(v.currentTime<p.a||v.currentTime>=p.b-0.1)v.currentTime=p.a; v.play().catch(()=>{});} else v.pause(); return;}
+    if(k==='j'){if(!v)return; v.pause(); const dd=b.dataset.d, st=dd==='f'?1/30:dd==='-f'?-1/30:+dd; v.currentTime=Math.max(0,Math.min(VE.dur,v.currentTime+st)); return;}
+    if(k==='undo')return vedUndo(); if(k==='redo')return vedRedo();
+    if(k==='del'){if(await vidDelete(VE.n)){VE.n=null; vedClose(); toast('Prise supprimée');} return;}
+    if(k==='save'||k==='share')return vedExport(k);
+    if(k==='cancel'){VE.cancel=true; return;}
+    if(k==='seta')p.a=Math.min(now,p.b-0.5);
+    else if(k==='setb')p.b=Math.max(now,p.a+0.5);
+    else if(k==='all'){p.a=0; p.b=VE.dur; p.cuts=[];}
+    else if(k==='song'){const s=VE.segs[i]; p.a=s.a; p.b=s.b; v.currentTime=s.a;}
+    else if(k==='cut'){const a=Math.max(p.a,Math.min(now,p.b-0.5)); p.cuts.push([a,Math.min(p.b,a+5)]); $('#vidEd details[data-s=cut]').open=true;}
+    else if(k==='cuta'){p.cuts[i][0]=Math.min(now,p.cuts[i][1]-0.2);} else if(k==='cutb'){p.cuts[i][1]=Math.max(now,p.cuts[i][0]+0.2);} else if(k==='cutdel'){p.cuts.splice(i,1);}
+    else if(k==='fmt'){p.fmt=b.dataset.v; p.px=p.py=0; vedCvSize(); $('#veOv').dataset.k='';}
+    else if(k==='fit')p.fit=b.dataset.v;
+    else if(k==='zone')p.zones.push({x:.35,y:.25,w:.3,h:.35});
+    else if(k==='zdel')p.zones.splice(i,1);
+    else if(k==='text'){const t=$('#veTi').value.trim(); p.texts.push({s:t||'Mon texte',x:.5,y:.12,z:7,c:'#ffffff',bg:false,f:null,t:null});}
+    else if(k==='tdel')p.texts.splice(i,1);
+    else if(k==='tcol')p.texts[i].c=b.dataset.c;
+    else if(k==='tfrom')p.texts[i].f=now; else if(k==='tto')p.texts[i].t=now; else if(k==='tall'){p.texts[i].f=null; p.texts[i].t=null;}
+    else if(k==='imgreset')Object.assign(p,{bri:100,con:100,sat:100,mir:false});
+    else return;
+    vedUI(); vedCommit();});
   el.addEventListener('input',e=>{const t=e.target, p=VE.p; if(!p)return;
-    const map={veBlur:'blur',veBri:'bri',veCon:'con',veSat:'sat',veVol:'vol',veZoom:'zoom'}; if(map[t.id]){p[map[t.id]]=+t.value; if(t.id==='veVol')$('#veVolV').textContent=t.value+' %'; if(t.id==='veZoom')$('#veZoomV').textContent=t.value+' %'; vedDraw(); return;}
+    const map={veBlur:'blur',veBri:'bri',veCon:'con',veSat:'sat',veVol:'vol',veZoom:'zoom',veFin:'fin',veFout:'fout'}; if(map[t.id]){p[map[t.id]]=+t.value;
+      if(t.id==='veVol')$('#veVolV').textContent=t.value+' %'; if(t.id==='veZoom')$('#veZoomV').textContent=t.value+' %'; if(t.id==='veFin')$('#veFinV').textContent=+t.value?t.value+' s':'aucun'; if(t.id==='veFout')$('#veFoutV').textContent=+t.value?t.value+' s':'aucun'; vedDraw(); return;}
     if(t.id==='veInv'){p.inv=t.checked;} else if(t.id==='veSong'){p.song=t.checked;} else if(t.id==='veMir'){p.mir=t.checked;} else if(t.id==='veLite'){p.lite=t.checked;}
+    else if(t.id==='veCard'){p.card.on=t.checked; $('#veCardF').hidden=!t.checked; if(t.checked&&VE.v){VE.v.pause(); VE.v.currentTime=vedKeep(p)[0]?vedKeep(p)[0][0]:p.a;}} else if(t.id==='veC1')p.card.t1=t.value; else if(t.id==='veC2')p.card.t2=t.value; else if(t.id==='veCd'){p.card.d=+t.value; $('#veCdV').textContent=t.value+' s';}
     else if(t.dataset.t){const x=p.texts[+t.dataset.i]; if(t.dataset.t==='s')x.s=t.value; else if(t.dataset.t==='z')x.z=+t.value; else if(t.dataset.t==='bg')x.bg=t.checked;}
     vedDraw();});
-  // glisser : zones, textes, poignées de coupe, tête de lecture
-  el.addEventListener('pointerdown',e=>{const p=VE.p; if(!p)return; const z=e.target.closest('.vez'), tx=e.target.closest('.vet'), h=e.target.closest('[data-h]'), tl=e.target.closest('#veTl');
+  el.addEventListener('change',e=>{if(e.target.closest('.vepanel'))vedCommit();});
+  // glisser : zones, textes, cadrage, poignées de coupe et de passages retirés, tête de lecture
+  el.addEventListener('pointerdown',e=>{const p=VE.p; if(!p)return; const z=e.target.closest('.vez'), tx=e.target.closest('.vet'), h=e.target.closest('[data-h]'), cc=e.target.closest('[data-c]'), tl=e.target.closest('#veTl');
     if(z||tx){const ov=$('#veOv').getBoundingClientRect(), o=z?p.zones[+z.dataset.z]:p.texts[+tx.dataset.t]; VE.drag={kind:z?(e.target.dataset.rs?'rs':'z'):'t',o,ov,sx:e.clientX,sy:e.clientY,x:o.x,y:o.y,w:o.w,h:o.h}; e.preventDefault(); el.setPointerCapture(e.pointerId);}
     else if(e.target.id==='veCv'&&(p.fmt!=='orig'||p.zoom>100)){VE.drag={kind:'pan',sx:e.clientX,sy:e.clientY,px:p.px||0,py:p.py||0,r:VE.cv.getBoundingClientRect()}; e.preventDefault(); el.setPointerCapture(e.pointerId);}
     else if(h){VE.drag={kind:'h',w:h.dataset.h,tl:$('#veTl').getBoundingClientRect()}; e.preventDefault(); el.setPointerCapture(e.pointerId);}
+    else if(cc){const [ci,ce]=cc.dataset.c.split(':').map(Number); VE.drag={kind:'c',ci,ce,tl:$('#veTl').getBoundingClientRect()}; e.preventDefault(); el.setPointerCapture(e.pointerId);}
     else if(tl){VE.drag={kind:'seek',tl:tl.getBoundingClientRect()}; vedMove(e); el.setPointerCapture(e.pointerId);}});
   el.addEventListener('pointermove',e=>{if(VE.drag)vedMove(e);});
-  el.addEventListener('pointerup',()=>{if(VE.drag&&VE.drag.kind==='h'&&VE.v)VE.v.currentTime=VE.drag.w==='a'?VE.p.a:Math.max(VE.p.a,VE.p.b-2); VE.drag=null;});
-  addEventListener('resize',()=>{if(!el.hidden)vedOverlay();});
-  window.addEventListener('keydown',e=>{if(el.hidden)return; if(e.target.closest&&e.target.closest('input,textarea,select'))return; if(e.key==='Escape'){vedStore(); vedClose();} else if(e.key===' '){e.preventDefault(); el.querySelector('[data-e=play]').click();} e.stopImmediatePropagation();},true);}
+  el.addEventListener('pointerup',()=>{const d=VE.drag; VE.drag=null; if(!d)return; if(d.kind==='h'&&VE.v)VE.v.currentTime=d.w==='a'?VE.p.a:Math.max(VE.p.a,VE.p.b-2); if(d.kind!=='seek')vedCommit();});
+  addEventListener('resize',()=>{if(!el.hidden){vedOverlay(); vedWave();}});
+  window.addEventListener('keydown',e=>{if(el.hidden)return; if(e.target.closest&&e.target.closest('input:not([type=range]):not([type=checkbox]),textarea,select'))return; const v=VE.v;
+    if(e.key==='Escape')vedClose();
+    else if(e.key===' '){e.preventDefault(); el.querySelector('[data-e=play]').click();}
+    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault(); e.shiftKey?vedRedo():vedUndo();}
+    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault(); vedRedo();}
+    else if(v&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault(); v.pause(); v.currentTime=Math.max(0,Math.min(VE.dur,v.currentTime+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?5:1)));}
+    else if(v&&(e.key===','||e.key==='.')){v.pause(); v.currentTime=Math.max(0,Math.min(VE.dur,v.currentTime+(e.key===','?-1:1)/30));}
+    e.stopImmediatePropagation();},true);}
 function vedMove(e){const d=VE.drag, p=VE.p; const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-  if(d.kind==='z'||d.kind==='t'){d.o.x=cl(d.x+(e.clientX-d.sx)/d.ov.width,d.kind==='t'?0:0,d.kind==='t'?1:1-d.o.w); d.o.y=cl(d.y+(e.clientY-d.sy)/d.ov.height,0,d.kind==='t'?1:1-d.o.h); vedDraw();}
+  if(d.kind==='z'||d.kind==='t'){d.o.x=cl(d.x+(e.clientX-d.sx)/d.ov.width,0,d.kind==='t'?1:1-d.o.w); d.o.y=cl(d.y+(e.clientY-d.sy)/d.ov.height,0,d.kind==='t'?1:1-d.o.h); vedDraw();}
   else if(d.kind==='pan'){p.px=cl(d.px+(e.clientX-d.sx)/d.r.width*2,-1,1); p.py=cl(d.py+(e.clientY-d.sy)/d.r.height*2,-1,1); vedDraw();}
   else if(d.kind==='rs'){d.o.w=cl(d.w+(e.clientX-d.sx)/d.ov.width,.05,1-d.o.x); d.o.h=cl(d.h+(e.clientY-d.sy)/d.ov.height,.05,1-d.o.y); vedDraw();}
   else {const t=cl((e.clientX-d.tl.left)/d.tl.width,0,1)*VE.dur;
     if(d.kind==='h'){if(d.w==='a')p.a=Math.min(t,p.b-0.5); else p.b=Math.max(t,p.a+0.5); if(VE.v)VE.v.currentTime=d.w==='a'?p.a:p.b; vedUI();}
+    else if(d.kind==='c'){const c=p.cuts[d.ci]; if(d.ce===0)c[0]=Math.min(t,c[1]-0.2); else c[1]=Math.max(t,c[0]+0.2); if(VE.v)VE.v.currentTime=c[d.ce]; vedUI();}
     else if(VE.v){VE.v.currentTime=t; vedHead();}}}
 function vedBusy(on,t,f){const b=$('#veBusy'); if(!b)return; b.hidden=!on; if(t)$('#veBusyT').textContent=t; $('#veBusyP').style.width=Math.round((f||0)*100)+'%';}
 async function vedQuick(n,act){vedOpen(n); await new Promise(r=>setTimeout(r,600)); vedExport(act);}
-// produit le fichier final : la prise telle quelle, coupée sans réencodage (appli), ou recalculée image par image (effets)
+// produit le fichier final : la prise telle quelle, coupée sans réencodage (appli), ou recalculée image par image (effets, passages retirés)
 async function vedBuild(){const p=VE.p, n=VE.n, full=p.a<0.3&&p.b>VE.dur-0.3, fx=vedEffects(p), key=JSON.stringify(p);
   if(VE.out&&VE.out.key===key)return VE.out.n;
   let out=null;
@@ -10714,28 +10827,30 @@ async function vedBuild(){const p=VE.p, n=VE.n, full=p.a<0.3&&p.b>VE.dur-0.3, fx
   else if(!fx&&APP&&Android.videoTrim){vedBusy(true,'Découpe…',.5); const dst=n.replace(/\.(\w+)$/,'')+'-coupe-'+Date.now().toString(36)+'.'+(n.split('.').pop()); const r=await vidCall('videoTrim',n,dst,p.a,p.b); if(r)out=r;}
   if(!out)out=await vedRecode();
   vedBusy(false); if(!out)return null;
-  if(out!==n){const m=vidMeta(n); S.vidMeta[out]={ti:($('#veTi').value.trim()||m.ti)+' (montage)',d:Date.now(),dur:p.b-p.a,marks:(m.marks||[]).filter(x=>x.t<p.b).map(x=>({t:Math.max(0,x.t-p.a),ti:x.ti})),src:n}; save();}
+  if(out!==n){const m=vidMeta(n); S.vidMeta[out]={ti:($('#veTi').value.trim()||m.ti)+' (montage)',d:Date.now(),dur:vedOutDur(p),marks:(m.marks||[]).filter(x=>x.t<p.b).map(x=>({t:vedOutT(p,Math.max(x.t,p.a)),ti:x.ti,id:x.id})),songs:m.songs,src:n}; save(); vidThumb(out);}
   VE.out={key,n:out}; return out;}
-async function vedRecode(){const p=VE.p, n=VE.n; VE.cancel=false; vedBusy(true,'Montage de la vidéo… (en temps réel, garde l’écran allumé)',0);
+async function vedRecode(){const p=VE.p, n=VE.n, keep=vedKeep(p), total=vedOutDur(p); VE.cancel=false; vedBusy(true,'Montage de la vidéo… (en temps réel, garde l’écran allumé)',0);
   const v=document.createElement('video'); v.playsInline=true; v.crossOrigin='anonymous'; v.preload='auto'; v.src=vidSrc(n);
   await new Promise((ok,ko)=>{v.onloadeddata=ok; v.onerror=()=>ko(new Error('lecture'));}).catch(()=>null); if(v.readyState<2){toast('Lecture impossible'); return null;}
   const [W,H]=vedSize(p,v.videoWidth||1280,v.videoHeight||720,p.lite);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d');
-  const vs=cv.captureStream(30); let ac=null;
-  try{ac=new (window.AudioContext||window.webkitAudioContext)(); const src=ac.createMediaElementSource(v), g=ac.createGain(); g.gain.value=p.vol/100; const dst=ac.createMediaStreamDestination(); src.connect(g); g.connect(dst); dst.stream.getAudioTracks().forEach(t=>vs.addTrack(t));}catch(_){}
+  const vs=cv.captureStream(30); let ac=null, g=null;
+  try{ac=new (window.AudioContext||window.webkitAudioContext)(); const src=ac.createMediaElementSource(v); g=ac.createGain(); g.gain.value=p.vol/100*vedFade(p,keep[0][0]); const dst=ac.createMediaStreamDestination(); src.connect(g); g.connect(dst); dst.stream.getAudioTracks().forEach(t=>vs.addTrack(t));}catch(_){}
   const mime=recMime(), ext=/mp4/.test(mime)?'mp4':'webm', name=n.replace(/\.(\w+)$/,'')+'-montage-'+Date.now().toString(36)+'.'+ext, and=!!(APP&&Android.videoOpen);
   if(and&&!Android.videoOpen(name,mime.split(';')[0]||'video/webm')){toast('Impossible de créer le fichier'); return null;}
   const mr=new MediaRecorder(vs,Object.assign({videoBitsPerSecond:p.lite?1.2e6:(H>=1000?6e6:3.5e6),audioBitsPerSecond:p.lite?96000:192000},mime?{mimeType:mime}:{}));
   const chunks=[]; let q=Promise.resolve(), ok=true;
   mr.ondataavailable=ev=>{if(!ev.data||!ev.data.size)return; if(and){const b=ev.data; q=q.then(async()=>{if(!Android.videoAppend(await blobB64(b)))ok=false;});} else chunks.push(ev.data);};
   let wl=null; try{wl=await navigator.wakeLock.request('screen');}catch(_){}
-  v.currentTime=p.a; await new Promise(r=>v.onseeked=r);
-  const done=new Promise(r=>mr.onstop=r);
-  vedRender(ctx,v,W,H,p,v.currentTime); mr.start(1000); await v.play().catch(()=>{});
-  await new Promise(res=>{const step=()=>{if(VE.cancel||v.ended||v.currentTime>=p.b){res(); return;} vedRender(ctx,v,W,H,p,v.currentTime); vedBusy(true,null,(v.currentTime-p.a)/Math.max(0.1,p.b-p.a));
-      if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(step); else requestAnimationFrame(step);}; step();
-    v.onended=res;});
-  v.pause(); mr.stop(); await done; try{ac&&ac.close();}catch(_){} try{wl&&wl.release();}catch(_){} v.removeAttribute('src'); v.load();
+  const done=new Promise(r=>mr.onstop=r); let started=false;
+  for(const [s,e] of keep){if(VE.cancel)break;
+    v.currentTime=s; await new Promise(r=>{v.onseeked=r; setTimeout(r,4000);}); vedRender(ctx,v,W,H,p,v.currentTime);
+    if(!started){mr.start(1000); started=true;} else if(mr.state==='paused')mr.resume();
+    await v.play().catch(()=>{});
+    await new Promise(res=>{const step=()=>{if(VE.cancel||v.ended||v.currentTime>=e){res(); return;} const t=v.currentTime; vedRender(ctx,v,W,H,p,t); if(g&&ac)g.gain.setTargetAtTime(p.vol/100*vedFade(p,t),ac.currentTime,0.03);
+        vedBusy(true,null,vedOutT(p,t)/Math.max(0.1,total)); if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(step); else requestAnimationFrame(step);}; step(); v.onended=res;});
+    v.pause(); if(mr.state==='recording')mr.pause();}
+  if(mr.state!=='inactive')mr.stop(); await done; try{ac&&ac.close();}catch(_){} try{wl&&wl.release();}catch(_){} v.removeAttribute('src'); v.load();
   if(VE.cancel){if(and)Android.videoAbort(); toast('Montage annulé'); return null;}
   if(and){await q; const r=Android.videoClose(); return ok&&r?r:null;}
   const blob=new Blob(chunks,{type:mr.mimeType||mime}); REC.mem[name]={blob,url:URL.createObjectURL(blob),m:Date.now()}; return name;}
@@ -13054,7 +13169,7 @@ function spEmbed(s){return muEmbed(s,'spotify');}
 /* fenêtre « Écouter » : coller un lien, ou chercher dans Deezer / Apple Music sans compte */
 let MUS=null;
 function muBox(s){MUS=s.id; $('#muT').textContent=s.q; $('#muIn').value=''; $('#muMsg').textContent=''; $('#muRes').innerHTML=''; muDraw(); modal('#muBox',true);}
-function muDraw(){const s=songById(MUS); if(!s)return;
+function muDraw(){const s=songById(MUS); if(!s)return; setTimeout(()=>{try{vidSongBlock(s);}catch(_){}},0);
   $('#muSvcs').innerHTML=MUK.map(k=>{const M=MU[k], id=M.id(s); return `<div class="murow"><span class="mudot" style="background:${M.c}"></span><b>${M.n}</b><span class="lab grow">${id?'✓ '+esc(M.nm(s)||'lié'):''}</span>${id?`<button class="sm" data-mup="${k}">▶</button><button class="sm" data-mux="${k}">Retirer</button>`:''}<button class="sm" data-muf="${k}">${id?'Changer':'Chercher'}</button></div>`;}).join('');}
 async function muTake(v){const s=songById(MUS); if(!s)return; let p=parseMu(v);
   if(p&&p.short){$('#muMsg').textContent='Lien court : je le suis…'; p=await resolveMu(p.short); if(!p){$('#muMsg').textContent=APP?'Ce lien n\'a pas pu être lu.':'Les liens courts ne se lisent que dans l\'appli Android. Ouvre-le, puis copie l\'adresse de la page du titre.'; return;}}

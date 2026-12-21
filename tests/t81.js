@@ -7,6 +7,7 @@ await p.goto(APPURL); await p.waitForTimeout(1500);
 await p.evaluate(()=>{const a=newSongObj('Tatouée'), c=newSongObj('Les Copains'); a.text='[Verse]\nC      G\nla la la\nAm     F\nlo lo lo\n'; c.text='[Chorus]\nD\nyo yo\n'; S.songs.push(a,c); save(); openViewer([{s:a},{s:c}],0);});
 await p.waitForTimeout(800);
 await p.evaluate(()=>$('#vrecPill').click()); await p.waitForTimeout(1500);
+console.log(tag,'vumètre', await p.evaluate(()=>JSON.stringify({vis:!$('#vrec .vrvu').hidden,w:$('#vrecVu').style.width})));
 console.log(tag,'fenêtre', await p.evaluate(()=>JSON.stringify({vis:!$('#vrec').hidden,opt:$('#vrecOpt').open,stream:!!REC.stream,w:$('#vrec').offsetWidth})));
 await p.screenshot({path:__dirname+'/shots/t81_'+tag+'_0.png'});
 if(tag==='Galaxy'){ // couloir par glisser vers le bord droit
@@ -30,7 +31,12 @@ await p.click('#vrecLast [data-r=edit]'); await p.waitForTimeout(1500);
 console.log('éditeur', await p.evaluate(()=>JSON.stringify({open:!$('#vedit').hidden,dur:VE.dur,cv:[VE.cv.width,VE.cv.height],segs:VE.segs.length})));
 await p.screenshot({path:"shots/t81_dbg.png"}); await p.click('#vidEd summary:has-text("Flou")'); await p.click('#vidEd [data-e=zone]'); await p.click('#vidEd summary:has-text("Texte")'); await p.click('#vidEd [data-e=text]'); await p.click('#veSong');
 await p.click('#vidEd [data-e=fmt][data-v="9:16"]'); await p.click('#vidEd [data-e=fit][data-v="fit"]'); console.log('fmt', await p.evaluate(()=>VE.cv.width+'x'+VE.cv.height));
-await p.click('#vidEd summary:has-text("Couper")'); await p.click('#vidEd [data-e=song][data-i="1"]').catch(e=>console.log('song?',e.message.slice(0,60))); await p.waitForTimeout(600);
+await p.click('#vidEd summary:has-text("Couper")'); await p.evaluate(()=>{VE.v.currentTime=1;}); await p.waitForTimeout(300); await p.click('#vidEd [data-e=cut]'); await p.evaluate(()=>{VE.v.currentTime=1.6;}); await p.waitForTimeout(300); await p.click('#vidEd [data-e=cutb]');
+console.log('passage retiré', await p.evaluate(()=>JSON.stringify({cuts:VE.p.cuts,keep:vedKeep(VE.p),od:vedOutDur(VE.p).toFixed(2),hist:VE.hist.length})));
+await p.click('#vidEd [data-e=undo]'); console.log('annuler', await p.evaluate(()=>JSON.stringify(VE.p.cuts))); await p.click('#vidEd [data-e=redo]'); console.log('rétablir', await p.evaluate(()=>JSON.stringify(VE.p.cuts)));
+await p.click('#vidEd summary:has-text("Début")'); await p.click('#veCard'); await p.evaluate(()=>{const f=$('#veFin'); f.value=1; f.dispatchEvent(new Event('input',{bubbles:true})); const o=$('#veFout'); o.value=1; o.dispatchEvent(new Event('input',{bubbles:true}));}); await p.waitForTimeout(400);
+await p.screenshot({path:__dirname+'/shots/t81_'+tag+'_card.png'});
+await p.click('#vidEd [data-e=all]'); await p.click('#vidEd [data-e=song][data-i="1"]').catch(e=>console.log('song?',e.message.slice(0,60))); await p.waitForTimeout(600);
 await p.screenshot({path:__dirname+'/shots/t81_'+tag+'_ed.png'});
 await p.evaluate(()=>{window._saved=null; window.saveBlob=async(n,bl)=>{window._saved={n,size:bl.size,type:bl.type};};});
 await p.click('#vidEd [data-e=save]'); await p.waitForTimeout(500); await p.screenshot({path:__dirname+'/shots/t81_'+tag+'_busy.png'});
@@ -39,6 +45,8 @@ console.log('export', await p.evaluate(()=>JSON.stringify(window._saved)), await
 console.log('taille sortie', await p.evaluate(async()=>{const n=VE.out&&VE.out.n, o=REC.mem[n]; const v=document.createElement('video'); v.src=o.url; await new Promise(r=>v.onloadedmetadata=r); return v.videoWidth+'x'+v.videoHeight;}));
 await p.click('#vidEd [data-e=back]'); await p.waitForTimeout(300); await p.click('#vrec [data-r=list]'); await p.waitForTimeout(300);
 await p.screenshot({path:__dirname+'/shots/t81_'+tag+'_list.png'});
-console.log('liste', await p.evaluate(()=>$('#vlistV').querySelectorAll('.vlit').length));
+await p.waitForTimeout(2500); console.log('liste', await p.evaluate(()=>JSON.stringify({n:$('#vlistV').querySelectorAll('.vlit').length,img:$('#vlistV').querySelectorAll('.vlic img').length,sec:[...$('#vlistV').querySelectorAll('.vlsec')].map(x=>x.textContent)})));
+await p.screenshot({path:__dirname+'/shots/t81_'+tag+'_list.png'});
+await p.evaluate(()=>{$('#vlistV').hidden=true; muBox(V.list[V.i].s);}); await p.waitForTimeout(500); console.log('écouter', await p.evaluate(()=>$('#muVids')?$('#muVids').querySelectorAll('.muv').length:-1));
 await ctx.close();}
 console.log('erreurs:',errs); await b.close();})();
