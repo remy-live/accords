@@ -2210,6 +2210,29 @@ html[data-design=accords] .hsearch{border-radius:16px!important}
 body.selon #songs .lci,body.selon #songs .lcard{-webkit-user-select:none;user-select:none}
 #songs .lci,#songs .lcard,#songs tr.lrow,#songs .lsi{-webkit-touch-callout:none}
 body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-transform:none!important;letter-spacing:0!important}
+#vslock[aria-pressed=true]{background:var(--acc,#fb923c)!important;color:#111!important;border-color:var(--acc,#fb923c)!important}
+#vslock.hold{transition:box-shadow .65s linear;box-shadow:inset 0 0 0 30px rgba(255,255,255,.35)!important}
+#viewer.slock #vstage .ch,#viewer.slock #vstage .s{cursor:default}#viewer.slock .vctl>button:not(#vslock):not(#vprev):not(#vnext):not(#vscroll),#viewer.slock .vctl>span{opacity:.35}
+#vdPedalX .pxr{display:flex;align-items:center;gap:8px}#vdPedalX kbd{font:700 12.5px ui-monospace,monospace;padding:4px 8px;border-radius:6px;background:#26262b;border:1px solid #3a3a42}#vdPedalX select{flex:1;min-width:0}
+#vdLearnX.learn,#vdLearn.learn{background:var(--acc,#fb923c)!important;color:#111!important}.vdsub{margin:12px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
+
+/* règle des couleurs : orange = ce qui est sélectionné · turquoise = valider / terminer */
+:root{--ok:#2dd4bf;--onok:#04211d}
+#bgEd .bgok,#bgEd #bgSave{background:var(--ok)!important;color:var(--onok)!important;border-color:var(--ok)!important}
+#vliteUR .lufin{background:var(--ok)!important;color:var(--onok)!important;border-color:var(--ok)!important}
+/* menu de la marge de l'éditeur : même style sobre que les autres menus */
+#wpop.vtkind{padding:6px;gap:4px;border-radius:14px;background:#1c1c21;border-color:#34343c;max-width:min(380px,calc(100vw - 16px))}
+#wpop.vtkind .gmcp{display:flex;flex-direction:column;gap:2px;margin:0 0 4px;padding-bottom:4px;border-bottom:1px solid #2c2c33}
+#wpop.vtkind .gmcp button{height:auto!important;min-height:42px;justify-content:flex-start;text-align:left;padding:8px 10px!important;border-radius:10px;background:transparent!important;color:#ececf0!important;border:0!important;font:700 14px Inter,system-ui,sans-serif!important;white-space:normal}
+#wpop.vtkind .gmcp button:active{background:#2a2a31!important}
+#wpop.vtkind .vtkl{width:100%;font:800 11px Inter,system-ui!important;letter-spacing:.08em;text-transform:uppercase;color:#8b8b96;padding:4px 6px 2px}
+#wpop.vtkind>button:not(.wpx){height:38px;padding:0 12px;border-radius:10px;background:#26262c!important;border:1px solid #34343c!important;color:#e4e4e7!important;font:700 13.5px Inter,system-ui!important}
+#wpop.vtkind>button.on,#wpop.vtkind>button[aria-pressed=true]{background:color-mix(in srgb,var(--hl,#fb923c) 18%,transparent)!important;border-color:var(--hl,#fb923c)!important;color:var(--hl,#fb923c)!important}
+#wpop.vtkind .wpx{margin-left:auto;background:transparent!important;color:#a1a1aa!important;border:0!important;min-width:36px;height:36px}
+#bgMain .bgfold .bgname{opacity:.8}#bgMain .bgfa{color:#93c5fd;font-size:13px}
+#bgMain .bgfsum{margin:0 0 8px;padding:10px 14px;border:1px dashed #33405a;border-radius:10px;color:#a1a1aa;font:600 13px Inter,system-ui;cursor:pointer}#bgMain .bgfsum b{font:800 15px ui-monospace,'JetBrains Mono',monospace;color:#ececf0;margin:0 4px}#bgMain .bgfsum i{font-style:normal;font-size:11.5px;color:#6b7280;margin-left:6px}
+#selTrPop{position:fixed;z-index:90}#selTrPop .sttr{display:flex;gap:6px;padding:4px}#selTrPop .sttr button{flex:1;height:46px;border-radius:12px;background:#26262c;border:1px solid #34343c;color:#ececf0;font:800 16px Inter,system-ui}
+#wpop.vtkind .gmcp button{box-shadow:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -2263,7 +2286,7 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
       </div>
       <div id="selBar" hidden>
         <b><span id="selCount">0</span> sélectionné(s)</b>
-        <button class="pri" id="selPlay">▶ Scène</button><button id="selList">+ Playlist</button><button id="selWork">🎸 À répéter</button><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selAll">Tout</button><button id="selTv" hidden>📺</button><button id="selShare" hidden>Partager</button><button id="selInfo">🎤 Infos</button><button id="selDel">🗑 Supprimer</button>
+        <button class="pri" id="selPlay">▶ Scène</button><button id="selList">+ Playlist</button><button id="selWork">🎸 À répéter</button><button id="selTr">♯♭ Transposer</button><button id="selPdf">📄 PDF</button><button id="selShare2">⇪ Partager</button><button id="selType">🏷 Étiquette</button><button id="selFolder">📁 Dossier</button><button id="selAll">Tout</button><button id="selTv" hidden>📺</button><button id="selShare" hidden>Partager</button><button id="selInfo">🎤 Infos</button><button id="selDel">🗑 Supprimer</button>
         <button id="selDone" aria-label="Terminer la sélection">✕</button>
       </div>
       <datalist id="dlFolders"></datalist><datalist id="dlTypes"></datalist><datalist id="dlLists"></datalist>
@@ -2323,7 +2346,7 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
       <span class="grow"></span>
       <button id="vider" class="setdanger">Tout effacer…</button>
       <button id="shareAppBtn" class="setshare">📤 Partager l’appli</button>
-      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.38.0</span> — Rémy DEVODDERE</p>
+      <p class="lab setcred"><span data-noi18n>Accords</span> <span id="appVer">10.39.0</span> — Rémy DEVODDERE</p>
     </nav>
     <div class="setpanes"><button type="button" class="setback" id="setBack">‹ Réglages</button>
       <section data-cat="moi"><h3>Moi</h3>
@@ -2975,6 +2998,7 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
       <button id="vreq" class="reqb" hidden aria-label="Demandes du public" title="Demandes du public">🎤<em id="vreqN">0</em></button>
       <button id="vlite" aria-label="Retoucher les accords" title="Retoucher les accords ici même">✎</button>
       <button id="vsize" aria-label="Taille du texte pour ce morceau">Aa</button>
+      <button id="vslock" aria-label="Verrouiller la scène" title="Verrou de scène : rien ne bouge sauf les pages et la pédale (appui long pour déverrouiller)" aria-pressed="false"><svg class="ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
       <button id="vmenuBtn" aria-label="Plus d'options">⋯</button>
       <button id="vlistBtn" aria-label="Playlist et morceaux">☰</button>
     </div>
@@ -3080,6 +3104,7 @@ body.selon .fab{display:none!important}#songs .lph b,#songs .lph small{text-tran
         <span class="lab" id="vdPedal"></span>
         <div class="vdrow seg vdpm" id="vdPedalMode"><button data-m="long">Court : dans le morceau · long : morceau</button><button data-m="song">Chaque appui : morceau</button><button data-m="screen">Écran puis morceau</button><button data-m="line">Bloc du karaoké</button></div>
         <p class="vdhint" id="vdPedalHint"></p>
+        <h5 class="vdsub">Autres touches de la pédale</h5><div id="vdPedalX"></div>
         <div class="vdrow"><button id="vdKDemo" aria-pressed="false">🧪 Démo karaoké (sans projecteur)</button><button id="vdKDim" aria-pressed="true">Atténuer le reste</button></div>
       </section>
       <section>
@@ -4263,7 +4288,10 @@ function bgHTML(g,cn,W,H,opt){
   let h='';
   g.secs.forEach((sc,si)=>{
     const m=+sc.m||+g.meter||4, rep=bgForm(g).filter(x=>x.i===si).map(x=>x.k).sort((a,b)=>b-a)[0];
-    h+=`<div class="bgsec" data-si="${si}"><span class="bgname">${esc(sc.n||'—')}</span>${m===3&&+g.meter!==3?'<span class="bgm">3/4</span>':''}${rep>1?'<span class="bgrep">×'+rep+'</span>':''}</div><div class="bgrow" data-si="${si}" style="grid-template-columns:repeat(${per},${cw}px)">`;
+    const fo=opt.fold&&opt.fold.has(si);
+    h+=`<div class="bgsec${fo?' bgfold':''}" data-si="${si}">${fo?'<span class="bgfa">▸</span>':''}<span class="bgname">${esc(sc.n||'—')}</span>${m===3&&+g.meter!==3?'<span class="bgm">3/4</span>':''}${rep>1?'<span class="bgrep">×'+rep+'</span>':''}</div>`;
+    if(fo){const L=[]; sc.bars.forEach(b=>b.forEach(x=>{const n=x&&x!=='='&&x!=='%'?bgName(x,cn):''; if(n&&L[L.length-1]!==n)L.push(n);})); h+=`<div class="bgfsum" data-unfold="${si}">${sc.bars.length} mesure${sc.bars.length>1?'s':''} · <b>${esc(L.slice(0,14).join(' '))}${L.length>14?' …':''}</b> <i>toucher pour déplier</i></div>`; return;}
+    h+=`<div class="bgrow" data-si="${si}" style="grid-template-columns:repeat(${per},${cw}px)">`;
     const bars=sc.bars.length?sc.bars:[['']];
     const rg=opt.rng&&opt.rng.si===si?opt.rng:null;
     bars.forEach((b,bi)=>{const on=!rg&&sel.si===si&&sel.bi===bi, inr=rg&&bi>=Math.min(rg.a,rg.b)&&bi<=Math.max(rg.a,rg.b), A=inr&&bi===Math.min(rg.a,rg.b), B=inr&&bi===Math.max(rg.a,rg.b);
@@ -7235,7 +7263,7 @@ function openViewer(entries,start,list){
   // iPhone dans Safari : pas de vrai plein écran possible, sauf en appli sur l'écran d'accueil
   if(!APP&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!S.iosTip){S.iosTip=1; save(); setTimeout(()=>toast('Plein écran sur iPhone : Partager ⬆︎ puis « Sur l\'écran d\'accueil », et ouvre Accords depuis son icône',6000),800);}
 }
-function closeViewer(){try{const kd=$('#kdemo'); if(kd)kd.hidden=true; ryStop(); const u=$('#vliteUR'); if(u)u.hidden=true; $('#viewer .vctl').classList.remove('liteon'); liteSnack(); LPT.ch=null; const lp=$('#litePaint'); if(lp)lp.hidden=true;}catch(e){}
+function closeViewer(){try{if(V.slock){V.slock=false; $('#viewer').classList.remove('slock'); $('#vslock').setAttribute('aria-pressed','false');}const kd=$('#kdemo'); if(kd)kd.hidden=true; ryStop(); const u=$('#vliteUR'); if(u)u.hidden=true; $('#viewer .vctl').classList.remove('liteon'); liteSnack(); LPT.ch=null; const lp=$('#litePaint'); if(lp)lp.hidden=true;}catch(e){}
   if(Follow.app){stopFollowApp(true);}
   closeInline(); setClean(false,true); $('#viewer').hidden=true; document.body.classList.remove('inscene'); $('#vlist').hidden=true; $('#vdisp').hidden=true; document.body.style.overflow='';
   if(APP){try{window.Android.setScene(false,false);}catch(e){}}
@@ -10239,6 +10267,18 @@ function cpSecCopy(text,si){const {out}=cpSecLines(text,si), pats=out.map(li=>cp
 function cpSecPaste(text,si,blk){const {out}=cpSecLines(text,si); if(!out.length)return null; let v=text, n=0;
   for(let j=out.length-1;j>=0;j--){const pat=blk.pats[j%blk.pats.length]; if(!pat)continue; const r=cpPaste(v,out[j],pat); if(r!=null&&r!==v){v=r; n++;}}
   return n?{v,n}:null;}
+
+/* ---------- verrou de scène : en concert, seuls les pages, le défilement et la pédale répondent ---------- */
+function sLockSet(on){V.slock=!!on; $('#viewer').classList.toggle('slock',V.slock); $('#vslock').setAttribute('aria-pressed',V.slock); $('#vslock').setAttribute('aria-label',V.slock?'Scène verrouillée — appui long pour déverrouiller':'Verrouiller la scène');
+  if(V.slock){['#vmenu','#vlist','#vdisp','#vzoomBox','#vcapoBox'].forEach(s=>{const x=$(s); if(x&&!x.hidden){if(s==='#vlist')vListToggle(false); else x.hidden=true;}}); if(V.lite)$('#vlite').click(); try{wpClose();}catch(_){} toast('🔒 Scène verrouillée · appui long sur le cadenas pour déverrouiller',2600);}
+  else toast('🔓 Scène déverrouillée');}
+(function(){const b=$('#vslock'); let T=null, done=0;
+  b.addEventListener('pointerdown',e=>{if(!V.slock)return; clearTimeout(T); b.classList.add('hold'); T=setTimeout(()=>{T=null; done=Date.now(); b.classList.remove('hold'); try{navigator.vibrate&&navigator.vibrate(20);}catch(_){} sLockSet(false);},650);});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(T){clearTimeout(T); T=null;} b.classList.remove('hold');}));
+  b.addEventListener('click',e=>{e.stopPropagation(); if(Date.now()-done<800)return; if(V.slock){toast('Garde le doigt appuyé sur le cadenas pour déverrouiller'); return;} sLockSet(true);});
+  const OK='#vslock,#vprev,#vnext,#vscroll', BLOCK='button,a,input,select,label,.ch,.s,.fold,[data-fold],[data-man],#cwheel';
+  const guard=e=>{if(!V.slock)return; const tg=e.target; if(!tg.closest)return; if(tg.closest(OK))return; if(tg.closest(BLOCK)){e.stopPropagation(); if(e.cancelable&&e.type!=='pointerdown')e.preventDefault(); if(e.type==='click'&&!V.slockTip){V.slockTip=1; toast('🔒 Verrouillé : seules les pages et la pédale répondent',2200); setTimeout(()=>V.slockTip=0,2500);}}};
+  ['pointerdown','mousedown','touchstart','click','dblclick','contextmenu'].forEach(ev=>$('#viewer').addEventListener(ev,guard,{capture:true,passive:false}));})();
 /* ----- retouche (scène) : appui long sur une section = copier ses accords / les coller sur une autre section ----- */
 function liteSecMenu(sEl){const c=V.list[V.i]; if(!c)return; const raw=+sEl.dataset.raw; if(!(raw>=0))return; if(hasInline(c.s)){askConvert(c.s); return;}
   const text=c.s.text||'', cp=cpSecCopy(text,raw), same=CP.blk&&CP.blk.sid===c.s.id&&CP.blk.si===raw, pa=CP.blk&&!same, lab=(text.split('\n')[raw]||'').replace(/[\[\]]/g,'').trim()||'section';
@@ -10922,6 +10962,8 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault(); undo(!$('#viewer').hidden&&V.list[V.i]?V.list[V.i].s.id:null); return;}
   if($('#viewer').hidden) return;
   if(Learn.step){e.preventDefault(); Learn.capture(e.code||e.key); return;}
+  if(!e.repeat&&pedalX(e.code||e.key)){e.preventDefault(); return;}
+  if(V.slock){if(sceneKey(e.code||e.key,e.key,e.repeat?'repeat':'down'))e.preventDefault(); else if(!/^(Tab|Shift|Control|Alt|Meta)$/.test(e.key))e.preventDefault(); return;}
   if(e.key==='Escape'&&V.clean){setClean(false);return;}
   if(e.key==='Escape'&&!$('#vmenu').hidden){$('#vmenu').hidden=true;return;}
   if(e.key==='Escape'&&!$('#vdisp').hidden){$('#vdisp').hidden=true;return;}
@@ -11032,11 +11074,23 @@ function pedalAct(dir,phase,id){
 function sceneKey(id,key,phase){const d=pedalDir(id,key); if(!d)return false; pedalAct(d,phase,id); return true;}
 const pedalUsesVolume=()=>[...(S.pedalNext||[]),...(S.pedalPrev||[])].some(k=>/^Volume/.test(k));
 // touches physiques transmises par l'appli (volume, multimédia)
-window.pedalKey=function(name,phase){if($('#viewer').hidden)return; if(Learn.step){if(phase!=='up')Learn.capture(name);return;} if($$('.modal').some(x=>!x.hidden))return; sceneKey(name,name,phase);};
+window.pedalKey=function(name,phase){if($('#viewer').hidden)return; if(Learn.step){if(phase!=='up')Learn.capture(name);return;} if($$('.modal').some(x=>!x.hidden))return; if(phase==='down'&&pedalX(name))return; if((S.pedalX||{})[name])return; sceneKey(name,name,phase);};
 document.addEventListener('keyup',e=>{if($('#viewer').hidden||Learn.step||$$('.modal').some(x=>!x.hidden)||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return; if(sceneKey(e.code||e.key,e.key,'up'))e.preventDefault();});
+const PX_ACT={metro:'Métronome',scroll:'Défilement',rythme:'Rythme (lancer / arrêter)',nextSong:'Morceau suivant',prevSong:'Morceau précédent',lock:'Verrou de scène',clean:'Épuré',top:'Revenir en haut'};
+function pedalX(id){const a=(S.pedalX||{})[id]; if(!a||$('#viewer').hidden)return false;
+  if(a==='lock'){sLockSet(!V.slock); return true;}
+  if(a==='metro')$('#vmetro').click(); else if(a==='scroll')$('#vscroll').click(); else if(a==='rythme'){RY.on?ryStop():ryStart();}
+  else if(a==='nextSong')vGo(1); else if(a==='prevSong')vGo(-1); else if(a==='clean')setClean(!V.clean); else if(a==='top'){const st=$('#vstage'); if(st)st.scrollTo({top:0,left:0,behavior:'smooth'}); V.page=0; try{vRender();}catch(_){}}
+  return true;}
+function pedalXUI(){const box=$('#vdPedalX'); if(!box)return; const X=S.pedalX||{}, ks=Object.keys(X);
+  box.innerHTML=(ks.length?ks.map(k=>`<div class="vdrow pxr"><kbd>${esc(k)}</kbd><span>→</span><select data-pk="${esc(k)}">${Object.entries(PX_ACT).map(([v,n])=>`<option value="${v}"${X[k]===v?' selected':''}>${n}</option>`).join('')}</select><button data-pxd="${esc(k)}" aria-label="Oublier cette touche">✕</button></div>`).join(''):'')+`<div class="vdrow"><button id="vdLearnX"${Learn.step===3?' class="learn"':''}>${Learn.step===3?'Appuie sur la touche…':'+ Associer une autre touche'}</button></div>`;}
+setTimeout(()=>{const box=$('#vdPedalX'); if(!box)return; pedalXUI();
+  box.addEventListener('click',e=>{const d=e.target.closest('[data-pxd]'); if(d){const X=Object.assign({},S.pedalX||{}); delete X[d.dataset.pxd]; S.pedalX=X; save(); pedalXUI(); return;} if(e.target.closest('#vdLearnX')){Learn.step=3; pedalXUI(); toast('Appuie sur la touche de ta pédale à associer');}});
+  box.addEventListener('change',e=>{const s=e.target.closest('[data-pk]'); if(!s)return; S.pedalX=Object.assign({},S.pedalX||{},{[s.dataset.pk]:s.value}); save();});},0);
 const Learn={step:0,next:null,
   start(){this.step=1; this.next=null; this.ui();},
   capture(id){
+    if(this.step===3){this.step=0; const nx=(S.pedalNext||[]).concat(S.pedalPrev||[]); if(nx.includes(id)){toast('Cette touche sert déjà à Suivant / Précédent'); pedalXUI(); return;} S.pedalX=Object.assign({},S.pedalX||{},{[id]:(S.pedalX||{})[id]||'metro'}); save(); pedalXUI(); toast('Touche « '+id+' » associée : choisis son action'); return;}
     if(this.step===1){this.next=id; this.step=2; this.ui(); return;}
     if(this.step===2){S.pedalNext=[this.next]; S.pedalPrev=id===this.next?[]:[id]; this.step=0; S.setUp=Date.now(); save();
       if(APP){try{window.Android.setScene(true,pedalUsesVolume());}catch(e){}} this.ui(); toast('Pédale enregistrée');}
@@ -11064,7 +11118,7 @@ const BG={};
 document.body.appendChild($('#bgEd')); // l'éditeur de grille s'ouvre aussi depuis l'accueil
 function openBG(e,si,bi){try{if(e&&e.s)histAdd(e.s,e.s,'avant modification');}catch(_){}
   const s=e.s, r=compute(s,e.item?{target:e.item.target,capo:e.item.capo}:null);
-  BG.e=e; BG.s=s; BG.r=r; BG.g=JSON.parse(JSON.stringify(r.bg)); BG.dirty=false; BG.f=null; BG.rng=null; BG.mode=bgModeOf(s); BG.auto=r.autoGrid; BG.ask=null; BG.hist=[]; BG.fut=[]; BG.hT=0;
+  BG.e=e; BG.s=s; BG.r=r; BG.fold=new Set(); BG.g=JSON.parse(JSON.stringify(r.bg)); BG.dirty=false; BG.f=null; BG.rng=null; BG.mode=bgModeOf(s); BG.auto=r.autoGrid; BG.ask=null; BG.hist=[]; BG.fut=[]; BG.hT=0;
   if(!BG.g.secs.length){BG.g.secs=[{n:'Couplet',bars:[[''],[''],[''],['']]}]; BG.g.form=[0];}
   BG.sel={si:Math.min(si||0,BG.g.secs.length-1),bi:bi||0,k:0}; bgClamp();
   $('#bgTitle').textContent=s.q; $('#bgEd').hidden=false; bgDraw(); BG.changed=0; BG.orig=JSON.stringify({bgrid:s.bgrid||null,bgMode:s.bgMode||null,view:s.view||null}); clearInterval(BG_TM); BG_TM=setInterval(bgPersist,2000);
@@ -11081,7 +11135,7 @@ function bgDraw(){
   bgClamp(); const g=BG.g, c=BG.sel, cn=BG.r.cn, main=$('#bgMain');
   if(main.clientWidth<120){requestAnimationFrame(()=>{if(!$('#bgEd').hidden&&$('#bgMain').clientWidth>=120)bgDraw();});}
   try{bgLastW(main.clientWidth);}catch(_){}
-  const top=main.scrollTop; const bz=S.bgZoom||1; main.innerHTML=bgHTML(g,cn,Math.round((main.clientWidth-36)*Math.min(1,bz)),9999,{cellH:Math.round(Math.max(64,Math.min(96,Math.round(innerHeight/9)))*bz),sel:c,rng:BG.rng,noForm:true}); bgRngUI(); main.scrollTop=top;
+  const top=main.scrollTop; const bz=S.bgZoom||1; main.innerHTML=bgHTML(g,cn,Math.round((main.clientWidth-36)*Math.min(1,bz)),9999,{cellH:Math.round(Math.max(64,Math.min(96,Math.round(innerHeight/9)))*bz),sel:c,rng:BG.rng,noForm:true,fold:BG.fold}); bgRngUI(); main.scrollTop=top;
   // aperçu de ce qui serait collé après la mesure choisie
   const clip=!BG.rng&&S.bgGhost!==false&&bgClipGet(); {const gb=$('#bgGhostT'); if(gb){gb.setAttribute('aria-pressed',S.bgGhost!==false); gb.textContent=S.bgGhost!==false?'👁 Aperçu dans la grille : oui':'👁 Aperçu dans la grille : non';}} if(clip){const cell=main.querySelector('.bgc.on'); if(cell){const cw=cell.offsetWidth, ch=cell.offsetHeight, frag=document.createDocumentFragment(); clip.bars.forEach(b=>{const d=document.createElement('div'); d.className='bgc bgghostc'; d.style.height=ch+'px'; d.innerHTML=bgCellSVG(b,cw,ch,cn,Math.round(Math.min(ch*.46,cw*.2)),bgMeter(c.si),null); frag.appendChild(d);}); cell.after(frag);}}
   $$('#bgPer button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(+g.per||4)));
@@ -11295,7 +11349,7 @@ document.addEventListener('pointermove',ev=>{const c=BGSC; if(!c)return; const d
   c.g.textContent='↕ '+(bgName(BG.g.secs[c.si].bars[c.bi][c.k],BG.r.cn)||'—');},{passive:false});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{const c=BGSC; if(!c)return; clearTimeout(c.t); if(c.g)c.g.remove(); if(c.on){BG.noClick=Date.now(); bgDraw();} BGSC=null; BG.gest=0;}));
 function bgPut(name){const src=toSource(BG.r,name)||name; bgSet(()=>{const b=bgBar(); if(b[0]==='%'){b.splice(0,b.length,'');} bgSlotsOf(b,bgMeter(BG.sel.si))[Math.min(BG.sel.k,bgSlotsOf(b,bgMeter(BG.sel.si)).length-1)].forEach(i=>b[i]=src); bgNext();});}
-$('#bgMain').onclick=ev=>{const sa=ev.target.closest('[data-sa]'); if(sa){bgSecAct(+sa.dataset.si,sa.dataset.sa); return;} if(ev.target.closest('[data-md="ask"]')){bgAskMode(null); return;} if(ev.target.closest('.bgwarn,.bgsact,.bgln'))return; if(Date.now()-(BG.noClick||0)<400)return; const nm=ev.target.closest('.bgname'); if(nm){bgRenameInline(nm); return;}
+$('#bgMain').onclick=ev=>{const uf=ev.target.closest('[data-unfold]'); if(uf){bgFoldSec(+uf.dataset.unfold,false); return;} const sa=ev.target.closest('[data-sa]'); if(sa){bgSecAct(+sa.dataset.si,sa.dataset.sa); return;} if(ev.target.closest('[data-md="ask"]')){bgAskMode(null); return;} if(ev.target.closest('.bgwarn,.bgsact,.bgln'))return; if(Date.now()-(BG.noClick||0)<400)return; const nm=ev.target.closest('.bgname'); if(nm){bgRenameInline(nm); return;}
   const t=ev.target.closest('.bgc,.bgsec'); if(!t)return; const si=+t.dataset.si;
   if(BG.rng){BG.rng=null; if(!t.classList.contains('bgsec')){BG.sel={si,bi:+t.dataset.bi,k:0}; bgDraw(); return;}}
   BG.last=null; BGT.buf=''; bgTypeShow();
@@ -11320,16 +11374,23 @@ document.addEventListener('touchmove',ev=>{if(!BGP)return; const t=ev.touches[0]
 ['pointerup','touchend','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(BGP){BGP=null; BG.gest=0; BG.noClick=Date.now();}}));
 // appui long sur le nom d'une section : son menu (au lieu de la sélection de texte du téléphone)
 function bgSecDup(si){bgSet(()=>{const g=BG.g, cp=JSON.parse(JSON.stringify(g.secs[si])); g.secs.splice(si+1,0,cp); let put=false; const f=[]; (g.form||[]).forEach(i=>{f.push(i>si?i+1:i); if(i===si&&!put){f.push(si+1); put=true;}}); if(!put)f.push(si+1); g.form=f; BG.f=null; BG.sel={si:si+1,bi:0,k:0};}); toast('Section dupliquée');}
+function bgFoldSec(si,on){BG.fold=BG.fold||new Set(); on?BG.fold.add(si):BG.fold.delete(si); if(on&&BG.sel&&BG.sel.si===si){const n=BG.g.secs.findIndex((x,i)=>i!==si&&!BG.fold.has(i)); if(n>=0)BG.sel={si:n,bi:0,k:0};} bgDraw();}
 function bgSecMenu(el){const si=+el.closest('.bgsec').dataset.si, sc=BG.g.secs[si]; if(!sc)return; BG.sel={si,bi:0,k:0}; bgDraw();
   const old=$('#bgSecPop'); if(old)old.remove(); const m=document.createElement('div'); m.id='bgSecPop'; m.className='wpop secmenu';
   m.innerHTML=`<div class="smh"><b>${esc(sc.n||'Section')}</b><button data-k="x" aria-label="Fermer">✕</button></div>`
    +`<button data-k="ren"><i>✎</i><span>Renommer</span></button><button data-k="dup"><i>⧉</i><span>Dupliquer la section<small>la copie se place juste après</small></span></button>`
+   +`<button data-k="cpy"><i>📋</i><span>Copier ses accords<small>${sc.bars.length} mesure${sc.bars.length>1?'s':''}</small></span></button>`
+   +(bgClipGet()&&!(bgClipGet().sec===si&&bgClipGet().sid===(BG.e&&BG.e.s&&BG.e.s.id))?`<button data-k="pst"><i>🖌</i><span>Coller les accords copiés ici<small>remplace les ${sc.bars.length} mesure${sc.bars.length>1?'s':''} de la section</small></span></button>`:'')
+   +`<button data-k="fold"><i>${BG.fold&&BG.fold.has(si)?'▾':'▸'}</i><span>${BG.fold&&BG.fold.has(si)?'Déplier':'Replier'} la section</span></button>`
    +`<button data-k="add"><i>＋</i><span>Nouvelle section après</span></button><button data-k="m34"><i>¾</i><span>${(+sc.meter||+BG.g.meter||4)===3?'Repasser en 4/4':'Section en 3/4'}</span></button>`
    +(BG.g.secs.length>1?`<button data-k="del" class="smd"><i>🗑</i><span>Supprimer la section</span></button>`:'');
   document.body.appendChild(m); const r=el.getBoundingClientRect(); m.style.position='fixed'; m.style.zIndex=80; m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,r.bottom+6))+'px';
   const close=()=>{m.remove(); document.removeEventListener('pointerdown',out,true);}; const out=e=>{if(!e.target.closest('#bgSecPop'))close();}; setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
   m.onclick=e=>{const b=e.target.closest('button'); if(!b)return; close(); BG.sel={si,bi:0,k:0}; const k=b.dataset.k;
     if(k==='ren'){bgDraw(); const nm=$(`#bgMain .bgsec[data-si="${si}"] .bgname`); if(nm)bgRenameInline(nm);}
+    else if(k==='cpy'){bgClipSet({bars:JSON.parse(JSON.stringify(sc.bars)),mt:sc.mt?JSON.parse(JSON.stringify(sc.mt)):null,from:(sc.n||'section'),sec:si,sid:BG.e&&BG.e.s&&BG.e.s.id}); bgDraw(); toast('📋 Accords de « '+(sc.n||'section')+' » copiés · appui long sur une autre section pour les coller');}
+    else if(k==='pst'){const c=bgClipGet(); if(!c||!c.bars)return; bgSet(()=>{const t2=BG.g.secs[si]; t2.bars=JSON.parse(JSON.stringify(c.bars)); if(c.mt)t2.mt=JSON.parse(JSON.stringify(c.mt)); else delete t2.mt; BG.sel={si,bi:0,k:0};}); toast('Accords collés dans « '+(sc.n||'section')+' » · ↶ pour annuler');}
+    else if(k==='fold')bgFoldSec(si,!(BG.fold&&BG.fold.has(si)));
     else if(k==='dup')bgSecDup(si); else if(k==='add')$('#bgSecAdd').click(); else if(k==='m34')$('#bgSec34').click(); else if(k==='del')$('#bgSecDel').click();};}
 (function(){let T=null,x0=0,y0=0; const m=$('#bgMain');
   m.addEventListener('pointerdown',e=>{const s=e.target.closest('.bgsec'); if(!s||e.target.closest('input,[data-sa]'))return; x0=e.clientX; y0=e.clientY; clearTimeout(T); T=setTimeout(()=>{T=null; BG.noClick=Date.now()+600; try{navigator.vibrate&&navigator.vibrate(12);}catch(_){} bgSecMenu(s);},480);});
@@ -12231,7 +12292,7 @@ function spProfRow(){const all=PROFS.all(); if(all.length<2)return ''; const c=P
 function syncState(){if(!Sync.ready)return 'off'; if(Sync.busy)return 'busy'; if(Sync.err)return 'err'; if(S.songs.some(x=>x.conf||x.shrink))return 'warn'; if(Sync.pending)return 'pend'; return 'ok';}
 const ago=t=>{if(!t)return 'jamais'; const m=Math.round((Date.now()-t)/60000); return m<1?'à l’instant':m<60?'il y a '+m+' min':new Date(t).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});};
 function syncUI(){const b=$('#syncBtn'); if(!b)return; const st=syncState(), L=S.syncLast;
-  const t={off:['☁','Synchro','Pas de synchro : tes morceaux ne sont que sur cet appareil'],busy:['↻','Synchro…','Synchronisation en cours'],err:['⚠','Synchro','Synchro impossible : '+(Sync.err||'')],pend:['⬆','À envoyer','Des changements attendent d’être envoyés'],warn:['⚠','À vérifier','Des morceaux sont à vérifier'],ok:['☁','À jour','À jour · '+ago(L&&L.at)]}[st];
+  const t={off:['☁','Synchro','Pas de synchro : tes morceaux ne sont que sur cet appareil'],busy:['↻','Synchro…','Synchronisation en cours'],err:['⚠',/reconnect|connexion|token|401|invalid_grant|auth/i.test(Sync.err||'')?'Reconnecter':'Erreur synchro','Synchro impossible : '+(Sync.err||'')+' — touche pour voir et réessayer'],pend:['⬆','À envoyer','Des changements attendent d’être envoyés'],warn:['⚠','À vérifier','Des morceaux sont à vérifier'],ok:['☁','À jour','À jour · '+ago(L&&L.at)]}[st];
   b.className='hbtn syncb '+st; b.querySelector('.sbi').textContent=t[0]; b.querySelector('.sbt').textContent=t[1]; b.title=t[2];
   const ls=$('#lisS'); if(ls)ls.textContent={off:'',busy:'↻ synchro…',warn:'⚠ à vérifier',err:'⚠ synchro',pend:'⬆ à envoyer',ok:'☁ à jour'}[st];}
 setInterval(syncUI,30000);
@@ -12249,7 +12310,7 @@ function syncPanelDraw(chk){const L=S.syncLast, st=syncState(), drive=Sync.mode=
     ${SLOG.length?`<details class="splog"><summary>Journal de synchro</summary><pre style="white-space:pre-wrap;font-size:12px;margin:6px 0 0">${esc(SLOG.slice(-15).join('\n'))}</pre></details>`:''}
     <div class="sprow"><span>Copie du jour</span><div class="lab">${S.lastBackup?`${new Date(S.lastBackup).toLocaleDateString('fr-FR')} · ${esc(S.lastBackupWhere||'')}`:'pas encore'}</div></div>
     <div class="spbtns">${Sync.ready?`<button class="pri" data-sp="run">↻ Synchroniser maintenant</button><button data-sp="check">🔍 Vérifier</button>${drive&&Sync.prov.folderUrl()?'<button data-sp="open">📂 Ouvrir dans '+Sync.prov.name+'</button>':''}`:Object.values(CLOUDS).filter(p=>p.ok()).map((p,i)=>`<button${i?'':' class="pri"'} data-sp="login" data-p="${p.id}">Se connecter : ${p.name}</button>`).join('')}<button data-sp="set">⚙ Réglages</button></div>`;}
-$('#syncBtn').onclick=async()=>{modal('#syncPanel',true); syncPanelDraw(); if(Sync.mode==='drive'&&!(S[Sync.prov.id]&&S[Sync.prov.id].email)){await Sync.prov.who(); syncPanelDraw();}};
+$('#syncBtn').onclick=async()=>{if(Sync.err&&/reconnect|connexion|token|401|invalid_grant|auth/i.test(Sync.err)){toast('Reconnexion au cloud…'); Sync.err=''; syncUI(); try{await Sync.run(false);}catch(_){} syncUI(); if(!Sync.err)return;} modal('#syncPanel',true); syncPanelDraw(); if(Sync.mode==='drive'&&!(S[Sync.prov.id]&&S[Sync.prov.id].email)){await Sync.prov.who(); syncPanelDraw();}};
 var SLOG=[]; function slog(m){if(!SLOG)SLOG=[]; const d=new Date(); SLOG.push(d.toTimeString().slice(0,8)+'  '+m); if(SLOG.length>40)SLOG.shift();}
 let slogLast=''; try{new MutationObserver(()=>{const x=$('#syncStatus').textContent; if(x&&x!==slogLast&&!/^Synchronisation… \d|^Lecture du cloud… \d/.test(x)){slogLast=x; slog(x);}}).observe($('#syncStatus'),{childList:true,characterData:true,subtree:true});}catch(e){}
 try{new MutationObserver(()=>{const pn=$('#syncPanel'); if(!pn||pn.hidden)return; const l=pn.querySelector('.splive'); if(l&&Sync.busy)l.textContent=$('#syncStatus').textContent; else if(!!l!==!!Sync.busy)syncPanelDraw();}).observe($('#syncStatus'),{childList:true,characterData:true,subtree:true});}catch(e){}
@@ -12420,6 +12481,12 @@ $('#selTv').onclick=async()=>{const es=selSongs().filter(x=>(x.text||'').trim())
   if(!Kara.linked()){Kara.afterLink=()=>Kara.sendList(es); toast('Scanne le QR affiché par le karaoké'); startScan(); return;} Kara.sendList(es);};
 $('#selShare').onclick=()=>{openShareSel({songs:selSongs().map(s=>s.id)});};
 $('#selPlay').onclick=()=>{const L=shownIds.filter(id=>SEL.has(id)).map(songById).filter(s=>s&&hasBody(s)); if(!L.length){toast('Ces morceaux sont encore vides'); return;} openViewer(L.map(entryOf),0);};
+$('#selPdf').onclick=async()=>{const L=shownIds.filter(id=>SEL.has(id)).map(songById).filter(s=>s&&hasBody(s)); if(!L.length){toast('Ces morceaux sont encore vides'); return;} toast('PDF de '+L.length+' morceau'+(L.length>1?'x':'')+'…'); const b=await makePDF(L.map(s=>entryOf(s)),L.length>1?'Sélection':null); if(b)saveBlob(L.length>1?'selection.pdf':(split(L[0].q).titre||'morceau')+'.pdf',b);};
+$('#selTr').onclick=e=>{e.stopPropagation(); const L=S.songs.filter(s=>SEL.has(s.id)); if(!L.length)return; let p=$('#selTrPop'); if(p){p.remove(); return;}
+  p=document.createElement('div'); p.id='selTrPop'; p.className='wpop secmenu'; p.innerHTML=`<div class="smh"><b>Transposer ${L.length} morceau${L.length>1?'x':''}</b><button data-t="x" aria-label="Fermer">✕</button></div><div class="sttr"><button data-t="-1">−½ ton</button><button data-t="1">+½ ton</button></div><button data-t="0"><i>↺</i><span>Revenir aux tonalités d’origine</span></button>`;
+  document.body.appendChild(p); const r=e.currentTarget.getBoundingClientRect(); p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px'; p.style.top=Math.max(8,r.top-p.offsetHeight-8)+'px';
+  const out=ev=>{if(!ev.target.closest('#selTrPop,#selTr')){p.remove(); document.removeEventListener('pointerdown',out,true);}}; setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
+  p.onclick=ev=>{const b=ev.target.closest('[data-t]'); if(!b)return; const k=b.dataset.t; if(k==='x'){p.remove(); return;} let n=0; L.forEach(s=>{const r0=s._r||compute(s); if(!r0.key)return; if(k==='0')s.target=null; else bumpKey(s,+k); delete s._r; touch(s); n++;}); save(); renderAll(); toast(n?(k==='0'?'↺ '+n+' morceau(x) dans leur tonalité d’origine':(k>0?'+½':'−½')+' ton sur '+n+' morceau(x)'):'Aucune tonalité reconnue dans ces morceaux');};};
 $('#selWork').onclick=()=>{const L=S.songs.filter(s=>SEL.has(s.id)); if(!L.length)return; const on=!L.every(s=>tagsOf(s).includes(WORK)); L.forEach(s=>{setTag(s,WORK,on); touch(s);}); save(); renderAll(); toast(on?'🎸 '+L.length+' ajouté(s) à « à répéter »':'Retiré(s) de « à répéter »');};
 $('#selDel').onclick=()=>{
   if(!SEL.size)return; return deleteSongs([...SEL]);
